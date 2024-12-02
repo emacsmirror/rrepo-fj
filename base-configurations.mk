@@ -156,7 +156,7 @@ See make browse writing-with-emacs
 # Ericas-Emacs
 optional-configs   = ericas
 ericas-status      = Works
-ericas-repo        = $(git-hub)/ericalinag/ericas-emacs.git
+ericas-repo        = $(git-lab)/ericalina/ericas-emacs.git
 ericas-repo-flags  =
 ericas-update-pull = $(git-pull)
 ericas-install-cmd = emacs --script install.el;\
