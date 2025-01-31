@@ -477,19 +477,17 @@ add-test:
 add-gnu: add-test
 	mkdir -p $(emacs-home)/gnu
 
-all: install-all
-
 # make sure dot-backups is there.
 dot-backups:
 	mkdir -p dot-backups
 
-# The minimum, initialize an Emacsn with nothing but gnu and test.
-# back up the profiles if they arent a link.
-init: dot-backups emacs-profiles.el relink-profiles add-gnu     \
-	touch-custom mv.emacs-profiles.el
-
 # all we need to reconnect and use an existing Emacsn install.
 re-link: relink-profiles
+
+# The minimum, initialize an Emacsn with nothing but gnu and test.
+# back up the profiles if they arent a link.
+init: dot-backups emacs-profiles.el re-link add-gnu     \
+	touch-custom 
 
 # prepare and install emacsn, chemacs, chemacs profiles, stable and dev
 install-base: init backup-dot-emacs install-emacsn install-chemacs
