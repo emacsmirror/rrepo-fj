@@ -481,18 +481,22 @@ add-gnu: add-test
 dot-backups:
 	mkdir -p dot-backups
 
+# make sure the Documents/org/org-roam dir is there.
+doc-org:
+	mkdir -p ~/Documents/org/org-roam
+
 # all we need to reconnect and use an existing Emacsn install.
 re-link: relink-profiles
 
 # The minimum, initialize an Emacsn with nothing but gnu and test.
 # back up the profiles if they arent a link.
-init: dot-backups emacs-profiles.el re-link add-gnu     \
+init: dot-backups doc-org emacs-profiles.el re-link add-gnu     \
 	touch-custom 
 
 # prepare and install emacsn, chemacs, chemacs profiles, stable and dev
 install-base: init backup-dot-emacs install-emacsn install-chemacs
 
-install: install-base stable dev
+install: install-base stable dev re-link
 
 # Prepare and install everything we have. I wouldn't advise.
 # The install plus: doom, spacemacs, and prelude.
