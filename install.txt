@@ -1,10 +1,10 @@
-I apologize, my install Makefile got inflated.
+I apologize, my more typical install Makefile got inflated.
 
 For Help,
 
 make help.
 
-See Documentation to see more.  https://gitlab.com/ericalina/Emacsn
+See Documentation to for more.  https://gitlab.com/ericalina/Emacsn
 
 make install
 
@@ -18,8 +18,6 @@ Mu4e generally works out of box on Arch but not debian.
 Mu4e can be turned off by editing stable/.emacs.d and commenting out the load for
 that path, and removing stable/config/mu4e.conf.
 
-
-
 To install and configure the Emacsn foundation without any configurations
 aside from the vanilla gnu, use install-base.
 
@@ -31,55 +29,39 @@ To install Chemacs in preparation of the default configurations for the
 stable and dev profiles.
 
 The default profile can be changed to whatever you wish.
+A new profile can be created with a git Url. See help or doc.
 
 You may install as many configurations as you wish, they will be named
 after themselves. ie. Doom, Spacemacs, Emacs Live, prelude, Emacs from scratch, etc.
 
+To install the default profile as stable and dev.
 
-Many other configuratins are available.
+make stable
+make dev
 
-To see a list of known emacs configuration profiles use:
+To install a new profile as its name.
+
+make <profile-name>
+
+Other Useful commands.
 
 make show-profiles
-
-The following command will browse the repo of the emacs configuration.
-Using the value of $BROWSER.
-
 make browse-<profile-name>
-
-
-The status of Emacsn
-
 make status
-
 
 Installation Failures!!!
 
-Installation success may vary by configuration. If there is a failure
+Installation success will vary by configuration. If there is a failure
 The course of action is to simply run emacs with that profile and see
 what happened.  Some of them don´t install super smoothly.
 
+emacsn is installed by default into ~/bin
+It is a simple shell wrapper around Chemacs and emacs.
+
+The following command will run emacs with <profile-name> and --debug-init.
+
 emacsn -p <profile-name> -D
 
-emacsn is an executable that installs in ~/bin/ by default.
-The default profile is stable, or failing that, gnu.
-
-emacsn -p <profile-name>  will run emacs with that configuration.
-
-Use make to see a list of possible configurations to install them.
-
-  Emacsn  with no arguments will default to the stable profile.
-  There are also dev, test and gnu (vanilla gnu) profiles which will
-  be installed by default barring any make failures.
-  Test is actually empty until you use it to test the current dev repo.
-
-In the case there are errors on emacs load, it will say to use --debug-init.
-emacsn makes this simple.
-
-To run the dev profile with --debug-init, this emacsn command can be used.
-
-emacsn -p dev -D
-
-Emacsn is a simple shell wrapper for the emacs command, use -h for help.
+Get help with:
 
 emacsn -h
