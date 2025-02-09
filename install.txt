@@ -1,3 +1,5 @@
+Super Quick Start!!!
+
 Get some info:
 make status
 make browse-ericas
@@ -17,7 +19,7 @@ make stable
 Make a new configuration entry from your repo or another:
 make new-config name=foo repo=https://gitlab.com/foobar/foo
 
-A new profile can be created, assigned and installed as sable/dev with a git Url:
+A new profile can be created, assigned and installed as stable/dev with a git Url:
 make install-new-default name=foo repo=https://gitlab.com/foobar/foo
 
 You may install as many configurations as you wish, they will be named
