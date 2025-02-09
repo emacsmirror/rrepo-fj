@@ -6,6 +6,29 @@
 :PROPERTIES:
 :CUSTOM_ID: a-system-for-managing-multiple-emacs-configurations.
 :END:
+
+
+*** Super short directions.
+
+If you just want to go by feel and not read too much, start  here.
+I usually put this in my home directory, but it doesn't matter
+where you put it. Just don't move it later.
+
+
+#+begin_example
+git clone https://gitlab.com/ericalina/Emacsn
+
+cd Emacsn
+
+make
+#+end_example
+
+Have fun, bon courage, good luck.
+
+Come back here when you need more info.
+
+
+*** Introduction
 This is just some *Makefile*, a script and some elisp to create an easy
 system of installing and managing multiple emacs installations from
 github. This system uses

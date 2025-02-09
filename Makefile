@@ -99,6 +99,9 @@ remove-optional-installs := $(shell echo $(optional-configs) \
 				| sed 's/[a-zA-Z\-]*/&-remove /g')
 insert-configs := $(shell echo $(configs) | sed 's/[a-zA-Z\-]*/&-insert /g')
 
+install-help:
+	cat install.txt
+
 test-sed:
 	echo $(configs)
 	echo '$(configs)' | sed 's/[a-zA-Z\-]*/&-update /g'
@@ -245,6 +248,8 @@ target-install = $(shell if [[ -n "$($(1)-arch)" ]]; then \
 			 else                        \
 			     echo $(1);              \
 			 fi)
+
+
 
 # Take an install target name.
 # Take an install target name.
@@ -477,7 +482,7 @@ add-test:
 add-gnu: add-test
 	mkdir -p $(emacs-home)/gnu
 
-all: install-all
+all: install
 
 # make sure dot-backups is there.
 dot-backups:
@@ -570,6 +575,7 @@ status-header:
 status-end:
 	printf "\nUse 'make help' to get help.\n"
 	printf "========================================\n"
+
 
 status: status-header show-default show-installs list-configs status-end
 
