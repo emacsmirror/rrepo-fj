@@ -436,7 +436,7 @@ endif
 # These move .emacs-profiles.el
 .PHONY: mv.emacs-profiles.el
 mv.emacs-profiles.el:
-ifneq ($(has-profiles), 0)
+ifneq ($(has-profiles),)
 	printf " Has a chemacs profile thats not a link. Saving it away"
 	printf "\n\nMoving ~/.emacs-profiles.el to $(dot-backups)/.emacs-profiles.el.$(seconds-now)\n"
 	cp -L ~/.emacs-profiles.el $(dot-backups)/.emacs-profiles.el.$(seconds-now)
