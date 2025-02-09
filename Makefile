@@ -417,6 +417,7 @@ emacs-profiles.el:
 
 install-emacsn:
 	printf "\n\nInstalling emacsn to $(emacsn-home)\n"
+        mkdir -p $(emacsn-home)
 	cp emacsn $(emacsn-home)
 
 touch-custom:
