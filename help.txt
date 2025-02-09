@@ -9,6 +9,7 @@
                      what is available.
  show-profiles    -  Basically a 'cat' of .emacs-profiles.el
       In Emacs:  M-x describe-variable chemacs-profiles
+ list-configs    -   A list of all known configurations.
 
  show-optional    -  A list of all configuration names.
  show-available   -  Known configurations which are not installed.

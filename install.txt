@@ -1,67 +1,48 @@
-I apologize, my more typical install Makefile got inflated.
-
-For Help,
-
-make help.
-
-See Documentation to for more.  https://gitlab.com/ericalina/Emacsn
-
-make install
-
-Will try to create initial installation of chemacs and the default Emacs
-configuration for stable, dev and gnu profiles.
-
-The default profile is Ericas Emacs. See the repo https://gitlab.com/ericalina/Ericas-emacs
-for pre-requsites.  Iosevka-font, awesome-fonts, Mu - for email.
-Mu4e generally works out of box on Arch but not debian.
-
-Mu4e can be turned off by editing stable/.emacs.d and commenting out the load for
-that path, and removing stable/config/mu4e.conf.
-
-To install and configure the Emacsn foundation without any configurations
-aside from the vanilla gnu, use install-base.
-
-This installs Chemacs, the ~/.emacs-profiles.el, and a profile called gnu.
-
-make install-base
-
-To install Chemacs in preparation of the default configurations for the
-stable and dev profiles.
-
-The default profile can be changed to whatever you wish.
-A new profile can be created with a git Url. See help or doc.
-
-You may install as many configurations as you wish, they will be named
-after themselves. ie. Doom, Spacemacs, Emacs Live, prelude, Emacs from scratch, etc.
-
-To install the default profile as stable and dev.
-
-make stable
-make dev
-
-To install a new profile as its name.
-
-make <profile-name>
-
-Other Useful commands.
-
-make show-profiles
-make browse-<profile-name>
 make status
 
-Installation Failures!!!
+make browse-ericas
 
+make help
+
+The default install of base/Chemacs, vanilla gnu, stable and dev.
+make install
+
+To omit stable and dev installations:
+make install-base
+
+The default profile can be changed to whatever you wish and installed as stable.
+make list-configs
+
+make assign-default <profile-name>
+make stable
+
+Make a new configuration entry from your repo or another.
+make new-config name=foo repo=https://gitlab.com/foobar/foo
+
+A new profile can be created, assigned and installed as sable/dev with a git Url.
+
+make install-new-default name=foo repo=https://gitlab.com/foobar/foo
+
+You may install as many configurations as you wish, they will be named
+after themselves. ie.
+
+Ericas, Doom, Spacemacs, Live, Prelude, crafted, from-scratch, etc.
+
+To install a profile:
+make <profile-name>
+
+To browse a profile:
+make browse-<profile-name>
+
+Installation Failures happen !!!
 Installation success will vary by configuration. If there is a failure
 The course of action is to simply run emacs with that profile and see
-what happened.  Some of them don´t install super smoothly.
+what happened.  Some of them don´t smoothiy install/startup the first time.
 
-emacsn is installed by default into ~/bin
+'emacsn' is a shell wrapper in this repo and is installed by default into ~/bin
 It is a simple shell wrapper around Chemacs and emacs.
 
 The following command will run emacs with <profile-name> and --debug-init.
+emacsn with no arguments will run stable or gnu.
 
 emacsn -p <profile-name> -D
-
-Get help with:
-
-emacsn -h
