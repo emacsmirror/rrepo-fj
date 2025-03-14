@@ -10,6 +10,18 @@ prelude-update-cmd  = $(generic-update-cmd)
 prelude-message     = See Readme: make browse-prelude
 ## Prelude
 
+## Minimal
+optional-configs    += minimal
+minimal-arch        =
+minimal-status      = Works
+minimal-repo        = $(git-hub)/jamescherti/minimal-emacs.d.git
+minimal-repo-flags  =
+minimal-update-pull = $(git-pull)
+minimal-install-cmd = $(emacs-nw-profile) prelude $(eval-kill-emacs)
+minimal-update-cmd  = $(generic-update-cmd)
+minimal-message     = See Readme: make browse-minimal
+## Prelude
+
 # Emacs-Live
 optional-configs  += live
 live-status       = Works
@@ -156,7 +168,7 @@ See make browse writing-with-emacs
 # Ericas-Emacs
 optional-configs   = ericas
 ericas-status      = Works
-ericas-repo        = $(git-lab)/ericalina/ericas-emacs.git
+ericas-repo        = $(git-hub)/ericalinag/ericas-emacs.git
 ericas-repo-flags  =
 ericas-update-pull = $(git-pull)
 ericas-install-cmd = emacs --script install.el;\

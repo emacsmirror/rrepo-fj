@@ -165,6 +165,7 @@ was just cloned. These are /.emacs.d/ and they are all the same as the template.
 
 =make status=
 =make show-prelude=
+=make browse-prelude=
 
 **** Prelude
 #+begin_src makefile :tangle ./base-configurations.mk
@@ -178,6 +179,25 @@ prelude-update-pull = $(git-pull)
 prelude-install-cmd = $(emacs-nw-profile) prelude $(eval-kill-emacs)
 prelude-update-cmd  = $(generic-update-cmd)
 prelude-message     = See Readme: make browse-prelude
+## Prelude
+#+end_src
+
+
+**** Minimal
+
+A minimal emacs.d with an early init.  A good place to start from scratch.
+
+#+begin_src makefile :tangle ./base-configurations.mk
+## Minimal
+optional-configs    += minimal
+minimal-arch        =
+minimal-status      = Works
+minimal-repo        = $(git-hub)/jamescherti/minimal-emacs.d.git
+minimal-repo-flags  =
+minimal-update-pull = $(git-pull)
+minimal-install-cmd = $(emacs-nw-profile) prelude $(eval-kill-emacs)
+minimal-update-cmd  = $(generic-update-cmd)
+minimal-message     = See Readme: make browse-minimal
 ## Prelude
 #+end_src
 
@@ -214,7 +234,7 @@ from-hell-message      = See Readme: make browse-from-hell
 
 **** Emacs from Scratch
 This is a nice configuration to start from.  It is nicely structured and
-reasonably full featured.
+reasonably full featured.  SystemCrafters.
 
 #+begin_src makefile :tangle ./base-configurations.mk
 # Emacs from Scratch
@@ -233,6 +253,7 @@ from-scratch-message      = See Readme: make browse-from-scratch
 
 **** Crafted Emacs
 This is a nice configuration to start from.  It is nicely structured and full featured.
+SystemCrafters.
 
 #+begin_src makefile :tangle ./base-configurations.mk
 # Crafted Emacs
@@ -399,10 +420,11 @@ there, turn out the lights when your done. ok ?
 **** Ericas Emacs
 
 This isn't quite as nice as doom's shell scripts but it works.
-The generic configuration works too.
-The install has started failing on a package, restarting it finishes it somehow.
-Its the elp package. I have no idea why it fails the first time and loads the
-second.
+It is really a basic emacs.d/init.d configuration.
+It uses org for some of it but is tangled...
+
+The install function sometimes fails. A deprecated theme, or I missed a new package.
+Just start it up with emacsn -p ericas -D to see what is happening.
 
 #+begin_src makefile :tangle ./base-configurations.mk
 # Ericas-Emacs
