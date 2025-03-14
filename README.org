@@ -7,13 +7,22 @@
 :CUSTOM_ID: a-system-for-managing-multiple-emacs-configurations.
 :END:
 
+As usual, I explain too much. But you'll understand this thing really well by the end.
 
-*** Super short directions.
+*** Super short instructions.
 
 If you just want to go by feel and not read too much, start  here.
 I usually put this in my home directory, but it doesn't matter
 where you put it. Just don't move it later.
 
+All profiles will be installed here.
+The paths for installed profiles will be in ~/.emacs-profiles.el
+We keep a current working copy of that here...
+
+This will get you to the introductory help.
+
+An additional step might be to move your ~/.emacs.d out of the way.
+It will try to back it up, but you never know.
 
 #+begin_example
 git clone https://gitlab.com/ericalina/Emacsn
@@ -22,6 +31,66 @@ cd Emacsn
 
 make
 #+end_example
+
+
+**** Add your Emacs config now and install it from the beginning.
+
+You can easily add a Emacs config repo to the known configurations.
+The best and easiest ones are classic *.emacs.d* type configurations.
+See base-configurations.org for more complex examples.
+
+Any known configuration can be set as the default to use for the stable, dev and test profiles..
+
+The following example code does the following.
+
+- See the current status of Emacsn.
+
+- List the known Emacs configurations
+- Browse one of them.
+
+- Add your emacs configuration to the known profiles list  and set it to the default.
+   This will cause your repo to be used for the stable, dev and test profiles.
+
+- Install the base, Chemacs2 et al, stable, dev and test..
+  This will most likely work, but just fire it up afterward in any case.
+   If something happens they can be installed individually as well.
+   No worries in any case.
+
+- Run them.
+  The *emacsn* shell script is normally installed to ~/bin/
+  but put it wherever you like in your path.
+
+  *emacsn -h*  is too much help.
+
+  The *-p* option chooses a profile*.  *stable* is the default.
+  The *-D* option will run them with   *init=debug*.
+
+- The next to last thing, Install a configuration as its name. In this case
+   creating a new profile named *minimal* using the minimal configuration.
+
+- Getting the full help from make.
+
+#+begin_example
+make status
+make list-configs
+
+make browse-<config-name>
+
+make install-new-default  name=<your-config-name>
+                          repo=<url-to-your-config-repo>
+
+make install
+
+emacsn -D
+emacsn -p dev -D
+
+
+make install-minimal
+
+make help
+
+#+end_example
+
 
 Have fun, bon courage, good luck.
 
@@ -39,6 +108,17 @@ Emacsn takes care of everything, you'll want to know eventually.
 Chemacs likes Emacs configurations which install in /.emacs.d/ and use
 an /init.el/. Most configurations do this.
 
+*** To do?
+
+I've thought to move all the configuration management and things not
+related to the install out of Make and into Elisp.  I think it would be a lot
+nicer. A lot easier too.  But this is working and really I just dont muck
+around with it that much. I'll add a new config I want to play with and explore,
+and when I'm done stealing what I want from it I delete it.
+
+I mostly just use the stable, dev, and test functionality as I work on my
+config.  It keeps me from shooting myself in the foot a lot.
+
 *** Why
 :PROPERTIES:
 :CUSTOM_ID: why
@@ -49,20 +129,21 @@ configurations. -
 [[https://github.com/thinkhuman/writingwithemacs/][Emacs for writing.]]
 
 I can't resist making a system especially when it falls in your lap. I
-had a good variety of initial inputs, in actually using it common tasks
+had a good variety of initial inputs, while actually using it common tasks
 were integrated over and over and it became this.
 
 It keeps getting easier to manage any emacs configuration regardless of
-their methods.
+their methods of packaging or installing.
 
 *** Why Make
 :PROPERTIES:
 :CUSTOM_ID: why-make
 :END:
 This just grew organically over time out of the /Makefile/ I used to
-install my Emacs configuration and friends.
+install my Emacs configuration and friends. It was super simple and
+basic in the beginning.
 
-Actually it grew like a well fed tumor when I started using Chemacs.
+It grew like a well fed tumor when I started using Chemacs.
 
 Its a Unixy command line solution. The Makefile is full of make tricks,
 sed and shell bits and pieces. It is a fun way to make an API to shell.
@@ -72,9 +153,7 @@ have some fun.
 
 That's how atrocities in *Make* are born.
 
-The
-[[https://github.com/EricaLinaG/Emacsn/blob/main/Makefile][Makefile]] is
-full of all sorts of weird little make tricks and over 30 calls to sed.
+The [[https://github.com/EricaLinaG/Emacsn/blob/main/Makefile][Makefile]] is full of all sorts of weird little make tricks and over 30 calls to sed.
 
 It has been fun and gone quite quickly. Make is so compose-able it is
 easy to end up with elegant solutions for unexpected things with just
@@ -82,16 +161,19 @@ dependencies. Its simplicity is nice, its quirks and challenges are just
 that.
 
 I had no intention of it getting to this place. It is a nice POC.
-Writing it in elisp will be a pleasure.
+Writing a big chunk of it in elisp would be a pleasure.
 
 *** What
 :PROPERTIES:
 :CUSTOM_ID: what
 :END:
 All I thought I wanted was: - Keep a dev and a stable version of my
-configuration. - Easy to test a fresh emacs config install from git. - Easy to update
+configuration. So I dont break my working version.
+Easy to test a fresh emacs config install from git. - Easy to update
 an install from git and refresh packages. - Easy to try some Emacs
-distro from github.
+distro from github.   Because looking at code is one thing, but using it
+interactively and asking emacs what is there makes it so much easier
+to grok a configuration.
 
 It just sort of bloomed after that. You know something is right when
 features you need just start falling out of the code.
@@ -102,13 +184,13 @@ features you need just start falling out of the code.
 - It has a default configuration which gets /dev, stable/ and /test/
   profiles and installs. This gives me what I wanted.
 - The default profile/installs can be reassigned to any known
-  configuration. This gives you the same things.
+  configuration.
 - There is always vanilla gnu and gnu-server boot profiles.
 - On install it runs what it can to update the new install's packages.
 - It makes your Chemacs profiles for you.
 - Each installation automatically gets two boot profiles, /name/  and /name/-server.
 - It makes snapshot backups of your profiles any time they change.
-- It adds and removes entries when it installs or removes a configuration.
+- It adds and removes Chemacs entries when it installs or removes a configuration.
 - Your custom Chemacs profiles can be persisted for subsequent installs.
 - All the data/code is template driven and easy to change.
 - A configuration can point at a repository branch if desired.
@@ -176,9 +258,9 @@ In a similar way, on install, /~/.emacs/, /~/.emacs.d/ and
 that Emacsn's /dot-backups// folder.
 
 
-** Super Quick Guide
+** Quick Guide
 :PROPERTIES:
-:CUSTOM_ID: super-quick-guide
+:CUSTOM_ID: quick-guide
 :END:
 It really is mostly a Makefile.
 
@@ -238,8 +320,12 @@ otherwise do =make install=.
 :PROPERTIES:
 :CUSTOM_ID: try-it-out
 :END:
+
+Emacsn is easier, but just in case, this is the raw emacs way.
+
 - =emacs=
 - =emacs --with-profile dev=
+- =emacsn -p dev=
 
 **** Add a new repo for now or later.
 :PROPERTIES:
@@ -268,7 +354,7 @@ You can add a profile and install it all at once with this.
 - =M-x describe-variable chemacs-profiles=
 - =cat .emacs-profiles.el=
 - =cat ./emacs-profiles-template.el=
-- =make print-optional-configs=
+- =make list-configs=
 
 After that you may wish to do: - =make space doom from-hell= -
 =emacsn -p doom= - Do not do: =emacs --with-profile from-hell= How bad
@@ -280,7 +366,7 @@ Do try: - =make test-install= - =make stable-update= -
 - Have fun.
 
 
-** A Quick Guide.
+** A Guide in pieces.
 :PROPERTIES:
 :CUSTOM_ID: a-quick-guide.
 :END:
