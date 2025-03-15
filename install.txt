@@ -29,10 +29,11 @@ Ericas, Doom, Spacemacs, Live, Prelude, crafted, from-scratch, etc.
 To install a profile:
 make <profile-name>
 
-To browse a profile:
+To browse a profile's github, gitlab, codeberg.:
 make browse-<profile-name>
 
 Installation success will vary by configuration.
 The following command will run emacs with <profile-name> and --debug-init.
+The default profile will be stable or gnu.
 
 ~/bin/emacsn -p <profile-name> -D
