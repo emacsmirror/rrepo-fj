@@ -365,6 +365,40 @@ caiohcs-message      = Nice Org-based config. Use Emacs or See Readme: make brow
 Emacsn modifies *.emacs-profiles.el* as you add new profile installs.
 Your profiles in ~/.emacs-profiles is a link to the one here.
 
+**** Patrickt's emacs
+This is actually an org based configuration which has auto tangle on.  Because
+of that there's nothing special about it. It is just like the rest of these.
+
+#+begin_src makefile :tangle ./base-configurations.mk
+## patrickt
+optional-configs += patrickt
+patrickt-status       = Works. Nice Org config. Nice features.
+patrickt-repo         = https://github.com/patrickt/emacs
+patrickt-repo-flags   =
+patrickt-install-cmd  = $(emacs-nw-profile) patrickt $(eval-kill-emacs)
+patrickt-update-pull  = $(git-pull)
+patrickt-update-cmd   = $(generic-update-cmd)
+cpatrickt-message     = Nice Org-based config. Use Emacs or See Readme: make browse-patrickt
+## patrickt
+#+end_src
+
+**** Remember-you emacs
+This is actually an org based configuration which has auto tangle on.  Because
+of that there's nothing special about it. It is just like the rest of these.
+
+#+begin_src makefile :tangle ./base-configurations.mk
+## remember-you
+optional-configs += remember-you
+remember-you-status       = Works. Nice Org config. Nice features.
+remember-you-repo         = https://github.com/remember-you/.emacs.d
+remember-you-repo-flags   =
+remember-you-install-cmd  = $(emacs-nw-profile) patrickt $(eval-kill-emacs)
+remember-you-update-pull  = $(git-pull)
+remember-you-update-cmd   = $(generic-update-cmd)
+remember-you-message     = Nice Org-based config. Use Emacs or See Readme: make browse-remember-you
+## remember-you
+#+end_src
+
 **** Writing Studio
 This is actually an org based configuration which has auto tangle on.  Because
 of that there's nothing special about it. It is just like the rest of these.

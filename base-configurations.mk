@@ -139,6 +139,28 @@ caiohcs-update-cmd   = $(generic-update-cmd)
 caiohcs-message      = Nice Org-based config. Use Emacs or See Readme: make browse-caiohcs
 ## caiohcs
 
+## patrickt
+optional-configs += patrickt
+patrickt-status       = Works. Nice Org config. Nice features.
+patrickt-repo         = https://github.com/patrickt/emacs
+patrickt-repo-flags   =
+patrickt-install-cmd  = $(emacs-nw-profile) patrickt $(eval-kill-emacs)
+patrickt-update-pull  = $(git-pull)
+patrickt-update-cmd   = $(generic-update-cmd)
+cpatrickt-message     = Nice Org-based config. Use Emacs or See Readme: make browse-patrickt
+## patrickt
+
+## remember-you
+optional-configs += remember-you
+remember-you-status       = Works. Nice Org config. Nice features.
+remember-you-repo         = https://github.com/remember-you/.emacs.d
+remember-you-repo-flags   =
+remember-you-install-cmd  = $(emacs-nw-profile) patrickt $(eval-kill-emacs)
+remember-you-update-pull  = $(git-pull)
+remember-you-update-cmd   = $(generic-update-cmd)
+remember-you-message     = Nice Org-based config. Use Emacs or See Readme: make browse-remember-you
+## remember-you
+
 ## writing-studio
 optional-configs += writing-studio
 writing-studio-status       = Not tested.
