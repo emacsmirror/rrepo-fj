@@ -13,6 +13,7 @@
 # Shortcuts; How we know from where to install and how to update.
 git-pull  := git pull origin
 git-hub   := https://github.com
+codeberg  := https://codeberg.org
 git-lab   := https://gitlab.com
 
 # Construct an emacs install command.
@@ -153,7 +154,7 @@ optional-configs  += erics
 erics-status      = Not tested
 erics-repo        = $(git-hub)/ericgebhart/emacs-setup.git
 erics-repo-flags  =
-erics-install-cmd  = $(emacs-nw-profile) scimax $(eval-kill-emacs)
+erics-install-cmd  = $(emacs-nw-profile) erics $(eval-kill-emacs)
 erics-update-pull  = $(git-pull)
 erics-update-cmd   = $(generic-update-cmd)
 erics-message     = See Readme: make browse-erics

@@ -25,7 +25,7 @@ An additional step might be to move your ~/.emacs.d out of the way.
 It will try to back it up, but you never know.
 
 #+begin_example
-git clone https://gitlab.com/ericalina/Emacsn
+git clone https://codeberg.org/ZeniesQis/Emacsn
 
 cd Emacsn
 
@@ -153,7 +153,7 @@ have some fun.
 
 That's how atrocities in *Make* are born.
 
-The [[https://github.com/EricaLinaG/Emacsn/blob/main/Makefile][Makefile]] is full of all sorts of weird little make tricks and over 30 calls to sed.
+The [[https://codeberg.org/ZeniesQis/Emacsn/blob/main/Makefile][Makefile]] is full of all sorts of weird little make tricks and over 30 calls to sed.
 
 It has been fun and gone quite quickly. Make is so compose-able it is
 easy to end up with elegant solutions for unexpected things with just
@@ -210,7 +210,7 @@ give a little bit of ease to the emacs command line interface.
 :CUSTOM_ID: the-default-configuration
 :END:
 The default configuration is mine;
-[[https://github.com/ericalinag/ericas-emacs][Ericas-Emacs]]. If your
+[[https://codeberg.org/ZeniesQis/ericas-emacs][Ericas-Emacs]]. If your
 configuration is set up with an init.el and goes in ~/.emacs.d you are
 golden and can use yours as the default with
 =make install-new-default...=
@@ -269,7 +269,7 @@ It really is mostly a Makefile.
 :CUSTOM_ID: git-clone-emacsn.git-cd-emacsn
 :END:
 #+begin_example
-- `git clone https://gitub.com/EricaLinaG/Emacsn.git`
+- `git clone https://codeberg.org/ZeniesQis/Emacsn.git`
 - `cd Emacsn`
 
 - `make help`
@@ -379,7 +379,7 @@ Get this repo from here or from your fork and =cd= into it.
 
 #+begin_src shell
     cd
-    git clone https://github.com/EricaLinaG/Emacsn.git
+    git clone https://codeberg.org/ZeniesQis/Emacsn.git
     cd Emacsn
 #+end_src
 
@@ -465,7 +465,7 @@ These are simple records of Make variables. Its a little primitive,
 but it does work nicely. Each configuration has a set of variables
 with its name as a prefix.
 
-There is a [[https://github.com/EricaLinaG/Emacsn/blob/main/base-configurations.org][literate program for the base configurations.]]
+There is a [[https://codeberg.org/ZeniesQis/Emacsn/blob/main/base-configurations.org][literate program for the base configurations.]]
 Any additional configurations will appear in /configurations.mk/.
 
 You can list them with =make status=  or see them with =make show-...=
@@ -567,7 +567,7 @@ the proper comment prefix the profile will install its self. Emacsn does
 also create a server profile entry for each installation.
 
 Persist your code by putting them back into
-[[https://github.com/EricaLinaG/Emacsn/blob/main/emacs-profiles-template.el][emacs-profiles-template.el]].
+[[https://codeberg.org/ZeniesQis/Emacsn/blob/main/emacs-profiles-template.el][emacs-profiles-template.el]].
 This file is the basis for the next fresh install of Emacsn.
 
 Modify /.emacs-profiles.el/ to add new ones or change their names.
@@ -629,7 +629,7 @@ reference./
       - *common*
   - *dev*
     - *dev-server*
-      [[https://github.com/ericalinag/ericas-emacs][ericas-emacs]]
+      [[https://codeberg.org/ZeniesQis/ericas-emacs][ericas-emacs]]
   - *test*
     - *test-server*
 - Gnu profile is an empty install.
@@ -643,7 +643,7 @@ reference./
     - *spacemacs* is *space* with a profile directory.
   - *prelude* is [[https://github.com/bbatsov/prelude][prelude emacs]].
   - *ericas* is
-    [[https://github.com/ericalinag/ericas-emacs][ericas-emacs]].
+    [[https://codeberg.org/ZeniesQis/ericas-emacs][ericas-emacs]].
   - *live* is [[https://github.com/overtone/emacs-live][emacs-live]].
   - *from-scratch* is
     [[https://github.com/daviwil/emacs-from-scratch][emacs-from-scratch]].

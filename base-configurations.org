@@ -9,8 +9,8 @@ These are a few git repositories that I have tried installing and using with
 this system. Some of the more well known Emacsn are here.
 These are just data for the makefile so that it knows what to do.
 
-These configurations all go into [[https://github.com/EricaLinaG/Emacsn/blob/main/configurations.mk][/base-configurations.mk/]].
-Additional configurations can be found in [[https://github.com/EricaLinaG/Emacsn/blob/main/configurations.mk][/configurations.mk/]] which is
+These configurations all go into [[https://codeberg.org/ZeniesQis/Emacsn/blob/main/configurations.mk][/base-configurations.mk/]].
+Additional configurations can be found in [[https://codeberg.org/ZeniesQis/Emacsn/blob/main/configurations.mk][/configurations.mk/]] which is
 untouched by Org and where they are appear when added. I thought
 of adding them to the end here and then tangling anytime this changes.
 That is extra complexity for no real gain. These are loaded by the main /Makefile/
@@ -464,7 +464,7 @@ Just start it up with emacsn -p ericas -D to see what is happening.
 # Ericas-Emacs
 optional-configs   = ericas
 ericas-status      = Works
-ericas-repo        = $(git-hub)/ericalinag/ericas-emacs.git
+ericas-repo        = $(codeberg)/ZeniesQis/ericas-emacs.git
 ericas-repo-flags  =
 ericas-update-pull = $(git-pull)
 ericas-install-cmd = emacs --script install.el;\
@@ -757,7 +757,7 @@ I feel are necessary after 25 plus years of programming in emacs.
 optional-configs += ericas-evil-doom-for-writers
 ericas-evil-doom-for-writers-arch         = doom
 ericas-evil-doom-for-writers-status       = Works - May take some initial help.
-ericas-evil-doom-for-writers-repo         = https://github.com/ericalinag/ericas-evil-doom-for-writers.git
+ericas-evil-doom-for-writers-repo         = https://codeberg.org/ZeniesQis/ericas-evil-doom-for-writers.git
 ericas-evil-doom-for-writers-repo-flags   =
 ericas-evil-doom-for-writers-install-cmd  = doom/$(doomsync); \
                                                 $(emacs-nw-profile) \
@@ -778,7 +778,7 @@ https://github.com/thinkhuman/writingwithemacs## for-writers
 :PROPERTIES:
 :CUSTOM_ID: summary
 :END:
-To add a new profile to [[https://github.com/EricaLinaG/Emacsn/blob/main/configurations.mk][/configurations.mk/]] is easy,
+To add a new profile to [[https://codeberg.org/ZeniesQis/Emacsn/blob/main/configurations.mk][/configurations.mk/]] is easy,
 
 =make new-config name=some-name repo=some-repo=.
 

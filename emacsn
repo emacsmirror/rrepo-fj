@@ -34,7 +34,7 @@ help(){
     print ' '
     print 'For email, mu4e must be installed. My main-window and eaf-open-url '
     print 'functions can be found here. '
-    print 'http://github.com/EricGebhart/emacs-setup/elisp/config/functions.el'
+    print 'http://codeberg.org/ZeniesQis/ericas-emacs/elisp/config/functions.el'
     print ' '
     print ' -D              --debug-init'
     print ' '
@@ -132,9 +132,9 @@ help(){
 
     print ' '
     print 'See Also: '
-    print 'http://github.com/EricGebhart/xmonad-setup'
+    print 'http://codeberg.org/ZeniesQis/xmonad-setup'
     print 'More emacs stuff is available here:'
-    print 'http://github.com/EricGebhart/emacs-setup'
+    print 'http://codeberg.org/ZeniesQis/ericas-emacs'
     print ' '
     exit
 }

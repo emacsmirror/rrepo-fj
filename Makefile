@@ -26,7 +26,7 @@
 .SILENT:
 
 # Where to get ourselves from.
-emacsn-repo := https://github.com/ericalinag/Emacsn
+emacsn-repo := https://codeberg.org/ZeniesQis/Emacsn
 
 # Where to put Emacsn helper script
 emacsn-home := ~/bin
@@ -134,7 +134,7 @@ new-empty-install-%  :
 	$(call insert-server-boot,$*-server,$*)
 
 # Create a new profile from name and repo. passed on cli.
-# make new-config name=foobar repo=https://github.com/ericalinag/ericas-emacs.git
+# make new-config name=foobar repo=https://codeberg.org/ZeniesQis/ericas-emacs.git
 new-config :
 	printf "Creating new installation profile definition in configurations.mk\n"
 	printf "Using generic install and update rules.\n"

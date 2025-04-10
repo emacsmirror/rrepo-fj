@@ -49,8 +49,8 @@ Create Both
 #SSLVersions SSLv3
 
 IMAPAccount erica
-    Host       imap.gmail.com
-    User       ericalinagebhart@gmail.com
+    Host       imap.posteo.com
+    User       ericalinaqi@posteo.com
     #Pass      not-very-secure-password.
 ;    PassCmd "gpg2 -q --for-your-eyes-only --no-tty -d ~/.mail/.mbsyncpass-erica.gpg"
     PassCmd "cat ~/.mail/.mbsyncpass-erica"
@@ -73,11 +73,11 @@ Channel erica-inbox
     Near  :erica-local:inbox
 
 Channel erica-sent
-    Far :erica-remote:"[Gmail]/Sent Mail"
+    Far :erica-remote:"[Posteo]/Sent Mail"
     Near  :erica-local:sent
 
 Channel erica-trash
-    Far :erica-remote:"[Gmail]/Trash"
+    Far :erica-remote:"[Posteo]/Trash"
     Near  :erica-local:trash
 
 Group erica
@@ -86,9 +86,9 @@ Group erica
 
 #----------------------------------------
 
-# IMAPAccount eric
-#     Host       imap.gmail.com
-#     User       e.a.gebhart@gmail.com
+# IMAPAccount erica
+#     Host       imap.posteo.com
+#     User       ericalinaqi@posteo.com
 #     #Pass      not-very-secure-password.
 #     SSLType IMAPS
 #     #SSLVersions SSLv3
@@ -99,27 +99,27 @@ Group erica
 
 # # REMOTE STORAGE (USE THE IMAP ACCOUNT SPECIFIED ABOVE)
 # IMAPStore eric-remote
-#     Account eric
+#     Account erica
 
-# MaildirStore eric-local
-#     Path  ~/.mail/eric/
-#     Inbox ~/.mail/eric/INBOX
+# MaildirStore erica-local
+#     Path  ~/.mail/erica/
+#     Inbox ~/.mail/erica/INBOX
 
-# Channel eric-inbox
-#     Far :eric-remote:"INBOX"
-#     Near  :eric-local:inbox
+# Channel erica-inbox
+#     Far :erica-remote:"INBOX"
+#     Near  :erica-local:inbox
 
-# Channel eric-sent
-#     Far :eric-remote:"[Gmail]/Sent Mail"
-#     Near  :eric-local:sent
+# Channel erica-sent
+#     Far :erica-remote:"[Posteo]/Sent Mail"
+#     Near  :erica-local:sent
 
-# Channel eric-trash
-#     Far :eric-remote:"[Gmail]/Trash"
-#     Near  :eric-local:trash
+# Channel erica-trash
+#     Far :erica-remote:"[Posteo]/Trash"
+#     Near  :erica-local:trash
 
-# Group eric
-#     Channel eric-inbox
-#     Channel eric-sent
+# Group erica
+#     Channel erica-inbox
+#     Channel erica-sent
 
 #----------------------------------------
 
@@ -158,55 +158,8 @@ Group erica
 
 #----------------------------------------
 
-# IMAPAccount ericYeti-account
-#     Host       imap.gmail.com
-#     User       eric@yetidata.com
-#     SSLType IMAPS
-#     #SSLVersions SSLv3
-#     AuthMechs LOGIN
-#     PassCmd "cat ~/.mail/junk"
-# #CertificateFile ~/.mail/certs.pem
-# CertificateFile /etc/ssl/certs/ca-certificates.crt
-
-# IMAPStore ericYeti-remote
-#     Account ericYeti-account
-
-# MaildirStore ericYeti-local
-#     Path  ~/.mail/ericYeti/
-#     Inbox ~/.mail/ericYeti/INBOX
-
-# Channel ericYeti-inbox
-#     Far :ericYeti-remote:"INBOX"
-#     Near  :ericYeti-local:inbox
-
-# Channel ericYeti-sent
-#     Far :ericYeti-remote:"[Gmail]/Sent Mail"
-#     Near  :ericYeti-local:sent
-
-# Channel ericYeti-trash
-#     Far :ericYeti-remote:"[Gmail]/Trash"
-#     Near  :ericYeti-local:trash
-
-# Group ericYeti
-#     Channel ericYeti-inbox
-#     Channel ericYeti-sent
-
-
-# GROUPS PUT TOGETHER CHANNELS, SO THAT WE CAN INVOKE
-# MBSYNC ON A GROUP TO SYNC ALL CHANNELS
-#
-# FOR INSTANCE: "mbsync allmail" GETS MAIL FROM
-# "gmail-inbox", "gmail-sent", and "gmail-trash"
-#
 
 Group allmail
-    Channel eric-inbox
-    Channel eric-sent
-    Channel eric-trash
-
-    # Channel tangobreath-inbox
-    # Channel tangobreath-sent
-    # Channel tangobreath-trash
-    # Channel ericYeti-inbox
-    # Channel ericYeti-sent
-    # Channel ericYeti-trash
+    Channel erica-inbox
+    Channel erica-sent
+    Channel erica-trash

@@ -190,7 +190,7 @@ See make browse writing-with-emacs
 # Ericas-Emacs
 optional-configs   = ericas
 ericas-status      = Works
-ericas-repo        = $(git-hub)/ericalinag/ericas-emacs.git
+ericas-repo        = $(codeberg)/ZeniesQis/ericas-emacs.git
 ericas-repo-flags  =
 ericas-update-pull = $(git-pull)
 ericas-install-cmd = emacs --script install.el;\
@@ -332,7 +332,7 @@ then do another 'doom/reload'.
 optional-configs += ericas-evil-doom-for-writers
 ericas-evil-doom-for-writers-arch         = doom
 ericas-evil-doom-for-writers-status       = Works - May take some initial help.
-ericas-evil-doom-for-writers-repo         = https://github.com/ericalinag/ericas-evil-doom-for-writers.git
+ericas-evil-doom-for-writers-repo         = https://codeberg.org/ZeniesQis/ericas-evil-doom-for-writers.git
 ericas-evil-doom-for-writers-repo-flags   =
 ericas-evil-doom-for-writers-install-cmd  = doom/$(doomsync); \
                                                 $(emacs-nw-profile) \
