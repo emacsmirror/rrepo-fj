@@ -159,3 +159,27 @@ erics-update-pull  = $(git-pull)
 erics-update-cmd   = $(generic-update-cmd)
 erics-message     = See Readme: make browse-erics
 ## Erics-Emacs
+## 
+optional-configs += 
+-arch        =
+-status      = Not Tested at all
+-repo        = 
+-repo-flags  =
+-install-cmd = $(emacs-nw-profile)  $(eval-kill-emacs)
+-update-pull = $(git-pull)
+-update-cmd  = $(generic-update-cmd)
+-message     = See Readme: make browse-
+## 
+ 
+## meow
+optional-configs += meow
+meow-arch        =
+meow-status      = Not Tested at all
+meow-repo        = https://codeberg.org/ZeniesQis/Ericas-meow-macs.git
+meow-repo-flags  =
+meow-install-cmd = $(emacs-nw-profile) meow $(eval-kill-emacs)
+meow-update-pull = $(git-pull)
+meow-update-cmd  = $(generic-update-cmd)
+meow-message     = See Readme: make browse-meow
+## meow
+ 
