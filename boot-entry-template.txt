@@ -1,1 +1,0 @@
- ("-NAME-" . ((user-emacs-directory . "-PWD-/-INSTALLNAME-") -ATTRS-))
