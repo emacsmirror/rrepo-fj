@@ -1697,8 +1697,6 @@ the post-clone install command."
   (interactive)
   (message "Emacsn: doing a fresh install and run of 'test'.")
   (emacsn-uninstall-a-default emacsn-default-configuration "test")
-  (message "Test is un-installed")
-  (debug)
   (emacsn-install emacsn-default-configuration "test"))
 
 (defun emacsn-toggle-debug-on-init ()
