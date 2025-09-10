@@ -1,5 +1,23 @@
 * Emacsn:  An Emacs configurations manager.
 
+Emacsn is an Emacs configuration manager that allows you to manage
+multiple Emacs configurations. It is based on my old Emacsn project
+which I have used many years, since Chemacs and then Chemacs2 came into
+existance. I started using Chemacs and the Makefile for my Emacs
+configuration took care of things. Then it started growing.
+
+It still works, but it is somewhat klunky.  If you are interested in crazy
+Makefile code, It is preserved [[https://codeberg.org/ZeniesQis/Emacsn-ancienne][here]].
+
+This new Emacsn is entirely in Elisp, and it is very nice to use. It did
+grow a bit beyond what I initially expected, but it does every
+reasonable thing I've thought of so far.
+
+In conjuction with this project you may also wish to utilise my
+[[https://codeberg.org/ZeniesQis/emacsn-script][shell wrapper, called emacsn.]]  It predates all of this, and it's a very
+nice shell script which works in concert with the Emacsn installations
+and the default =stable=, =dev= and =test= installations.
+
 
 ** A note.
 September 6 2025.
@@ -15,8 +33,32 @@ Many of configurations that are here, are ones that I have used, tried,
 and stolen from.  Some are from the Emacs Wiki.
 
 What is not here, are configurations that do not have canonical urls
-like Prot's basic configuration, or do not include everything needed
-out of the box like Charles Choi's configuration.
+where they can be downloaded from or perhaps have a missing
+=init.el= file, or are just very compicated.
+
+My thought is, that if someone wants to share their configuration
+they will make it easy for people to download and use them with
+a minimum of hassle.  Emacsn has a post clone command, so
+installs like Doom just work.  My personal Configuration has a
+Makefile.  Some of the single file configurations need to be renamed.
+That all very easy with Emacsn.
+
+If a configuration can be narrowed to a single file with a url, that does work,
+but I don't feel it should be necessary for me to read a complex
+set of instructions to figure that out.'
+
+If Complicated configuration  is in git, I've added it and marked it as
+=RTM=, 'Read The Manual'.  Usually these configurations have system
+dependencies to be addressed, So they do tend to work if you
+follow their initial instructions.
+
+If it works out of the box, it's marked =works=.  If I haven't tryied or at least read
+the instructions, there are no instructions or the instructions are not super clear,
+A configuration is marked 'unknown', until I can test it.
+
+It all cases I've tried browsing them in order to find a description.
+Some authors have very succinct discriptions that I have used.
+Others a bit of guessing, and some have nothing to use at all.
 
 There are also some overly complicated configurations that are
 not a matter of cloning and tangling, making, or some other
@@ -331,7 +373,7 @@ Emacsn Variables.
 ** Stable, dev and test
 
 Emacsn has the concept of a default configuraton. This is the
-configuration that you use for yourself. When a configuration is set be
+configuration that you use for yourself. When a configuration is set by
 the =emacsn-default-configuration= Emacsn will make 'stable', 'dev'
 and 'test' installations for it. With some self discipline this allows
 you to avoid those pesky startup errors that you may have accidently
