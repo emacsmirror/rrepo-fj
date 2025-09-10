@@ -1073,17 +1073,18 @@ control backend."
 (defun emacsn-command (command &optional async display)
   "Run a A COMMAND string with ASYNC, or not, at emacsn-home.
 DISPLAY the emacsn-command buffer if true."
-  (message "Executing:  %s" command)
-  
-  (when display
-    (get-buffer-create emacsn-command-buffer-name)
-    (display-buffer emacsn-command-buffer-name))
-  
-  ;; (let ((command (format "cd %s; %s" emacsn-home command))))
-  (if async
-      (async-shell-command  command emacsn-command-buffer-name)
-    (progn
-      (shell-command  command emacsn-command-buffer-name))))
+  (when (> (length command) 0)
+    (message "Executing: %s" command)
+    
+    (when display
+      (get-buffer-create emacsn-command-buffer-name)
+      (display-buffer emacsn-command-buffer-name))
+    
+    ;; (let ((command (format "cd %s; %s" emacsn-home command))))
+    (if async
+        (async-shell-command  command emacsn-command-buffer-name)
+      (progn
+        (shell-command  command emacsn-command-buffer-name)))))
 
 (defun emacsn-clone-args (name clone-args &optional destination)
   "Give the CLONE-ARGS as set for NAME and DESTINATION.
@@ -1239,33 +1240,36 @@ run the INSTALL-CMD if there is one."
   "Retrieve a url synchronously from URL.
 Save in it's filename under emacsn-home/ DIR.
 Add an install entry fo NAME and DIR"
-  (set-buffer (get-buffer-create emacsn-download-buffer-name))
   
-  (with-current-buffer (url-retrieve-synchronously url)
-    (let* ((obj (url-generic-parse-url url))
-           (path (directory-file-name
-                  (car (url-path-and-query obj))))
-           (install-dir (emacsn-install-dir dir))
-           (file-path (file-name-concat
-                       install-dir
-                       (file-name-nondirectory path))))
-      
-      (if (not (f-directory? install-dir))
-          (make-directory install-dir))
-      (goto-char (point-min))
-      (search-forward "\n\n")
-      (write-region (point) (point-max) file-path)
-      ;; (current-buffer)
+  (let ((this-buffer (current-buffer))
+        (install-dir (emacsn-install-dir dir)))
+    (set-buffer (get-buffer-create emacsn-download-buffer-name))
+    
+    (with-current-buffer (url-retrieve-synchronously url)
+      (let* ((obj (url-generic-parse-url url))
+             (path (directory-file-name
+                    (car (url-path-and-query obj))))
+             (file-path (file-name-concat
+                         install-dir
+                         (file-name-nondirectory path))))
+        
+        (if (not (f-directory? install-dir))
+            (make-directory install-dir))
+        (goto-char (point-min))
+        (search-forward "\n\n")
+        (write-region (point) (point-max) file-path)
+        ;; (current-buffer)
 
-      (message "Saved %s" file-path)
+        (message "Saved %s" file-path)))
 
-      ;; Add install record.
-      (emacsn-add-install-dir name dir)
+    (set-buffer this-buffer)
+    ;; Add install record.
+    (emacsn-add-install-dir name dir)
 
-      (let ((default-directory install-dir))
-        (emacsn-run-post-install-cmd
-         (emacsn-augment-post-install-cmd
-          install-cmd dir))))))
+    (let ((default-directory install-dir))
+      (emacsn-run-post-install-cmd
+       (emacsn-augment-post-install-cmd
+        install-cmd dir)))))
 
 (defun emacsn-uninstall (&optional name directory)
   "Un-install the given configuration of NAME at DIRECTORY.
