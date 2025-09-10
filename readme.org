@@ -19,7 +19,7 @@ nice shell script which works in concert with the Emacsn installations
 and the default =stable=, =dev= and =test= installations.
 
 
-** A note.
+** A note about configurations.
 September 6 2025.
 
 This is very new.  I feel the need to let it out into the wild.  I'm waiting
@@ -34,7 +34,7 @@ and stolen from.  Some are from the Emacs Wiki.
 
 What is not here, are configurations that do not have canonical urls
 where they can be downloaded from or perhaps have a missing
-=init.el= file, or are just very compicated.
+=init.el= file, or are just very complicated.
 
 My thought is, that if someone wants to share their configuration
 they will make it easy for people to download and use them with
@@ -43,34 +43,32 @@ installs like Doom just work.  My personal Configuration has a
 Makefile.  Some of the single file configurations need to be renamed.
 That all very easy with Emacsn.
 
-If a configuration can be narrowed to a single file with a url, that does work,
-but I don't feel it should be necessary for me to read a complex
-set of instructions to figure that out.'
-
-If Complicated configuration  is in git, I've added it and marked it as
+If a complicated configuration  is in git, I've added it and marked it as
 =RTM=, 'Read The Manual'.  Usually these configurations have system
 dependencies to be addressed, So they do tend to work if you
-follow their initial instructions.
+follow their instructions.
 
-If it works out of the box, it's marked =works=.  If I haven't tryied or at least read
+If it works out of the box, it's marked =works=.  If I haven't tried or at least read
 the instructions, there are no instructions or the instructions are not super clear,
-A configuration is marked 'unknown', until I can test it.
+A configuration is marked =unknown=, until I can evaluate it.
 
-It all cases I've tried browsing them in order to find a description.
+My rules for including a configuration that I've found:
+
+- Less than 4 years since last update, hopefully still maintained.
+  This is not always easy to know for a file at URL.
+- Downloads and works
+- Has instruction to make it work, if it doesn't.
+- Has all necessary Emacs parts
+- Preferably, has a Makefile or shell-script that will make it work.
+   
+In all cases I've tried browsing them in order to find a description.
 Some authors have very succinct discriptions that I have used.
-Others a bit of guessing, and some have nothing to use at all.
-
-There are also some overly complicated configurations that are
-not a matter of cloning and tangling, making, or some other
-streamlined task.  I have left those out.
-
-If a configuration can be cloned, retrieved, and a shell command invoked,
-then ok. But anything else was not something I want to dig into.
+Others take a bit of guessing, and some have nothing to use at all.
 
 Many of the Emacs Wiki links were stale, or lead to very old configurations.
 
 All that said, if one of these configurations is yours, let me know if you
-want changes or deletion.
+want changes or it's removal.
 
 If your configuration is not here, send me your info or better, your
 configuration record and I will add it.
