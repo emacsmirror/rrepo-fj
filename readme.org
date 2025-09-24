@@ -1,25 +1,54 @@
-* Emacsn:  An Emacs configurations manager.
+* Rrepo:  A repository manager.
 
-Emacsn is an Emacs configuration manager that allows you to manage
+Rrepo is a repository manager for all types of version control or urls.
+It allows for easy organization, cloning, naming, and deleting of
+repositories, including Emacs configurations.  A repository can be
+installed, and used, or even executed in the case of Emacs configurations,
+or anything else you can think of.
+
+Rrepo has the idea of Repository categories. It comes with three, *Emacsn*,
+*Emacs* and *Elisp*. You can add  your own as you wish.  The *Emacsn* category has
+many known Emacs configurations that you can tryout and use. The *Emacs*
+category has the current branch of Emacs and tree-sitter, because I'm always
+building those on new machines. 
+
+Rrepo started life as an  Emacs configuration manager that allows you to manage
 multiple Emacs configurations. It is based on my old Emacsn project
 which I have used many years, since Chemacs and then Chemacs2 came into
-existance. I started using Chemacs and the Makefile for my Emacs
-configuration took care of things. Then it started growing.
+existence. I started using Chemacs and the Makefile for my Emacs
+configuration took care of things. Then the Makefile started growing.
 
-It still works, but it is somewhat klunky.  If you are interested in crazy
-Makefile code, It is preserved [[https://codeberg.org/ZeniesQis/Emacsn-ancienne][here]].
+The old project still works, but it is somewhat klunky.  If you are interested in crazy
+Makefile code, It is preserved [[https://codeberg.org/ZeniesQis/Rrepo-ancienne][here]].
 
-This new Emacsn is entirely in Elisp, and it is very nice to use. It did
+As I finished the [[https://codeberg.org/ZeniesQis/Emacsn.git][Emacsn mode]], and realized I wanted to misuse it for my other
+repositories. A little bit of abstraction later, and Rrepo was born.  
+
+This new Rrepo/Emacsn is entirely in Elisp, and it is very nice to use. It did
 grow a bit beyond what I initially expected, but it does every
-reasonable thing I've thought of so far.
+reasonable thing I've thought of so far.  I have resisted the urge to
+build-in things likes perspective aNd projectile, but the functional framework
+for someone to add things like that are here, and would be very easy to do.
 
-In conjuction with this project you may also wish to utilise my
-[[https://codeberg.org/ZeniesQis/emacsn-script][shell wrapper, called emacsn.]]  It predates all of this, and it's a very
+In conjunction with this project you may also wish to utilise my
+[[https://codeberg.org/ZeniesQis/rrepo-script][shell wrapper, called emacsn.]]  It predates all of this, and it's a very
 nice shell script which works in concert with the Emacsn installations
 and the default =stable=, =dev= and =test= installations.
 
 
 ** A note about configurations.
+September 22 2025
+
+Well, Emacsn is dead, long live Rrepo.
+
+I'm leaving Emacsn where it is. So if someone wants a specialized Emacs
+configuration manager it's still there.
+
+I have had zero feedback on this. So probably no one has seen it, or no
+one cares. I'm not going to worry about it. I'm hopeful that I'll stop
+thinking of things to improve this for a while. But if you like this and
+think of something let me know.
+
 September 6 2025.
 
 This is very new.  I feel the need to let it out into the wild.  I'm waiting
@@ -38,10 +67,10 @@ where they can be downloaded from or perhaps have a missing
 
 My thought is, that if someone wants to share their configuration
 they will make it easy for people to download and use them with
-a minimum of hassle.  Emacsn has a post clone command, so
+a minimum of hassle.  Rrepo has a post clone install command, so
 installs like Doom just work.  My personal Configuration has a
 Makefile.  Some of the single file configurations need to be renamed.
-That all very easy with Emacsn.
+That all very easy with Rrepo.
 
 If a complicated configuration  is in git, I've added it and marked it as
 =RTM=, 'Read The Manual'.  Usually these configurations have system
@@ -79,9 +108,52 @@ I'm sure that there are improvements to be made.
 
 ** Introduction
 
-On the surface Emacsn is a tool to allow easy discovery and exploration
+In the beginning, it was about Emacs configurations.  It still is,
+but it's also just about keeping track of your repositories while
+keeping them organized and quick to access.
+From that, has grown another mode. There are 4 modes in Rrepo. There
+is Rrepo mode which is for your repository tracking. There is also
+Rrepo-emacsn mode which is for Emacs configuration tracking.
+There is an installed mode which is just a way to browse your
+installed repositories and files. Finally there is a categories mode
+which is just a verbose category selector to filter your repositories
+by.
+
+The main modes are rrepo-mode and rrepo-emacsn-mode. They are
+separate, mostly for convenience. There are a lot of Emacs
+configurations already and they are annoying to look at when you are
+trying to get work done. They also have some pecularities. We care
+about their purpose, are they a distro or a personal congiguration? Do
+they work out of the box or do I need to read the manual? I have my
+configuration to worry about too. I just made some changes, did I
+break anything? Is it ready to be my daily driver?
+
+With most repositories all I care about is the category, is it a
+repository for my system, Emacs, Elisp, my keyboards, what kind of
+repository is it?  Rrepo-mode takes care of that need more succinctly.
+
+The rrepo-emacsn-mode allows a separation between your usual project
+repos and Emacs configuration repos that you may be experimenting with
+or borrowing code from. It is dedicated to the Emacsn category of
+repositories in your repository list.
+On the surface Rrepo is a tool to allow easy discovery and exploration
 of Emacs configurations. There are a multitude of Emacs configurations
 to try out and learn from. Some configurations are like distributions,
+Doom, Spacemacs, Prelude, Emacs-from-scratch, being examples of such
+configurations. They exist to give a place to start from in creating
+your own Emacs world.
+
+On the surface Rrepo is a tool to allow tracking of your repositories.
+It's really nice to just start over with a fresh clone or just
+clone all the usual projects on a freshly installed machine.
+
+It adds a bit of extra versatility to your repository management.
+Even just adding a new repo that you'd like to check out next week
+is something that Rrepo makes easy. 
+
+It is also here for easy discovery and exploration of Emacs
+configurations. There are a multitude of Emacs configurations ready to
+try out and learn from. Some configurations are like distributions,
 Doom, Spacemacs, Prelude, Emacs-from-scratch, being examples of such
 configurations. They exist to give a place to start from in creating
 your own Emacs world.
@@ -98,15 +170,15 @@ configuration by using it and asking it what is set and how. Tracking
 down the functions and bindings by actually being in Emacs with that
 configuration.
 
-Emacsn is here to make that process easier.
+Rrepo is here to make that process easier.
 
-The other thing that Emacsn does is streamline your own configuration
+The other thing that Rrepo does is streamline your own configuration
 development by helping you to maintain and use multiple installes for
 stable, development and testing. My stable emacs doesn't break
 unexpectedly from that thing I just added... Or worse, that I added a
 month ago and forgot about.
 
-Emacsn provides a way to install and manage
+Rrepo provides a way to install and manage
 multiple Emacs configurations in order to use and explore them. The
 configurations can be in Git, or any other revision control system
 supported by emacs vc. They can also be a simple URL to a single file.
@@ -123,72 +195,96 @@ introspection discover the features, settings and possibilities that a
 configuration has within it.
 
 However, for an Emacs debutant knowing about these configurations,
-finding them and trying them is a huge barrier. Emacsn has a known set
+finding them and trying them is a huge barrier. Rrepo has a known set
 of configurations and I hope that more people will step forward and
 give their configurations to the database.
 
-After your phase of exploration has been exhausted, Emacsn continues
+After your phase of exploration has been exhausted, Rrepo continues
 to be useful for quick explorations of new things, and managing your
 own configuration's development and testing. There is always someone
 who has done something cool that you'd like to tryout.
 
-Emacsn will install configurations under their name by default but they
-can be installed under any name within =emacsn-home=. This makes it
-possible to have multiple installations of the same configuration as
+Rrepo will install repo configurations under their name by default but
+they can be installed under any name within =rrepo-home=. They are also
+automatically placed in their category's relative home. So a typical
+clone would result in a path */rrepo-home/category-dir/config-name*.
+
+A repo's name can also be easily used by sepecifying an empty name at
+the prompt.
+
+This makes it possible to have multiple installations of the same configuration as
 desired.
 
-More importantly Emacsn provides a way of managing your own
+More importantly Rrepo provides a way of managing your own
 configuration to prevent startup errors and the opportunity to make
 alternative installations in order to experiment. These are invaluable
-features that are easily accessible through Emacsn.
+features that are easily accessible through Rrepo.
 
 ** Overview
 
-Emacsn comes with a small database of known emacs configurations.
-This database can be added to, and updated as you wish. Managing and
-using these contfigurations is done through the =emacsn-mode= which 
-can be started with *M-x emacsn-list*.
+Rrepo began life as Emacsn, so it's original purpose of managing Emacs
+configurations can not be ignored. However, everything that can be done
+with those configuration repositories can be with any other repository.
+In the beginning, browsing, running, ag, status, dired or eshell on
+a repo seemed particular to Emacs configuration repositories, but really
+they are things we want to do with lots of repositories.
+
+Rrepo comes with a small database of known Emacs configurations in it's
+*Emacsn* category. This database can be added to, and updated as you wish.
+Managing and using these contfigurations is done through the =rrepo-mode=
+which can be started with *M-x rrepo-list*.
 
 Initially you may wish to just browse the readme of the configurations
 on the web. There is a /browse/ command for just that.
 
 You may then wish to install a configuration and look at it through dired,
-/'emacsn-vc-status'//, /'vc-status-this'/, or just run it.  All of those things are
-one keystroke away. You can browse your installed emacsn with the
-emacsn-installed-mode which is acessible with _'v'_ or *M-x* /emacsn-installed-list/.
+/'rrepo-vc-status'//, /'vc-status-this'/, or just run it.  All of those things are
+one keystroke away. You can browse your installed Repos and Emacsn with
+the rrepo-installed-mode which is accessible with _'v'_ or *M-x* /rrepo-installed-list/.
 The view can also be changed to show all configurations with _'V'_.
 
 Entries may also be filtered according to status and type. The filters can
-be set with =emacsn-set-type-filter= and =emacsn-set-status-filter== 
+be set with =rrepo-set-type-filter= and =rrepo-set-status-filter== 
 using the keybindings of  =f t= and =f s=. The filters may be cleared with =f c=.
 
-All configurations and data are kept in  /'emacsn-home'/ which defaults
-to *~/Emacsn*. Once you have made changes, all of your Emacsn data
+Entries are automatically filtered by category. The value of
+=rrepo-current-category= is used for the filtering. This defaults to =Emacsn= but
+can be changed to any category with a setq.
+
+Selection of the category to filter by can be done with a quick select
+list on ='c'= or in the =rrepo-category-mode=  accessible on  ='C'=. The category
+can also be set to nil if you wish to see all entries regardless of category.
+
+All configurations and data are kept in  /'rrepo-home'/ which defaults
+to *~/projects*. Once you have made changes, all of your Rrepo data
 will also be stored there.
 
-Setting /emacsn-home/ to where you want things is really the only necessary
+Setting /rrepo-home/ to where you want things is really the only necessary
 configuration, that you may want to change.
 
 If you decide a configuration is not for you uninstalling is done with /'u'/.
 
-The emacsn-mode shows all un-installed configurations by default, but
+The rrepo-mode shows all un-installed configurations by default, but
 can be toggled between un-installed and all with /'V'/.  A second mode
-emacsn-installed-mode can be accessed with 'emacsn-installed-list'.
+rrepo-installed-mode can be accessed with 'rrepo-installed-list'.
 
 This shows all installed configurations by their location and provides all
-the same functi wonality as emacsn-mode, with a installation centric
+the same functi wonality as rrepo-mode, with a installation centric
 interface.
 
 *** Dependencies
 
-Emacsn uses Magit and Ag packages. Everything else is an internal
+Rrepo uses Magit and Ag packages. Everything else is an internal
 Emacs package. The only external application needed is Ag, aka.
 The silver searcher.  Ag has a nicer interface than ripgrep and
-if I had to choose, Ag wins. You can always do without I guess.
+if I had to choose, an external dependency, Ag wins. It's easy
+enough to add in what you want.
+The framework is there, the
+functions are simple.
 
 *** What is a configuration 
 
-Each configuration within emacsn is simply an alist of keywords and
+Each configuration within Rrepo is simply an alist of keywords and
 values. Here is an example configuration.
 
 #+begin_src elisp
@@ -206,10 +302,43 @@ values. Here is an example configuration.
 As you can see they are quite simple and reasonably self explanatory.
 There might be a few things to wonder about.
 
-*** Emacsn Configuration fields.
+In addition to adding repositories interactively, you may wish to add
+them manually in your Emacs configurition. To facilitate that there is a
+special variable, =rrepo-user-configurations= that can be set to your list
+of configurations.  These configurations are like a mix-in. They are
+added after the default configurations and the saved configurations
+are merged.  They will be, in fact, saved, but no matter, these configurations
+will always take precedence over all others.
+
+#+begin_src elisp
+(setq rrepo-user-configurations
+        '(((:name . xmonad-setup)
+           (:url . "https://codeberg.org/ZeniesQis/xmonad-setup.git")
+           (:type . personal)
+           (:status . works)
+           (:category . System)
+           (:clone-backend . "Git")
+           (:install-cmd . "")
+           (:description . "Zenies Xmonad config")
+           (:note . ""))
+          ((:name . SPR)
+           (:url . "https://codeberg.org/ZeniesQis/SPR.git")
+           (:type . personal)
+           (:status . works)
+           (:category . Play)
+           (:clone-backend . "Git")
+           (:install-cmd . "")
+           (:description . "Zenies SPR language")
+           (:note . ""))))
+#+end_src
+
+*** Rrepo Configuration fields.
 
 - =:name=
 A unique name with no spaces to identify the configuration.
+
+- =:category=
+A repo category, Emacsn, Emacs, Elisp.  or any other category you have defined.
 
 - =:url=
 The url where we should retrieve the configuration from.
@@ -237,9 +366,75 @@ Hopefully, a meaningful description gleaned from the Readme.
 - =:note=
 Additional information that might be helpful.
 
+*** What is a category 
+
+Each category within Rrepo is simply an alist of keywords and
+values. Here is an example configuration. This is as complex as they
+get. Both the exec-command and the format arguments function are
+optional. They are what is needed tell how to run emacs on an installed repository.
+So if you can think of something else to run on a project, that could be
+done. It's seems a bit peculiar to Emacs configurations.
+Perhaps *Kicad* or *Open-SCAD* are applications that could apply similarly.
+
+#+begin_src elisp
+((:name . Emacsn)
+ (:dir . "Emacsn")
+ (:exec-command . "emacs")
+ (:exec-format-args-fn . rrepo-format-emacs-command-args)
+ (:description . "Emacs configurations."))
+#+end_src
+
+Categories can be added to with =rrepo-add-categories=
+
+#+begin_src elisp
+(rrepo-add-to-categories
+        '(((:name . Scad)
+           (:dir . "Scad")
+           (:exec-command . nil)  ;; open-scad ???
+           (:exec-format-args-fn . nil)
+           (:description . "Open Scad projects."))
+          ((:name . Keebs)
+           (:dir . "Keebs")
+           (:description . "Keyboards, Qmk, Zmk, layouts, etc."))
+          ((:name . Circuits)
+           (:dir . "Circuits")
+           (:exec-command . nil)  ;; kicad ???
+           (:exec-format-args-fn . nil)
+           (:description . "Kicad circuits."))
+          ((:name . System) 
+           (:dir . "System")
+           (:description . "My dot files and stuff."))
+          ((:name . Play) 
+           (:dir . "Play")
+           (:description . "My code for fun."))
+          ((:name . Writing) 
+           (:dir . "Writing")
+           (:description . "My writing and publishing stuff."))))
+#+end_src
+
+*** Rrepo Category fields.
+
+- =:name=
+A unique name with no spaces to identify the category.
+
+- =:dir=
+A directory under Rrepo-home to clone this category's repositories.
+
+- =exec-command=
+The command to run against the repository when asked. The default directory will
+be set to the repository's path before execution.
+
+- =exec-format-args-fn=
+An emacs function to create the command arguments.  This function will be given
+the repository's install path and a debug flag which may be used as desired.
+
+- =description=
+A description for the category.
+
+
 ** Access methods, installation and status
 
-Emacsn can use three methods of
+Rrepo can use three methods of
 installation, it can retrieve a single file with a url, it can use
 Git, and it can use Emacs' vc to retrieve a configuration from one of
 the many revision control systems that Vc supports. Some
@@ -277,11 +472,15 @@ the configuration directory. This is also good for running a
 =Makefile= or in some cases moving a badly named init file
 such as this;  =mv -v init.html init.el=.
 
-These commands will be run in a buffer called =*emacsn-command*=.
+It's also convienent for repositories like *tree-sitter* which generally
+just need a =./configure; sudo make install= in order to be built and
+installed on your system.
+
+These commands will be run in a buffer called =*rrepo-command*=.
 
 *** Version control Status 
 
-Like cloning, the command =emacsn-vc-status= also references the
+Like cloning, the command =rrepo-vc-status= also references the
 clone-backend for the given configuration.
 
 The installations will use =magit-status=. If it is =Url= the
@@ -292,19 +491,19 @@ Everything else will be handled by =vc= with =vc-dir=.
 *** The Display Faces
 
 The faces used to display the various fields are customizable. They
-are in the format emacsn-<field>-face, where field is one of name,
+are in the format rrepo-<field>-face, where field is one of name,
 location, type-distro, type-personal, status-works, status-unknown,
 status-rtm, description, note, install, install-y or install-n.
 
 *** Your personal data file. 
 
 The initial list of configurations is kept within the package in
-=emacsn-configurations.el=. Once you have installed a
+=rrepo-configurations.el=. Once you have installed a
 configuration, set a default configuration, or added a new
 configuration all of that data will be written to a new
-=emacsn-date.el= in your Emacsn home directory as
-specified by the variables =emacsn-data-file-name= and
-the path in =emacsn-home=.
+=rrepo-data.el= in your Rrepo home directory as
+specified by the variables =rrepo-data-file-name= and
+the path in =rrepo-home=.
 
 The two lists are merged, deduped and sorted on load. The
 initial de-duplication is for configurations which match exactly.
@@ -316,8 +515,11 @@ which allows a choice.
 By default any duplicates will be preserved as they are locally
 in accordance to the setting of the variable
 
-='emacsn-local-configuration-duplicates-win\='  which is set to =t=  by
+='rrepo-local-configuration-duplicates-win\='  which is set to =t=  by
 default.
+
+The configurations in =rrepo-user-configurations= wins over everything
+here. It is the last list to be mixed in just before deduping.
 
 If set to nil, the package's changes to existing configurations will
 take precedence over local configurations when there is a
@@ -327,52 +529,62 @@ Your configurations will be appended to the master configurations,
 de-duplicated and sorted, ensuring that you always have the most
 up to date list barring deletions in the master list.
 
-The Emacsn data file is nicely readable, but be careful if you edit it
+The Rrepo data file is nicely readable, but be careful if you edit it
 as it could be over-written by a running session.
 
-*** Emacsn variables to care about. 
+*** Rrepo variables to care about. 
 
-There are a number of variables in Emacsn, but most are internal and
+There are a number of variables in Rrepo, but most are internal and
 you'll only care about them if you decide to write some code to
-extend or change the behavior of Emacsn.
+extend or change the behavior of Rrepo.
 
 Here are the only variables that most people will care about.
 
-Be aware that the =emacsn-default-configuration= is saved locally
-in the file =emacsn-data-file-name= which defaults to
-=emacsn-data.el=.
+Be aware that the =rrepo-default-configuration= is saved locally
+in the file =rrepo-data-file-name= which defaults to
+=rrepo-data.el=.
 
-The only variables you might want to set manually are your Emacsn home
-path in =emacsn-home=,  Your configurations dev branch in =emacsn-dev-clone-args=,
+The only variables you might want to set manually are your Rrepo home
+path in =rrepo-home=,  Your configurations dev branch in =rrepo-dev-clone-args=,
 and possibly you would like to change the default behavior of
-=emacsn-local-configuration-duplicates-win=.
+=rrepo-local-configuration-duplicates-win=.
 
-Emacsn Variables.
+Rrepo Variables.
 
-- =emacsn-home=
-  A fully qualified path which is the Emacsn home. The default is =~/Emacsn=.
+- =rrepo-home=
+  A fully qualified path which is the Rrepo home. The default is =~/projects.
 
-- =emacsn-data-file-name=
-  The file name for the local data file which is saved to Emacsn home.
-  The default is =emacsn-data.el=.
+- =rrepo-categories=
+  A list of repository categories to keep things organized. You can add to
+  them with =rrepo-add-to-categories=.
+  
+-  =rrepo-current-category=
+The current category to filter all repositories and installations by.
 
-- =emacsn-default-configuration=
+- =rrepo-user-configurations=
+  A list of your own repositories to merge on top of all other repositories.
+
+- =rrepo-data-file-name=
+  The file name for the local data file which is saved to Rrepo home.
+  The default is =rrepo-data.el=.
+
+- =rrepo-default-configuration=
   The configuration name which will be used for the 'stable', 'dev' and
   'test' installations. The default is =Gnu=.
 
-- =emacsn-dev-clone-args=
+- =rrepo-dev-clone-args=
   Clone arguments to use for dev and test installations. The default is =nil=.
 
-- =emacsn-local-configuration-duplicates-win=
+- =rrepo-local-configuration-duplicates-win=
   Local change conflicts in configuration definitions win over package configuration
   changes. Set to nil for the package configurations to win. The default is =t=.
 
   
 ** Stable, dev and test
 
-Emacsn has the concept of a default configuraton. This is the
-configuration that you use for yourself. When a configuration is set by
-the =emacsn-default-configuration= Emacsn will make 'stable', 'dev'
+Rrepo has the concept of a default Emacs configuraton. This is the
+configuration repository that you use for yourself. When a configuration
+is set by the =rrepo-default-configuration= Rrepo will make 'stable', 'dev'
 and 'test' installations for it. With some self discipline this allows
 you to avoid those pesky startup errors that you may have accidently
 introduced to your configuration last week.
@@ -382,37 +594,43 @@ automatically when I ask for an Emacs session from the cli or
 wherever. When I make changes I make them to the 'dev' installation. I
 may load them into stable, or I may run a dev instance to see how it
 goes. When I'm ready I push it to my repository and I invoke
-=emacsn-run-fresh-test=. This re-installs, and runs the default
+=rrepo-run-fresh-test=. This re-installs, and runs the default
 configuration with --debug-init. This is of course, not necessary, It
 is something you must choose to do. But it is a nice workflow that
 minimizes problems.
 
-*** Adding a new configuration 
+*** Adding a new repo configuration 
 
 It might not yet be apparent, but adding your own current
-configuration might be one of the first things you'll want to do.
-Doing so gives you a lot flexibility in easily managing your own
-changes and updates so you'll never accidently break your
+Emacs configuration might be one of the first things you'll want to do.
+
+You can simply add it to the =rrepo-user-configurations= list. You
+can also do it interactively without going into your configuration
+code.
+
+Adding your configurations gives you a lot flexibility in easily managing
+your own changes and updates so you'll never accidently break your
 configuration as you go about integrating the goodies that you find in
 the configurations that you explore.
 
 It is probably obvious that adding a new configuration is easy. You
 need a name, a url, and a decent description. The rest are just menu
 items to choose. To add a new configuration invoke
-=emacsn-add-new= with =n=.
+=rrepo-add-new= with =n=.
 
 When finished, the new configuration will appear in th list and the
-=emacsn-configurations.el= in the directory indicated by
-=emacsn-home= will have a new entry in it's list so the next time
+=rrepo-configurations.el= in the directory indicated by
+=rrepo-home= will have a new entry in it's list so the next time
 you start up emacs everything will be as it was when you left it.
 
-*** The default configuration 
+*** The default Emacs configuration 
 
-This is the best longterm feature of Emacsn. You might likely use
-this feature long after the dust has settled and you are no longer
-actively searching and integrating things into your configuration.
+Aside from just longterm repository management, this is the best feature
+of Rrepo that I use all the time. You might likely use this feature long
+after the dust has settled and you are no longer actively searching and
+integrating things into your configuration.
 
-Emacsn allows a configuration to be chosen as 'The default' which
+Rrepo allows a configuration to be chosen as 'The default' which
 can then be automatically installed as 2 separate instances named
 *'stable'* and *'dev'*.
 
@@ -423,16 +641,16 @@ with _--debug-init_.  This allows work to be done
 in a *dev* instance without danger of breaking the *stable* instance until
 it has been vetted by asking for a test. Testing is simply erasing
 the test install, re-cloning it from the repo and running it with
---debug-init. When you are ready, invoke /emacsn-vc-status/ on
+--debug-init. When you are ready, invoke /rrepo-vc-status/ on
 your stable install and update it from your repo.
 
 Using dev, stable and test installs is usually adequate for finding
 the most irritating unforeseen errors that happen at startup.
 
-*** Make your configuration the default.
+*** Make your Emacs configuration the default.
 
 The first thing you will want to do after your configuration is part of the
-database is to set it as the *default* and have emacsn install dev and
+database is to set it as the *default* and have rrepo install dev and
 stable instances of it.
 
 When you do this you'll also want a shell script that runs
@@ -440,76 +658,92 @@ When you do this you'll also want a shell script that runs
 one is given. This will make life easy.
 
 The next thing to do is set your favorite configuration to be the
-=emacsn-default-configuration=. You can invoke
-=emacsn-set-and-install-defaults= with =S=. This will
-make the current configuraton the default, and Emacsn will make fresh
+=rrepo-default-configuration=. You can invoke
+=rrepo-set-and-install-defaults= with =S=. This will
+make the current configuraton the default, and Rrepo will make fresh
 installations in 'dev' and 'stable'. The test installation will show up
-the first time you invoke =emacsn-run-fresh-test=.
+the first time you invoke =rrepo-run-fresh-test=.
 
-The variable =emacsn-default-configuration= will be saved to your
-emacsn data file so you have no need to worry about setting it.
+The variable =rrepo-default-configuration= will be saved to your
+Rrepo data file so you have no need to worry about setting it.
 
 Use stable as your daily driver, make changes in dev, I mais invoke
 dev in parallel or I may load code to stable. Running the dev instance
 is always a good idea before pushing the code. When I think I'm ready,
-I push my changes to dev, and invoke =emacsn-run-fresh-test= with the
+I push my changes to dev, and invoke =rrepo-run-fresh-test= with the
 keybinding of =t=.
 
-=emacsn-run-fresh-test= will delete the test installation,
+=rrepo-run-fresh-test= will delete the test installation,
 re-clone it and run it with =--debug-init=. If it all works you
 can invoke =magit-status= or =vc-dir= with =s= on your
 stable install and pull the changes.
 
-I recommend having an emacsn function which runs stable by default and
-any other configuration name if given. This makes running various
-emacsn from the command line very easy to do.
+I recommend having an Emacs wrapper script like my emacsn-script
+which runs stable by default and any other configuration name if given.
+This makes running various Rrepo from the command line very easy to do.
+
+It might also be reasonable to just install directly to your ~/.emacs.d I have
+not tried that.
 
 *** Using development branches 
 
-Another thing that is special about the default is that you can
-specify default development clone arguments which will allow you to
-pull dev and test installs against branches in your repository. This
-is probably the most correct way to develop your configuration, but I
-know I am frequently lazy about it. This feature eases that burden a
-bit.
+Another thing that is special about the default Emacs configuration is
+that you can specify default development clone arguments which will
+allow you to pull dev and test installs against branches in your
+repository. This is probably the best way to develop your
+configuration, but I know I am frequently lazy about it. This feature
+eases that burden a bit.
 
 You can set your development branch by setting the variable
-=emacsn-dev-clone-args=.  Those arguments will be added to any
+=rrepo-dev-clone-args=.  Those arguments will be added to any
 clone for the dev and test installations.
 
 #+begin_src elisp
-(setq emacsn-dev-clone-args "-b my-dev-branch")
+(setq rrepo-dev-clone-args "-b my-dev-branch")
 #+end_src
 
 
 ** The modes
 
-There are two modes in emacsn, =emacsn-mode= and
-=emacsn-installed-mode=. Both modes are derived from the
-=tabulated-list-mode= and share it's keybindings. Emacsn mode
-uses the configuration name as the ID while Emacsn install mode uses
+There are two modes in Rrepo, =rrepo-mode= and
+=rrepo-installed-mode=. Both modes are derived from the
+=tabulated-list-mode= and share it's keybindings. Rrepo mode
+uses the configuration name as the ID while Rrepo install mode uses
 the installation sub-directory as the ID. The functionality is
 nearly the same between the modes, although more prompting may be
 required depending upon the mode and the action.
 
 For instance running a configuration that has multiple installs will
-require a prompt in =emacsn-mode= but in
-=emacsn-installed-mode= there is clearly only the current choice.
+require a prompt in =rrepo-mode= but in
+=rrepo-installed-mode= there is clearly only the current choice.
 
 Switching between the two modes is done with =v=.
 
-*** The emacsn-mode 
+*** The rrepo-mode 
 
-Emacsn mode shows all uninstalled configurations or all configurations
+Rrepo mode shows all uninstalled configurations or all configurations
 as you wish. The view can be toggled with =V=.
 
-Emacsn mode is configuration centric so commands that operate on
+Rrepo mode is configuration centric so commands that operate on
 configurations are much more direct than commands which operate on
 installations. 
 
-*** The emacsn-mode commands 
+The =rrepo-mode= defaults to showing all categories except the Emacsn
+category. Emacsn configurations are shown in the =rrepo-emacsn-mode=.
+There are so many of them, it is better to let them have their own space.
 
-These are the functions as mapped in =emacsn-mode= which doesn't
+There is a setting, =rrepo-hidden-category= that is set to Emacsn, this can
+be set to any category, or nil as you wish.
+
+The repositories can be filtered by status, type and category. Setting any
+of those values to nil/ALL will result in all records being shown, except
+the hidden category.
+
+Repositories are automatically listed in Alphabetical order by Category.
+
+*** The rrepo-mode commands 
+
+These are the functions as mapped in =rrepo-mode= which doesn't
 know directly about the installations, so it will find what it can,
 and prompt when it cannot.
 
@@ -518,306 +752,575 @@ The ID is the configuration name, and they all take name as an optional
 value. This allows these functions to be called from code with a name
 if so desired. 
 
-The keybindings for emacsn-mode.
+The keybindings for rrepo-mode.
 
-- =A=
-  =emacsn-ag=
+- =a=
+  =rrepo-ag=
   Use Ag to search an installation.
 
 - =b=
-  =emacsn-browse=
+  =rrepo-browse=
   Use url-browse to browse to the configurations URL.
+  
+- =c=
+  =rrepo-category-list=
+  Switch to rrepo-category-mode to select a different or no, category.
 
 - =d=
-  =emacsn-dired=
+  =rrepo-dired=
   Open dired on the configuration's install directory or another.
 
 - =D=
-  =emacsn-toggle-debug-on-init=
+  =rrepo-toggle-debug=
   Turn on --debug-init for all subsequent executions of Emacs.
-
+  
+- =e=
+  =rrepo-eshell=
+  Open an eshell in the current or some installation location.
+  
+- =E=
+  =rrepo-emacsn-list=
+  Switch to the =rrepo-emacsn-mode= list.
+  
 - =i=
-  =emacsn-info=
+  =rrepo-info=
   Display the entire configuration record for the current configuration.
 
 - =I=
-  =emacsn-install=
+  =rrepo-install=
   Install the current configuration.
 
-- =k==
-  =emacsn-remove=
+- =k=
+  =rrepo-remove=
   Kill (remove) the configuration from the list.
 
 - =n=
-  =emacsn-add-new=
+  =rrepo-add-new=
   Add a new configuration to the database.
 
 - =r=
-  =emacsn-run=
-  Run the install of the current installation.
+  =rrepo-run=
+  Run the exec command of the category of the current installation.
 
-- =R=
-  =emacsn-run-installed=
-  Run an installation. Ignores position, prompts for installation name.
+- =R= =rrepo-run-installed= Run the exect command of the category of the
+  current installation. Ignores position, prompts for installation name.
 
 - =s=
-  =emacsn-vc-status=
+  =rrepo-vc-status=
+  Open Magit-status, vc-dir or dired on installation of current
+  configuration.
+
+- =v=
+  =rrepo-installed-list=
+  Switch to the emacs-installed-mode buffer.
+
+- =V=
+  =rrepo-toggle-show-installed=
+  Toggle the display of installed configurations.
+  
+- =f c=
+  =rrepo-set-category-filter=
+  Unset the filter values for type and status to view the complete configuration list.
+  
+- =f h=
+ =rrepo-set-hidden-category=
+ Set the hidden category. This is normally set to Emacsn.
+
+- =f C=
+  =rrepo-clear-filters=
+  Unset the filter values for category type and status to view the complete configuration list.
+  
+- =f t=
+  =rrepo-set-type-filter=
+  Set the filter for type to view a subset of the entire configuration list.
+  
+- =f s=
+  =rrepo-set-status-filter=
+  Set the filter for status to view a subset of the entire configuration list.
+  
+- =U a=
+  =rrepo-update-clone-args=
+  Update clone-args of current configuration.
+
+- =U c=
+  =rrepo-update-clone-backend=
+  Update clone-backend of current configuration.
+
+- =U C=
+  =rrepo-update-category=
+  Update clone-backend of current configuration.
+
+- =U d=
+  =rrepo-update-description=
+  Update description of current configuration.
+  
+- =U i=
+  =rrepo-update-install-cmd=
+  Update install-cmd of current configuration.
+
+- =U n=
+  =rrepo-update-note=
+  Update note of current configuration.
+
+- =U s=
+  =rrepo-update-status=
+  Update status of current configuration.
+
+- =U t=
+  =rrepo-update-type=
+  Update type of current configuration.
+
+- =U u=
+  =rrepo-update-url=
+  Update Url of current configuration.
+
+
+*** The rrepo-emacsn-mode 
+
+Rrepo emacsn mode is just like rrepo mode, but it only shows
+the Emacsn category of repositories. It also shows type and status
+columns as opposed to category and type.
+
+Filtering by category, or hiding a category has no effect here.
+
+It has some extra functionality that is for Emacsn repositories only.
+It can set a repository as a default configuration, and it can
+run a fresh-test, where the default configuration is cloned into
+=test= and run as a smoke test.
+
+*** The rrepo-emacsn-mode commands 
+
+The functions here are the same as those in =rrepo-mode= and
+behave in the same ways.
+
+The keybindings for =rrepo-emcsn-mode=.
+
+- =a=
+  =rrepo-ag=
+  Use Ag to search an installation.
+
+- =b=
+  =rrepo-browse=
+  Use url-browse to browse to the configurations URL.
+  
+- =C=
+  =rrepo-category-list=
+  Switch to rrepo-category-mode to select a different or no, category.
+
+- =d=
+  =rrepo-dired=
+  Open dired on the configuration's install directory or another.
+
+- =D=
+  =rrepo-toggle-debug=
+  Turn on --debug-init for all subsequent executions of Emacs.
+  
+- =e=
+  =rrepo-eshell=
+  Open an eshell in the current or some installation location.
+  
+- =E=
+  =rrepo-list=
+  Switch to the =rrepo-emacsn-mode= list.
+  
+  
+- =i=
+  =rrepo-info=
+  Display the entire configuration record for the current configuration.
+
+- =I=
+  =rrepo-install=
+  Install the current configuration.
+
+- =k=
+  =rrepo-remove=
+  Kill (remove) the configuration from the list.
+
+- =n=
+  =rrepo-add-new=
+  Add a new configuration to the database.
+
+- =r=
+  =rrepo-run=
+  Run the exec command of the category of the current installation.
+
+- =R= =rrepo-run-installed= Run the exect command of the category of the
+  current installation. Ignores position, prompts for installation name.
+
+- =s=
+  =rrepo-vc-status=
   Open Magit-status, vc-dir or dired on installation of current
   configuration.
 
 - =S=
-  =emacsn-set-and-install-defaults=
+  =rrepo-set-and-install-defaults=
   Set the current configuration as default and install it into 'stable'
   and 'dev'.
 
 - =t=
-  =emacsn-run-fresh-test=
-  Remove the test install, reclone the default to test, and run it with
+  =rrepo-run-fresh-test=
+  Emacsn only. Remove the test install, reclone the default to test, and run it with
   --debug-init.
 
 - =v=
-  =emacsn-installed-list=
+  =rrepo-installed-list=
   Switch to the emacs-installed-mode buffer.
 
 - =V=
-  =emacsn-toggle-show-installed=
+  =rrepo-toggle-show-installed=
   Toggle the display of installed configurations.
   
+- =f C=
+  =rrepo-clear-filters=
+  Unset the filter values for type and status to view the complete configuration list.
+
 - =f t=
-  =emacsn-set-type-filter=
+  =rrepo-set-type-filter=
   Set the filter for type to view a subset of the entire configuration list.
   
 - =f s=
-  =emacsn-set-status-filter=
+  =rrepo-set-status-filter=
   Set the filter for status to view a subset of the entire configuration list.
   
-- =f c=
-  =emacsn-clear-filters=
-  Unset the filter values for type and status to view the complete configuration list.
-
-- =a d=
-  =emacsn-description=
-  Update description of current configuration.
-
-- =a n=
-  =emacsn-note=
-  Update note of current configuration.
-
-- =a s=
-  =emacsn-status=
-  Update status of current configuration.
-
-- =a t=
-  =emacsn-type=
-  Update type of current configuration.
-
-- =a c=
-  =emacsn-clone-backend=
-  Update clone-backend of current configuration.
-
-- =a a=
-  =emacsn-clone-args=
+- =U a=
+  =rrepo-update-clone-args=
   Update clone-args of current configuration.
 
-- =a i=
-  =emacsn-install-cmd=
+- =U c=
+  =rrepo-update-clone-backend=
+  Update clone-backend of current configuration.
+
+- =U C=
+  =rrepo-update-category=
+  Update clone-backend of current configuration.
+
+- =U d=
+  =rrepo-update-description=
+  Update description of current configuration.
+  
+- =U i=
+  =rrepo-update-install-cmd=
   Update install-cmd of current configuration.
 
-- =a u=
-  =emacsn-url=
+- =U n=
+  =rrepo-update-note=
+  Update note of current configuration.
+
+- =U s=
+  =rrepo-update-status=
+  Update status of current configuration.
+
+- =U t=
+  =rrepo-update-type=
+  Update type of current configuration.
+
+- =U u=
+  =rrepo-update-url=
   Update Url of current configuration.
 
 
-*** The emacsn-installed-mode 
+*** The rrepo-installed-mode 
 
-The emacsn-installed-mode shows only installed configurations listed
+The rrepo-installed-mode shows only installed configurations listed
 by their install location and name. This is the best place to be to
 manage your configuration installations. The current ID is the install
 sub-directory name which makes it easy to do things like uinstall,
 run, Dired, vc-status, but it can also do most of things that the
-=emacsn-mode= does as well.
+=rrepo-mode= does as well.
 
-*** The emacsn-installed-mode commands 
+*** The rrepo-installed-mode commands 
 
-These functions are for the =emacsn-installed-mode=. Since this
+These functions are for the =rrepo-installed-mode=. Since this
 mode knows the insallation before it knows the configuration, these
 commands take a sub-directory name which is often the same as the
 configuration name, but that is not guaranteed. Similar to the
 functions above, these use the installation at the current position in
-the tabulated list, but will also take a sub-directory as an optional
+the tabulated list, but will also take a directory/location as an optional
 argument making it easy to use them in code. Many of these are simple
 wrappers of the functions above since an installation always knows the
 name of it's configuration.
 
-The keybindings for emacsn-insntalled-mode.
+The keybindings for rrepo-insntalled-mode.
 
-- =A=
-  =emacsn-ag-this=
+- =a=
+  =rrepo-ag-this=
   Use Ag to search an installation.
 
 - =b=
-  =emacsn-browse-this=
+  =rrepo-browse-this=
   Use url-browse to browse to the configurations URL.
+  
+- =c=
+  =rrepo-choose-category=
+  A select list chooser for a  category or nil.
+
+- =C=
+  =rrepo-category-list=
+  Switch to rrepo-category-mode to select a different or no, category.
 
 - =d=
-  =emacsn-dired-this=
+  =rrepo-dired-this=
   Open dired on the configuration's install directory or another.
 
 - =D
-  =emacsn-toggle-debug-on-init=
+  =rrepo-toggle-debug=
   Turn on --debug-init for all subsequent executions of Emacs.
+  
+- =e=
+  =rrepo-eshell-this=
+  Open an eshell in the current installation location.
 
 - =i=
-  =emacsn-info-this=
-  Display the entire configuration record for the current configuration.
+  =rrepo-installation-info=
+  Display the entire installation record for the current installation.
+  This includes the location name, configuration name, category and
+  full installation path.
 
+- =I=
+  =rrepo-info-this=
+  Display the entire configuration record for the current configuration.
+  
 - =n=
-  =emacsn-add-new=
+  =rrepo-add-new=
   Add a new configuration to the database.
 
 - =r=
-  =emacsn-run-this=
-  Run the install of the current installation.
+  =rrepo-run-this=
+  Run the the exect command from the category of the current installation.
 
 - =R=
-  =emacsn-run-installed=
-  Run an installation. Ignores position, prompts for installation name.
+  =rrepo-run-installed=
+  Run the the exect command from the category of the current installation.
+  Ignores position, prompts for installation name.
 
 - =s=
-  =emacsn-vc-status-this=
+  =rrepo-vc-status-this=
   Open Magit-status, vc-dir or dired on installation of current
   configuration.
 
 - =S=
-  =emacsn-set-this-and-install-defaults=
+  =rrepo-set-this-and-install-defaults=
   Set the current configuration as default and install it into 'stable'
   and 'dev'.
 
 - =t=
-  =emacsn-run-fresh-test=
-  Remove the test install, re-clone the default to test, and run it with
+  =rrepo-run-fresh-test=
+  Emacsn only. Remove the test install, re-clone the default to test, and run it with
   --debug-init.
 
 - =v=
-  =emacsn-list=
-  Switch to the emacs-mode buffer.
-
-- =a d=
-  =emacsn-update-this-description=
-  Update description of current configuration.
-
-- =a n=
-  =emacsn-update-this-note=
-  Update note of current configuration.
-
-- =a s=
-  =emacsn-update-this-status=
-  Update status of current configuration.
-
-- =a t=
-  =emacsn-update-this-type=
-  Update type of current configuration.
-
-- =a c=
-  =emacsn-update-this-clone-backend=
-  Update clone-backend of current configuration.
-
-- =a a=
-  =emacsn-update-this-clone-args=
+  =rrepo-list=
+  Switch to the rrepo-mode buffer.
+  
+- =V=
+  =rrepo-emacsn-list=
+  Switch to the emacsn-mode buffer.
+  
+- =U a=
+  =rrepo-update-this-clone-args=
   Update clone-args of current configuration.
 
-- =a i=
-  =emacsn-update-this-install-cmd=
+- =U c=
+  =rrepo-update-this-clone-backend=
+  Update clone-backend of the current configuration.
+
+- =U C=
+  =rrepo-update-this-category=
+  Update the category of the current configuration.
+
+- =U d=
+  =rrepo-update-this-description=
+  Update description of current the configuration.
+
+- =U i=
+  =rrepo-update-this-install-cmd=
   Update install-cmd of current configuration.
 
-- =a u=
-  =emacsn-update-this-url=
+- =U n=
+  =rrepo-update-this-note=
+  Update note of current the configuration.
+
+- =U s=
+  =rrepo-update-this-status=
+  Update status of current the configuration.
+
+- =U t=
+  =rrepo-update-this-type=
+  Update type of current the configuration.
+
+- =U u=
+  =rrepo-update-this-url=
   Update Url of current configuration.
 
+*** The rrepo-category-mode 
 
+The rrepo-category-mode shows the known categories.
+It's main purpose is to allow selection of a different category.
+It is also possible to clear the current-category which will cause
+the other modes to display all repositories regardless of category.
+
+This mode can be quit, or switched to one of the other two modes with
+='v'= and ='V'=.
+
+*** The rrepo-category-mode commands 
+
+These functions are for the =rrepo-category-mode=.
+
+It is really just a category selector.
+
+
+The keybindings for rrepo-insntalled-mode.
+
+- =RET=
+  =rrepo-cat-select=
+  Select this category for filtered viewing.
+
+            - =C=
+              =rrepo-cat-clear=
+              Set the current category to nil, causing no category filtering to occur in the other modes.
+
+- =V
+  rrepo-installed-list=
+              Go to the rrepo-installed-mode buffer.
+
+- =v=
+  =rrepo-list=
+  Go to the rrepo-mode buffer.
+
+           
 ** Quick start
 
-Emacsn is too new to be anywhere yet, so you'll need to download it
+Rrepo is too new to be anywhere yet, so you'll need to download it
 from the repository at
-[[https://codeberg.org/ZeniesQis/Emacsn.git][Codeberg.orgZeniesQis/Emacsn.git]].
+[[https://codeberg.org/ZeniesQis/Emacsn.git][Codeberg.orgZeniesQis/Rrepo.git]].
 Put the cloned project in your load path and require it.
 
 When it makes it into GNU ELPA and MELPA then the following will
 apply.
 
-The easiest way to install Emacsn is from GNU ELPA, just run @samp{M-x
-package-install RET emacsn RET=. (It is also available on MELPA@.)
+The easiest way to install Rrepo is from GNU ELPA, just run @samp{M-x
+package-install RET rrepo RET=. (It is also available on MELPA@.)
 
-All that is needed is to require emacsn in order to begin using it.
+All that is needed is to require rrepo in order to begin using it.
 
-If you change your =emacsn-home= from the default, you will
-need to tell Emacsn to load your data from there.
+If you change your =rrepo-home= from the default, you will
+need to tell Rrepo to load your data from there.
 
 #+begin_src lisp
-(require 'emacsn)
+(require 'rrepo)
 
-;; If you change your emacsn-home
-(setq emacsn-home "~/some-other-home/")
-(emacsn-load-data)
+;; If you change your rrepo-home
+(setq rrepo-home "~/some-other-home/")
+
+;; Add some categories for your repos.
+(emacsn-add-to-categories
+        '(((:name . Scad)
+           (:dir . "Scad")
+           (:exec-command . nil)  ;; open-scad ???
+           (:exec-format-args-fn . nil)
+           (:description . "Open Scad projects."))
+          ((:name . Keebs)
+           (:dir . "Keebs")
+           (:description . "Keyboards, Qmk, Zmk, layouts, etc."))
+          ((:name . Circuits)
+           (:dir . "Circuits")
+           (:exec-command . nil)  ;; kicad ???
+           (:exec-format-args-fn . nil)
+           (:description . "Kicad circuits."))
+          ((:name . System) 
+           (:dir . "System")
+           (:description . "My dot files and stuff."))
+          ((:name . Play) 
+           (:dir . "Play")
+           (:description . "My code for fun."))
+          ((:name . Documents) 
+           (:dir . "Documents")
+           (:description . "My dossiers, writing and publishing stuff."))))
+
+;; Add in your own repos. 
+(setq emacsn-user-configurations
+        '(((:name . xmonad-setup)
+           (:url . "https://codeberg.org/ZeniesQis/xmonad-setup.git")
+           (:type . personal)
+           (:status . works)
+           (:category . System)
+           (:clone-backend . "Git")
+           (:install-cmd . "")
+           (:description . "Zenies Xmonad config")
+           (:note . ""))
+          ((:name . SPR)
+           (:url . "https://codeberg.org/ZeniesQis/SPR.git")
+           (:type . personal)
+           (:status . works)
+           (:category . Play)
+           (:clone-backend . "Git")
+           (:install-cmd . "")
+           (:description . "Zenies SPR language")
+           (:note . ""))))
+
+;; The last thing, get it all loaded the new stuff.
+(rrepo-load-data)
 #+end_src 
 
 There a couple of variables which you may wish to modify. The variable
-=emacsn-home= is as you would suspect Emacsn's home, where it
-keeps installs and its saved data. This is the @file{~/Emacsn= by
+=rrepo-home= is as you would suspect Rrepo's home, where it
+keeps installs and its saved data. This is the =~/Rrepo= by
 default and will be the future home of all of your configurations and
-your personal configuration database once you begin using emacsn. This
+your personal configuration database once you begin using rrepo. This
 can be changed with a simple setq.
 
 #+begin_src lisp
-(setq emacsn-home "absolute/directory/where/you/want-your-emacsn")
+(setq rrepo-home "absolute/directory/where/you/want-your-repos")
 #+end_src
 
 You may also wish to set the default development clone arguments if you
-like to develop your emacs configuration in a git branch. This causes
-Emacsn to use your branch when cloning the 'dev' and 'test' installs of
-the default configuration.
+like to develop your Emacs configuration in a git branch. This causes
+Rrepo to use your branch when cloning the 'dev' and 'test' installs of
+the default configuration.  This is really just for the Emacsn, it applys
+only to the default generated installeds of *dev* and *test* which only
+apply to emacs configuration repos.
 
 #+begin_src lisp
-(setq emacsn-dev-clone-args "-b my-dev-branch")
+(setq rrepo-dev-clone-args "-b my-dev-branch")
 #+end_src
 
-Getting up and running is as simple as invoking =M-x emacsn-list=.
-The emacsn-installed-mode is accessible when you want it with
+Getting up and running is as simple as invoking =M-x rrepo-list=.
+The rrepo-installed-mode is accessible when you want it with
 =v=.
 
-=emacsn-mode= Will show tabulated list of known configurations.
+=rrepo-mode= Will show tabulated list of known configurations.
 By default it will only show uninstalled configurations, but that can
 be toggled with =V=.
 
-=emacsn-installed-mode= Shows only installed configurations by
+=rrepo-installed-mode= Shows only installed configurations by
 their locations and names. The two modes can be easily switched
 between with =v=.
 
-All commands within emacsn are available in both modes with the same
+All commands within rrepo are available in both modes with the same
 keybindings.
 
 To start, browse the configurations and if you are curious about one
 you might type =i= for info to see all the metadata held for that
 configuration. Then you might want to browse to the configuration's
-readme, use =b= for =emacsn-browse=. This will use =browse-url=
+readme, use =b= for =rrepo-browse=. This will use =browse-url=
 to open a browser to that configuration's url where you can read about
 it.
 
-If you want to install it invoke 'emacsn-install' with =I=.
+If you want to install it invoke 'rrepo-install' with =I=.
 
-Toggle over to the emacsn-installed-list with =v=, or toggle the
+Toggle over to the rrepo-installed-list with =v=, or toggle the
 View with =V=. These all work in both modes, but
-=emacsn-installed-mode= will possibly ask fewer questions.
+=rrepo-installed-mode= will possibly ask fewer questions.
 
 Once installed, invoke dired with =d= or version control status
 with =s=.
 
-When you are ready to run it use the =keybinding= to emacsn-run, =r=.
-The keybinding =R= will call =emacsn-run-installed= which will provide
+When you are ready to run it use the =keybinding= to rrepo-run, =r=.
+The keybinding =R= will call =rrepo-run-installed= which will provide
 a prompt of installed configurations regardess of your location in
 the list.
 
-To uninstall a configuration use =u= to execute =emacsn-uninstall=.
+To uninstall a configuration use =u= to execute =rrepo-uninstall=.
 
 
 ** To Do
@@ -832,7 +1335,7 @@ This is a really fresh package, and I already have things I'd like to improve.
     
 ** Epilogue
 
-I hope you enjoy Emacsn and that it is useful to you. I like to treat
+I hope you enjoy Rrepo and that it is useful to you. I like to treat
 my experiences with emacs as an adventure, taking new paths, finding
 new things and taking them back home so that I may increase my
 Emacs-fu.
@@ -849,10 +1352,10 @@ functions with =C-h f=. Explore and have fun.
 
 ** Contributions
 
-Contributions and suggestions for Emacsn are very welcome.
+Contributions and suggestions for Rrepo are very welcome.
 For problems and suggestions you may wish to enter a ticket a
-[[https://codeberg.org/ZeniesQis/Emacsn][at the emacsn repository]]. 
+[[https://codeberg.org/ZeniesQis/Emacsn][at the Rrepo repository]]. 
 
 Submissions of configurations for consideration to be added to
-the master configurations list can be sent to [[mailto:emacsn-configurations@posteo.com][emacsn-configurations@posteo.com]]
+the master configurations list can be sent to [[mailto:rrepo-configurations@posteo.com][rrepo-configurations@posteo.com]]
 
