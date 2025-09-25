@@ -30,11 +30,18 @@ reasonable thing I've thought of so far.  I have resisted the urge to
 build-in things likes perspective aNd projectile, but the functional framework
 for someone to add things like that are here, and would be very easy to do.
 
+*** The Emacsn, Emacs CLI shell wrapper.
+
 In conjunction with this project you may also wish to utilise my
 [[https://codeberg.org/ZeniesQis/rrepo-script][shell wrapper, called emacsn.]]  It predates all of this, and it's a very
 nice shell script which works in concert with the Emacsn installations
 and the default =stable=, =dev= and =test= installations.
 
+*** Linking =~/.emacs.d= to the stable install.
+
+Another trick is to just link ~/.emacs.d  to the =stable= installation directory.
+I haven't actually determined if installing it directly in .emacs.d is a good idea,
+or even if making the link for you is a good idea. It does work quite nic
 
 ** A note about configurations.
 September 22 2025
@@ -1151,6 +1158,84 @@ The keybindings for rrepo-insntalled-mode.
 - =U u=
   =rrepo-update-this-url=
   Update Url of current configuration.
+
+*** Additional functionalities.
+
+I am hesitant to add package dependencies to Rrepo but adding your
+own functionalities is easy to do.  I myself desired a perspective
+function that would allow me to create or switch to a perspective
+on the current installed repository.  Here is that function example.
+
+In rrepo, the functions which act upon the installation directories are
+named with the pattern. =<thing-to-do>-this=. They are frequently quite
+simple.  
+
+**** A persepective-this function.
+
+Here is an example function that will open a perspective on the current
+installation.  To be used in =rrepo-installed-mode=.  The resulting perspective
+will have the install-id/name in the path of the installation with 2 windows,
+one will likely be =scratch=, the second will be dired on the path.  The messages
+buffer is also brought into the perspective.
+
+The complicated parts were not related to Rrepo at all.
+
+I like to use =General= for my keymapping needs when possible, so here is
+also an addition to the =rrepo-installed-mode= keymap to put this function
+on =p=.
+
+#+begin_src elisp
+;; A function to create or switch to a new perspective on a repo installation.
+(defun zisqis-rrepo-persp-this (&optional install-id)
+    "Open a perspective on the current rrepo installation record.
+               Uses INSTALL-ID instead if given. The perspective will have
+                the name/install-id and open dired at path with 2 windows."
+    (interactive)
+    (let* ((install-id (rrepo-get-id install-id))
+           (install-path (rrepo-installation-path install-id)))
+      
+      (switch-persp-with-layout
+       install-path
+       install-id
+       'layout-2
+       install-path)))
+
+;; Switch to the perspective or create a new one with a layout function..
+(defun zisqis-switch-persp-with-layout (path name layout-fn &optional file)
+  "Switch to perpsective of NAME if it exists.
+               Otherwise create a new perspective in the PATH given, with NAME and
+               optional FILE. If the perspective does not exist the LAYOUT-FN is called
+               with PATH, NAME and FILE."
+  (if (gethash name (perspectives-hash))
+      (persp-switch name)
+    (funcall layout-fn path name file)))
+
+;; A layout function to create a new perspective.
+(defun zisqis-layout-2 (dir name &optional file)
+  "Switch / create Perspective to NAME, Change to DIR directory.
+               Split windows once then load the FILE if given."
+  (persp-switch name)
+  (if dir
+      (cd dir)
+    (cd (read-directory-name "Default Directory:")))
+  
+  (split-window-right)
+  (windmove-right)
+  
+  (if file
+      (find-file file)
+    (find-file (read-file-name
+                "Find file: " nil default-directory
+                (confirm-nonexistent-file-or-buffer))) )
+  
+  (persp-add-buffer "*Messages*")) #+end_src
+  
+  ;;; Add a perspective function to the rrepo-installed mode.
+  (general-define-key
+    :keymaps 'rrepo-installed-mode-map
+            "p"  'rrepo-persp-this)
+#+end_src
+
 
 *** The rrepo-category-mode 
 

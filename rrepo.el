@@ -127,11 +127,11 @@
 ;;     (:dir . "System")
 ;;     (:description . "My dot files and stuff."))
 
-;;    ((:name . Play) 
+;;    ((:name . Play)
 ;;     (:dir . "Play")
 ;;     (:description . "My code for fun."))
 
-;;    ((:name . Documents) 
+;;    ((:name . Documents)
 ;;     (:dir . "Documents")
 ;;     (:description . "My dossiers, music, writing and publishing stuff."))))
 
@@ -976,6 +976,7 @@ Should create or switch to a buffer, turn on the
   "d" #'rrepo-dired
   "D" #'rrepo-toggle-debug
   "e" #'rrepo-eshell
+  "E" #'rrepo--list
   "I" #'rrepo-install
   "i" #'rrepo-info
   "k" #'rrepo-remove
@@ -1084,6 +1085,7 @@ Should create or switch to a buffer, turn on the
   "d" #'rrepo-dired-this
   "D" #'rrepo-toggle-debug
   "e" #'rrepo-eshell-this
+  "E" #'rrepo-emacsn-list
   "i" #'rrepo-installation-info
   "I" #'rrepo-info-this
   "n" #'rrepo-add-new
