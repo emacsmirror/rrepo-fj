@@ -1170,7 +1170,7 @@ In rrepo, the functions which act upon the installation directories are
 named with the pattern. =<thing-to-do>-this=. They are frequently quite
 simple.  
 
-**** A persepective-this function.
+**** A perspective-this function.
 
 Here is an example function that will open a perspective on the current
 installation.  To be used in =rrepo-installed-mode=.  The resulting perspective
