@@ -298,7 +298,7 @@
         ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
         ((:name . tree-sitter)
          (:category . Emacs)
-         (:type . distro)
+         (:type . lib)
          (:status . works)
          (:description . "The tree-sitter project.")
          (:note "./configure; sudo make install")
@@ -307,7 +307,7 @@
         ((:name . Emacs)
          (:category . Emacs)
          (:description . "The Emacs main development branch.")
-         (:type . distro)
+         (:type . exec)
          (:status . RTM)
          (:url . "git://git.savannah.gnu.org/emacs.git"))
         ))

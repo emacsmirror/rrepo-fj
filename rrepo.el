@@ -347,9 +347,11 @@ Has no affect on rrepo-emacsn mode.")
    :key #'(lambda (x) (alist-get :category (cddr x)))))
 
 (defun rrepo-sort-installs (installations)
-  "Sort a list of INSTALLATIONS Alphabetical order by category and name."
-  (sort installations
-        :key #'(lambda (x) (format "%s%s" (caddr x) (car x)))))
+  "Sort a list of INSTALLATIONS.
+Sorts in Alphabetical order by category and location name."
+  ;; Need the dash to be sure its sorted by category and name.
+  (sort (sort installations)
+        :key #'(lambda (x) (format "%s-%s" (caddr x) (car x)))))
 
 (defun rrepo-refresh-and-save ()
   "Refresh the buffer and save the data."
