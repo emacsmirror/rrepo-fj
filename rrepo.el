@@ -346,6 +346,11 @@ Has no affect on rrepo-emacsn mode.")
    (cl-sort configurations #'string-lessp :key 'car)
    :key #'(lambda (x) (alist-get :category (cddr x)))))
 
+(defun rrepo-sort-installs (installations)
+  "Sort a list of INSTALLATIONS Alphabetical order by category and name."
+  (sort installations
+        :key #'(lambda (x) (format "%s%s" (caddr x) (car x)))))
+
 (defun rrepo-refresh-and-save ()
   "Refresh the buffer and save the data."
   (interactive)
@@ -1130,9 +1135,9 @@ install id/sub-directory rather than configuration name allowing for
 direct interaction with installed configurations."
   (setq-local tabulated-list-format
               ;;(name width sort . props)
-              [("Location" 14 t)
-               ("Name" 14 t)
-               ("Category" 10 t)
+              [("Location" 14 nil)
+               ("Name" 14 nil)
+               ("Category" 10 nil)
                ("Description" 45 nil)])
   
   (setq-local tabulated-list-entries 'rrepo-format-installed-entries)
@@ -1141,10 +1146,11 @@ direct interaction with installed configurations."
   (tabulated-list-init-header))
 
 (defun rrepo-format-installed-entries ()
-  "Return a list of ids and fields in the tabulated list format."
+  "Return a list of ids and fields in the tabulated list format.
+Sorts by category and location name."
   ;; (name (name type status description note installed))
-  (sort
-   (mapcar 'rrepo-installed-config-to-row
+  (mapcar 'rrepo-installed-config-to-row
+          (rrepo-sort-installs
            (rrepo-filter-installations rrepo-installations))))
 
 (defun rrepo-installed-config-to-row (installation)
