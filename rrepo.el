@@ -256,6 +256,12 @@ The value is a cons of the name and category.")
   "Turn on/off debug for an executeable.
 Such as the \='--debug-init\=' option for Emacs executions.")
 
+(defvar rrepo-auto-run nil
+  "Turn on/off auto-run for newly cloned repositories.
+If \='t\=' the Newly cloned repository will be used for execution of it's
+category's exec command as soon as the clone and the install-cmd have
+finished. In the case of the Emacsn category this is Emacs.")
+
 (defvar rrepo-show-installed-configs nil
   "A boolean.
 Indicates if installed configurations should be shown in rrepo-mode.")
@@ -620,6 +626,9 @@ This creates a full installation path."
                       (rrepo-get-category-directory category)
                       relative-dir)))
 
+(defun rrepo-clean-file-path (path)
+  (string-join (remq "" (file-name-split path)) "/"))
+
 (defun rrepo-get-installation-dirs (name)
   "Get a list of all the installation locations for NAME."
   (map-keys (rrepo-get-installations name)))
@@ -872,6 +881,7 @@ Configurations exist."
   :doc "Local keymap for Rrepo mode buffers."
   :parent tabulated-list-mode-map
   "a" #'rrepo-ag
+  "A" #'rrepo-toggle-auto-run
   "b" #'rrepo-browse
   "d" #'rrepo-dired
   "c" #'rrepo-category-list
@@ -972,6 +982,7 @@ Should create or switch to a buffer, turn on the
   :doc "Local keymap for Rrepo emacsn mode buffers."
   :parent tabulated-list-mode-map
   "a" #'rrepo-ag
+  "A" #'rrepo-toggle-auto-run
   "b" #'rrepo-browse
   "d" #'rrepo-dired
   "D" #'rrepo-toggle-debug
@@ -1079,6 +1090,7 @@ Should create or switch to a buffer, turn on the
   :doc "Local keymap for rrepo installed mode buffers."
   :parent tabulated-list-mode-map
   "a" #'rrepo-ag-this
+  "A" #'rrepo-toggle-auto-run
   "b" #'rrepo-browse-this
   "c" #'rrepo-set-category-filter
   "C" #'rrepo-category-list
@@ -1161,6 +1173,20 @@ First comes the ID, then the list of field data strings."
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Do things with THIS installation of configuration
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+(defun rrepo-get-install-rec (install-id)
+  "Return the installation record for INSTALL-ID."
+  (assoc install-id rrepo-installations))
+
+(defun rrepo-installation-info (&optional install-id)
+  "Show all information known about the installation record.
+If INSTALL-ID is not given uses the installation at the current position."
+  (interactive)
+  (let ((install-rec (rrepo-get-install-rec (rrepo-get-id install-id))))
+    (message (concat (format "ID: %s\n" (tabulated-list-get-id))
+                     (format "location: %s\n" (car install-rec))
+                     (format "Name: %s\n" (cadr install-rec))
+                     (format "Category: %s\n" (caddr install-rec))
+                     (format "Path: %s\n" (cadddr install-rec))))))
 
 (defun rrepo-uninstall-this (&optional install-id)
   "Uninstall an installation knowing its INSTALL-ID."
@@ -1198,7 +1224,7 @@ Using --debug-init if DEBUG is t.
 This is assigned in the Emacsn Category as the arguments format
 function."
   (interactive)
-  (format "--init-directory=%s %s"
+  (format "--init-directory %s %s"
           path
           (if debug
               "--debug-init"
@@ -1235,6 +1261,7 @@ affect."
          (command (car exec-cons))
          (format-fn (cdr exec-cons))
          (args (rrepo-make-exec-args format-fn install-path debug)))
+    (message "Run in %s : %s %s %s %s" default-directory install-id buffer command args)
     (when command
       (start-process install-id
                      buffer
@@ -1467,12 +1494,12 @@ control backend."
 ;; Actions
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-;; Dont switch automatically to the the *rrepo-command* buffer.
-(add-to-list 'display-buffer-alist
-             (cons (lambda (bufname _action)
-                     (string= bufname rrepo-command-buffer-name))
-                   (cons 'display-buffer-pop-up-window
-                         '((inhibit-same-window . t)))))
+;; ;; Dont switch automatically to the the *rrepo-command* buffer.
+;; (add-to-list 'display-buffer-alist
+;;              (cons (lambda (bufname _action)
+;;                      (string= bufname rrepo-command-buffer-name))
+;;                    (cons 'display-buffer-pop-up-window
+;;                          '((inhibit-same-window . t)))))
 
 ;; for clone and emacs commands.
 (defun rrepo-command (command &optional async display)
@@ -1506,42 +1533,110 @@ configuration's setting or empty string."
             clone-args)
       clone-args)))
 
-(defun rrepo-run-post-install-cmd (install-cmd)
-  "Run the post INSTALL-CMD in the current default directory."
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;  Running the install-cmd, and possible Emacs on the "test" install.
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+;; the async shell way. No sentinel, no auto-run.
+(defun rrepo-post-install-cmd-shell (install-cmd)
+  "Run the post INSTALL-CMD in the current default directory.
+Uses \='async-shell-command\='."
   (when (and install-cmd
              (length install-cmd))
     (rrepo-command install-cmd t t)))
 
-(defun rrepo-post-install ()
-  "Function to use as a magit-post-clone-hook.
+(defun rrepo-post-install-cmd-process (install-cmd &optional sentinel-fn)
+  "Start a background process for INSTALL-CMD.
+Set a SENTINEL-FN function if given so we can run something afterward as
+needed. This is how the \='test\=' install is run automatically.
 
-Magit sets the \='default-directory\=' to the clone directory
-before running its hooks.
+Running the install-cmd this way prevents interaction with the shell
+which is required by some install scripts such as the one for Doom
+Emacs."
+  (when (and install-cmd
+             (length install-cmd))
+    
+    (let ((process (start-process-shell-command
+                    "install-cmd"
+                    rrepo-command-buffer-name
+                    install-cmd)))
+      
+      (when sentinel-fn
+        (set-process-sentinel process sentinel-fn)))))
 
-Retrieves the remote url with magit, and then finds the configuration
-with that url.
+;; A custom filter to make git clone look nice in the cmd-process.
+;; I thought to make the git-clone output look nicer by
+;; using a filter on the process. still on the fence about
+;; that. Some people say it's a git problem to put ctrl-M
+;; everywhere. But the shell-command handles it. Presumably
+;; because its a comint buffer and the process buffer is not.
+;; I have not yet tested this. The process version of install-cmd
+;; is only used when installing the \='test\=' installs so
+;; they can be run afterward.
+;;
+;; Auto-run is pressuring me to add this...
+(defun ordinary-insertion-filter (proc string)
+  (when (buffer-live-p (process-buffer proc))
+    (with-current-buffer (process-buffer proc)
+      (let* ((last-char (substr string (- (length string) 1)))
+             (moving (and (= (point) (process-mark proc)))
+                     (not (eq last-char ))))
+        (save-excursion
+          ;; Insert the text, advancing the process marker.
+          (goto-char (process-mark proc))
+          (insert string)
+          (when moving
+            (set-marker (process-mark proc) (point))))
+        (if moving (goto-char (process-mark proc)))))))
 
-Uses the current default directory to determine the install
-directory name to update the rrepo-installations list.
+(defun rrepo-make-post-install-cmd-sentinel (install-id)
+  "Create a lambda function for the post install using INSTALL-ID."
+  (when (equal install-id "test")
+    #'(lambda (process event)
+        (if (equal event "finished\n")
+            (rrepo-run-this "test" t)
+          (message
+           (format "Process: %s had the event '%s'" process event))))))
 
-If there is an install-cmd it will be run in the current
-\='default-directory\=' which Magit sets before running the post
-clone hooks."
+(defun rrepo-run-install-cmd (install-cmd path)
+  "Run the post clone INSTALL-CMD at PATH.
+  
+\='rrepo-post-install-cmd-process\=' is a process as opposed to a shell.
+This allows for a sentinal which can then run another
+process. Which we want for the \='test\=' installation
+which we run directly after installing.
+We wait for the async process to finish by using a sentinel
+and then run Emacs on the test installation.
 
-  (let* (
-         (url (magit-get "remote" "origin" "url"))
-         (config (rrepo-get-config-from-url url))
-         (name (alist-get :name config))
-         (install-cmd (alist-get :install-cmd config)))
+The async process does not allow for interaction with
+the process, where as the \='rrepo-post-install-cmd-shell\=' does. So
+unless we need the sentinal, we just run the \='shell-command\='.
 
-    ;; only do something if we've caught our own clone.
-    (when config
-      (rrepo-add-install name default-directory)
+This is of utmost importance for the Doom install as it actually asks a
+question which needs answering. This does also mean that using the full
+testing facility of rrepo with Doom does not work properly. The Doom
+install script would be waiting for input forever."
+  
+  (let* ((default-directory path)
+         (install-id (rrepo-path-end path))
+         (name (rrepo-install->config-name install-id))
+         (auto-run (not (equal name 'Doom))))
+    
+    (when (not auto-run)
+      (message "Rrepo: Auto-run functionality is not available for Doom."))
+    
+    (if (and auto-run
+             (or (equal install-id "test")
+                 rrepo-auto-run))
+        
+        (rrepo-post-install-cmd-process install-cmd
+                                   (rrepo-make-post-install-cmd-sentinel
+                                    install-id))
+      (rrepo-post-install-cmd-shell install-cmd))))
 
-      (rrepo-run-post-install-cmd
-       (rrepo-augment-post-install-cmd install-cmd default-directory)))))
-
-(add-hook 'magit-post-clone-hook 'rrepo-post-install)
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;  Installing / cloning.
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (defun rrepo-install (&optional name destination)
   "Install configuration with NAME to Rrepo home by using it's clone-backend.
@@ -1617,23 +1712,40 @@ Adds the DESTINATION and NAME entry to the rrepo-installations list."
                               ..install-path
                               .:install-cmd)))))))
 
-(defun rrepo-augment-post-install-cmd (install-cmd install-id)
-  "Add a test run to the INSTALL-CMD if INSTALL-ID is test.
-This is an easy cheat to run the installation automatically after an
-install. The test install is the most important one to do this so we
-just look and add it if thats what we are installing.
 
-If everything was synchronous it would be a lot easier. Magit clone is
-asynchronous and so is the install-cmd. So we just tack on to the tail.
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;  The actual magit, vc and with-url clone/install functions
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-It would be better if the install command was a process and had a post
-run hook..."
-  
-  (if (equal install-id "test")
-      (format "%s; emacs %s"
-              install-cmd
-              (rrepo-format-emacs-command-args install-id t))
-    install-cmd))
+(defun rrepo-post-install ()
+  "Function to use as a magit-post-clone-hook.
+
+Magit sets the \='default-directory\=' to the clone directory
+before running its hooks.
+
+Retrieves the remote url with magit, and then finds the configuration
+with that url.
+
+Uses the current default directory to determine the install
+directory name to update the rrepo-installations list.
+
+If there is an install-cmd it will be run in the current
+\='default-directory\=' which Magit sets before running the post
+clone hooks."
+
+  (let* ((url (magit-get "remote" "origin" "url"))
+         (config (rrepo-get-config-from-url url))
+         (name (alist-get :name config))
+         (install-cmd (alist-get :install-cmd config))
+         ;; emacs doesn't like the trailing / on the --init-directory.
+         (path (string-remove-suffix "/" default-directory)))
+
+    ;; only do something if we've caught our own clone.
+    (when config
+      (rrepo-add-install name path)
+      (rrepo-run-install-cmd install-cmd path))))
+
+(add-hook 'magit-post-clone-hook 'rrepo-post-install)
 
 (defun rrepo-install-with-vc (name url backend install-path install-cmd)
   "Clone repo NAME at URL with BACKEND at INSTALL-PATH.
@@ -1649,11 +1761,7 @@ run the INSTALL-CMD if there is one."
   ;; and run its install command if it has one.
   (when (f-directory? install-path)
     (rrepo-add-install name install-path)
-    
-    (let ((default-directory install-path))
-      (rrepo-run-post-install-cmd
-       (rrepo-augment-post-install-cmd
-        install-cmd install-path)))))
+    (rrepo-run-install-cmd install-cmd install-path)))
 
 (defun rrepo-install-with-url (url name install-path install-cmd)
   "Retrieve a url synchronously from URL.
@@ -1685,11 +1793,11 @@ the file has been saved."
     (set-buffer this-buffer)
     ;; Add install record.
     (rrepo-add-install name install-path)
+    (rrepo-run-install-cmd install-cmd install-path)))
 
-    (let ((default-directory install-path))
-      (rrepo-run-post-install-cmd
-       (rrepo-augment-post-install-cmd
-        install-cmd install-path)))))
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;; uninstalling, removing, deleting.
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (defun rrepo-uninstall (&optional name install-id)
   "Un-install the given configuration of NAME at INSTALL-ID.
@@ -1759,6 +1867,10 @@ If name is not given uses the configuration at current position."
             (assoc-delete-all name rrepo-configurations))))
   (rrepo-refresh-and-save))
 
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;; Actions on repos and their configurations.
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
 (defun rrepo-browse (&optional name)
   "Browse the url for the configuration with NAME.
 If NAME is not given, uses the configuration at current position."
@@ -1799,6 +1911,7 @@ If name is not given uses the configuration at the current position."
   (let-alist (rrepo-get-config (rrepo-get-id name))
     (message (concat (format "ID: %s\n" (tabulated-list-get-id))
                      (format "Name: %s\n" .:name)
+                     (format "Category: %s\n" .:category)
                      (format "Description: %s\n" .:description)
                      (format "Repo: %s\n" .:url)
                      (format "Note: %s\n" .:note)
@@ -1813,21 +1926,6 @@ If name is not given uses the configuration at the current position."
                      (format "Installations: %s"
                              (or (rrepo-get-installation-dirs .:name)
                                  "None"))))))
-
-(defun rrepo-get-install-rec (install-id)
-  "Return the installation record for INSTALL-ID."
-  (assoc install-id rrepo-installations))
-
-(defun rrepo-installation-info (&optional install-id)
-  "Show all information known about the installation record.
-If INSTALL-ID is not given uses the installation at the current position."
-  (interactive)
-  (let ((install-rec (rrepo-get-install-rec (rrepo-get-id install-id))))
-    (message (concat (format "ID: %s\n" (tabulated-list-get-id))
-                     (format "location: %s\n" (car install-rec))
-                     (format "Name: %s\n" (cadr install-rec))
-                     (format "Category: %s\n" (caddr install-rec))
-                     (format "Path: %s\n" (cadddr install-rec))))))
 
 (defun rrepo-run (&optional name install-id debug)
   "Run the categorie's executable on repo of NAME with INSTALL-ID.
@@ -2064,11 +2162,11 @@ This will be the configuration used to create \='stable\=' and
 for the name from the tabulated-list in the mode.
 Uses the repo at current position if name not given."
   (interactive)
-  (let ((name (rrepo-get-id name))
-        (category (rrepo-get-attr-from-named name :category)))
+  (let* ((name (rrepo-get-id name))
+         (category (rrepo-get-attr-from-named name :category)))
 
     (if (equal category 'Emacsn)
-        (progn 
+        (progn
           (setq rrepo-default-emacs-configuration name)
           (message "Set the Default Emacsn configuration to %s"
                    rrepo-default-emacs-configuration)
@@ -2080,8 +2178,8 @@ Uses the repo at current position if name not given."
 Installs the stable and dev Emacs installs.
 Uses the repo at the current position if NAME is not given."
   (interactive)
-  (let ((name (rrepo-get-id name))
-        (category (rrepo-get-attr-from-named name :category)))
+  (let* ((name (rrepo-get-id name))
+         (category (rrepo-get-attr-from-named name :category)))
     
     (if (equal category 'Emacsn)
         (when (yes-or-no-p
@@ -2144,11 +2242,21 @@ the post-clone install command."
   (rrepo-install rrepo-default-emacs-configuration "test"))
 
 (defun rrepo-toggle-debug ()
-  "Toggle the value of debug on init.
+  "Toggle the value of debug.
 Allows adding debug options in the process format function for any
 processes run on an repository loctation. Example: Allows any run to
 have the --debug-init flag added to the Emacs command."
-  (setq rrepo-debug-toggle (not rrepo-debug-toggle)))
+  (setq rrepo-debug-toggle (not rrepo-debug-toggle))
+  (when rrepo-debug-toggle
+    (message "Rrepo: debug is on.")))
+
+(defun rrepo-toggle-auto-run ()
+  "Toggle the value of auto-run.
+When set to true, Rrepo will automatically run the category exec command
+for the repository after the clone and the install-cmd have finished."
+  (setq rrepo-auto-run (not rrepo-auto-run))
+  (when rrepo-auto-run
+    (message "Rrepo: Auto run is on.")) )
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;;  Categories of repositories.
