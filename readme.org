@@ -765,6 +765,11 @@ The keybindings for rrepo-mode.
   =rrepo-ag=
   Use Ag to search an installation.
 
+- =A= =rrepo-toggle-auto-run=
+  Turn Auto-run on and off. When on, the category's exec will be
+  automatically run on a newly installed repository. An Emacs instance
+  in the case of the Emacsn category. Not available for Doom Emacs.
+
 - =b=
   =rrepo-browse=
   Use url-browse to browse to the configurations URL.
@@ -905,6 +910,12 @@ The keybindings for =rrepo-emcsn-mode=.
 - =a=
   =rrepo-ag=
   Use Ag to search an installation.
+
+- =A=
+  =rrepo-toggle-auto-run=
+  Turn Auto-run on and off. When on, the category's exec will be
+  automatically run on a newly installed repository. An Emacs instance
+  in the case of the Emacsn category. Not available for Doom Emacs.
 
 - =b=
   =rrepo-browse=
@@ -1052,6 +1063,12 @@ The keybindings for rrepo-insntalled-mode.
 - =a=
   =rrepo-ag-this=
   Use Ag to search an installation.
+
+- =A=
+  =rrepo-toggle-auto-run=
+  Turn Auto-run on and off. When on, the category's exec will be
+  automatically run on a newly installed repository. An Emacs instance
+  in the case of the Emacsn category. Not available for Doom Emacs.
 
 - =b=
   =rrepo-browse-this=

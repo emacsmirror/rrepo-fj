@@ -766,6 +766,12 @@ if so desired.
 @findex rrepo-ag
 Search a configuration's install directory with Ag.
 
+@item A
+@findex rrepo-toggle-auto-run
+Turn Auto-run on and off. When on, the category's exec will be
+automatically run on a newly installed repository. An Emacs instance
+in the case of the Emacsn category. Not available for Doom Emacs.
+
 @item b
 @findex rrepo-browse
 Use url-browse to browse to the configurations URL.
@@ -914,6 +920,12 @@ The keybindings for @code{rrepo-emacsn-mode}.
 @findex rrepo-ag
 Search a configuration's install directory with Ag.
 
+@item A
+@findex rrepo-toggle-auto-run
+Turn Auto-run on and off. When on, the category's exec will be
+automatically run on a newly installed repository. An Emacs instance
+in the case of the Emacsn category. Not available for Doom Emacs.
+
 @item b
 @findex rrepo-browse
 Use url-browse to browse to the configurations URL.
@@ -1056,6 +1068,12 @@ name of it's configuration.
 @item a
 @findex rrepo-ag-this
 Search an installation with Ag.
+
+@item A
+@findex rrepo-toggle-auto-run
+Turn Auto-run on and off. When on, the category's exec will be
+automatically run on a newly installed repository. An Emacs instance
+in the case of the Emacsn category. Not available for Doom Emacs.
 
 @item b
 @findex rrepo-browse-this
