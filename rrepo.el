@@ -1210,7 +1210,7 @@ Will use INSTALL-ID instead if given."
 (defun rrepo-dired-this (&optional install-id)
   "Open Dired on the path for the INSTALL-ID identified by the row id."
   (interactive)
-  (rrepo-dired (rrepo-installation-path (rrepo-get-id install-id))))
+  (dired (rrepo-installation-path (rrepo-get-id install-id))))
 
 (defun rrepo-info-this ()
   "Give info for the configuration installed here."
