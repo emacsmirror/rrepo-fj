@@ -802,6 +802,7 @@ if nil, the filter is passed through."
   (if value
       (rrepo-rm-configs-kv :category value configurations)
     configurations))
+
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;;;;  Filtering installations.
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -994,7 +995,7 @@ Should create or switch to a buffer, turn on the
   "d" #'rrepo-dired
   "D" #'rrepo-toggle-debug
   "e" #'rrepo-eshell
-  "E" #'rrepo--list
+  "E" #'rrepo-list
   "I" #'rrepo-install
   "i" #'rrepo-info
   "k" #'rrepo-remove
