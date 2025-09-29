@@ -1457,7 +1457,3 @@ functions with =C-h f=. Explore and have fun.
 Contributions and suggestions for Rrepo are very welcome.
 For problems and suggestions you may wish to enter a ticket a
 [[https://codeberg.org/ZeniesQis/Emacsn][at the Rrepo repository]]. 
-
-Submissions of configurations for consideration to be added to
-the master configurations list can be sent to [[mailto:rrepo-configurations@posteo.com][rrepo-configurations@posteo.com]]
-
