@@ -65,6 +65,13 @@
          (:description .
           "An example configuration that you can use as inspiration.")
          (:url . "https://github.com/daviwil/emacs-from-scratch.git"))
+        ((:name . Funmacs)
+         (:type . distro)
+         (:status . works)
+         (:category . Emacsn)
+         (:description .
+          "Modern Emacs simplified. Skip the configuration rabbit hole.")
+         (:url . "https://github.com/mujaxso/funmacs.git"))
         ((:name . Gnu)
          (:type . default)
          (:status . works)
