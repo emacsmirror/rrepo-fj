@@ -921,6 +921,7 @@ Configurations exist."
   "U n" #'rrepo-update-note
   "U s" #'rrepo-update-status
   "U t" #'rrepo-update-type
+  "U U" #'rrepo-update-update-cmd
   "U u" #'rrepo-update-url)
 
 (define-derived-mode rrepo-mode
@@ -1021,6 +1022,7 @@ Should create or switch to a buffer, turn on the
   "U n" #'rrepo-update-note
   "U s" #'rrepo-update-status
   "U t" #'rrepo-update-type
+  "U U" #'rrepo-update-update-cmd
   "U u" #'rrepo-update-url)
 
 (define-derived-mode rrepo-emacsn-mode

@@ -60,6 +60,7 @@ Overview
 * The configuration data fields::
 * The clone backends::
 * The install command::
+* The update command::
 * Version control::
 * Your personal data file::
 * Rrepo variables to care about:: 
@@ -68,6 +69,7 @@ Access methods, installation and status
 
 * The clone backends::
 * The install command::
+* The update command::
 * Version control::
 * Your personal data file::
 
@@ -262,6 +264,7 @@ interface.
 * The configuration data fields::
 * The clone backends::
 * The install command::
+* The update command::
 * Version control::
 * Your personal data file ::
 * Rrepo variables to care about:: 
@@ -308,7 +311,8 @@ values. Here is an example configuration.
  (:type . personal)
  (:status . works)
  (:clone-backend . "Git")
- (:install-cmd . "")
+ (:install-cmd . "make install")
+ (:install-cmd . "make update-all")
  (:clone-args . "")
  (:description . "Zenies modal editing configuration.")
  (:note . "Meow or Evil or Viper, Evil-Meow or non-modal."))
@@ -383,8 +387,11 @@ VC.
 Any additional args to pass to git.
 
 @item :install-cmd
-Is there something that needs to run in the cloned target to finish
+Is there something that needs to run in the cloned target to finish
 the install.
+
+@item :update-cmd
+Is there something that can be run to update the repository? 
 
 @item :description
 Hopefully, a meaningful description gleaned from the Readme.
@@ -491,6 +498,16 @@ to @file{init.el}, @code{mv -v init.html init.el}.
 It's also convienent for repositories like tree-sitter which generally
 just need a @code{./configure; sudo make install} in order to be built and
 installed on your system.
+
+These commands will be run in a buffer called @code{*rrepo-command*}.
+
+@node The update command 
+@section The update command
+
+The @code{:update-cmd} is shell command to get updates
+to run in the cloned directory. This could be as simple as
+a @code{git pull}.  
+This is also good for running a @code{Makefile}. 
 
 These commands will be run in a buffer called @code{*rrepo-command*}.
 
@@ -864,31 +881,35 @@ Update description of current configuration.
 
 @item U n
 @findex rrepo-note
-Update note of current configuration.
+Update the note of current configuration.
 
 @item U s
 @findex rrepo-status
-Update status of current configuration.
+Update the status of current configuration.
 
 @item U t
 @findex rrepo-type
-Update type of current configuration.
+Update the type of current configuration.
 
 @item U c
 @findex rrepo-clone-backend
-Update clone-backend of current configuration.
+Update the clone-backend of current configuration.
 
 @item U a
 @findex rrepo-clone-args
-Update clone-args of current configuration.
+Update the clone-args of current configuration.
 
 @item U i
 @findex rrepo-install-cmd
-Update install-cmd of current configuration.
+Update the install-cmd of current configuration.
+
+@item U U
+@findex rrepo-update-cmd
+Update the update-cmd of current configuration.
 
 @item U u
 @findex rrepo-url
-Update Url of current configuration.
+Update the Url of current configuration.
 
 @end table
 
@@ -1034,6 +1055,10 @@ Update clone-args of current configuration.
 @findex rrepo-install-cmd
 Update install-cmd of current configuration.
 
+@item U U
+@findex rrepo-update-cmd
+Update the update-cmd of current configuration.
+
 @item U u
 @findex rrepo-url
 Update Url of current configuration.
@@ -1166,6 +1191,10 @@ Update clone-args of current configuration.
 @item U i
 @findex rrepo-update-this-install-cmd
 Update install-cmd of current configuration.
+
+@item U U
+@findex rrepo-update-this-update-cmd-cmd
+Update the update-cmd of current configuration.
 
 @item U u
 @findex rrepo-update-this-url

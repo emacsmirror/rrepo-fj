@@ -301,6 +301,7 @@ values. Here is an example configuration.
  (:status . works)
  (:clone-backend . "Git")
  (:install-cmd . "make install")
+ (:update-cmd . "make update-all")
  (:clone-args . "")
  (:description . "Zenies evil meow configuration")
  (:note . "Meow or Evil or Viper, Evil-Meow or non-modal."))
@@ -366,6 +367,9 @@ Any additional args to pass to git.
 - =:install-cmd=
 Is there something that needs to run in the cloned target to finish
 the install.
+
+- =:update-cmd=
+Is there update command to run in the repository directory to update it ?.
 
 - =:description=
 Hopefully, a meaningful description gleaned from the Readme.
@@ -484,6 +488,13 @@ just need a =./configure; sudo make install= in order to be built and
 installed on your system.
 
 These commands will be run in a buffer called =*rrepo-command*=.
+
+*** The update command.
+
+This very convenient for the configurations or repos that have an update command.
+In many cases it could just be a =git pull=.  The Doom Emacs configuration has an actual
+command to run. Zenies Emacs configuration uses a makefile and an elisp function
+to ensure everything is up to date.
 
 *** Version control Status 
 
@@ -881,6 +892,10 @@ The keybindings for rrepo-mode.
 - =U t=
   =rrepo-update-type=
   Update type of current configuration.
+  
+- =U U=
+  =rrepo-update-update-cmd=
+  Update updatel-cmd of current configuration.
 
 - =U u=
   =rrepo-update-url=
@@ -1032,6 +1047,10 @@ The keybindings for =rrepo-emcsn-mode=.
   =rrepo-update-type=
   Update type of current configuration.
 
+- =U U=
+  =rrepo-update-update-cmd=
+  Update update-cmd of current configuration.
+
 - =U u=
   =rrepo-update-url=
   Update Url of current configuration.
@@ -1171,6 +1190,10 @@ The keybindings for rrepo-insntalled-mode.
 - =U t=
   =rrepo-update-this-type=
   Update type of current the configuration.
+  
+- =U U=
+  =rrepo-update-this-update-cmd=
+  Update update-cmd of current configuration.
 
 - =U u=
   =rrepo-update-this-url=
@@ -1347,7 +1370,8 @@ need to tell Rrepo to load your data from there.
            (:status . works)
            (:category . System)
            (:clone-backend . "Git")
-           (:install-cmd . "")
+           (:install-cmd . "make install")
+           (:update-cmd . "make update-all")
            (:description . "Zenies Xmonad config")
            (:note . ""))
           ((:name . SPR)
