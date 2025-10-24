@@ -38,6 +38,7 @@
          (:category . Emacsn)
          (:url . "https://github.com/hlissner/doom-emacs.git")
          (:install-cmd . "bin/doom install")
+         (:update-cmd . "bin/doom upgrade")
          (:description . "An immense configuration framework for GNU Emacs.")
          (:note . "Wraps Emacs, thickly. Emulates Vim."))
         ((:name . Emacs-for-writers)
@@ -212,6 +213,7 @@
          (:category . Emacsn)
          (:clone-backend . "Git")
          (:install-cmd . "make install")
+         (:update-cmd . "make update-all")
          (:description . "Zenies modal editing with settings.")
          (:note . "Meow or Evil or Viper, Evil-Meow or non-modal."))
         
@@ -314,7 +316,8 @@
          (:status . unknown)
          (:category . Emacsn)
          (:clone-backend . "Git")
-         (:install-cmd . "")
+         (:install-cmd . "bin/doom install")
+         (:update-cmd . "bin/doom upgrade")
          (:description . "A Doom configuration")
          (:note . "From the Emacs Wiki."))
 
