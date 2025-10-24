@@ -1110,11 +1110,11 @@ Should create or switch to a buffer, turn on the
   "I" #'rrepo-info-this
   "n" #'rrepo-add-new
   "r" #'rrepo-run-this
-  "R" #'rrepo-run-installed
   "s" #'rrepo-vc-status-this
   "S" #'rrepo-set-this-and-install-defaults
   "t" #'rrepo-run-fresh-test
-  "u" #'rrepo-uninstall-this
+  "u" #'rrepo-update-this
+  "R" #'rrepo-uninstall-this
   "v" #'rrepo-list
   "V" #'rrepo-emacsn-list
   ;; update the configuration
@@ -1123,6 +1123,7 @@ Should create or switch to a buffer, turn on the
   "U C" #'rrepo-update-this-category
   "U d" #'rrepo-update-this-description
   "U i" #'rrepo-update-this-install-cmd
+  "U U" #'rrepo-update-this-update-cmd
   "U n" #'rrepo-update-this-note
   "U s" #'rrepo-update-this-status
   "U t" #'rrepo-update-this-type
@@ -1216,10 +1217,22 @@ Will use INSTALL-ID instead if given."
   (interactive)
   (rrepo-browse (rrepo-install->config-name)))
 
-(defun rrepo-dired-this (&optional install-id)
-  "Open Dired on the path for the INSTALL-ID identified by the row id."
+(defun rrepo-update-this (&optional install-id)
+  "Execute the update command for this installed configuration."
   (interactive)
-  (dired (rrepo-installation-path (rrepo-get-id install-id))))
+  (let* ((install-id  (rrepo-get-id install-id))
+         (config (rrepo-install->config install-id))
+         (install-path (rrepo-installation-path install-id))
+         (default-directory install-path)
+         (update-command (alist-get :update-cmd config)))
+    (if update-command
+        (rrepo-command update-command t t)
+      (message "This installation, %s, has no update command." install-id)))
+
+  (defun rrepo-dired-this (&optional install-id)
+    "Open Dired on the path for the INSTALL-ID identified by the row id."
+    (interactive)
+    (dired (rrepo-installation-path (rrepo-get-id install-id)))))
 
 (defun rrepo-info-this ()
   "Give info for the configuration installed here."
@@ -1366,6 +1379,11 @@ control backend."
   "Update install-cmd for this install."
   (interactive)
   (rrepo-update-install-cmd (rrepo-install->config-name)))
+
+(defun rrepo-update-this-update-cmd ()
+  "Update update-cmd for this install."
+  (interactive)
+  (rrepo-update-update-cmd (rrepo-install->config-name)))
 
 (defun rrepo-update-this-url ()
   "Update url for this install."
@@ -1930,8 +1948,10 @@ If name is not given uses the configuration at the current position."
                              (or .:clone-backend "Git"))
                      (format "Git Clone-args: %s\n"
                              (or .:git-clone-args " "))
-                     (format "install-cmd: %s\n"
+                     (format "Install-cmd: %s\n"
                              (or .:install-cmd " "))
+                     (format "Update-cmd: %s\n"
+                             (or .:update-cmd " "))
                      (format "Installations: %s"
                              (or (rrepo-get-installation-dirs .:name)
                                  "None"))))))
@@ -2028,6 +2048,8 @@ Use the rrepo-update-clone-args function as needed."
                  rrepo-clone-backends)
                 (rrepo-read-str->cons :install-cmd
                  "Installation comand to execute after clone: ")
+                (rrepo-read-str->cons :update-cmd
+                 "Update comand to execut for updates: ")
                 (rrepo-read-str->cons :description "Description: ")
                 (rrepo-read-str->cons :note "Note: "))))
     (setq rrepo-configurations (rrepo-insert-config config))
@@ -2143,6 +2165,16 @@ Uses configuration at current position if NAME is not given."
   (rrepo-update-cons (rrepo-get-id name)
                 :install-cmd
                 "Install command to run after cloning: "))
+
+(defun rrepo-update-update-cmd (&optional name)
+  "Update the the update-cmd for the repo configuration with NAME.
+The install-cmd will be run after cloning inside the destination
+directory of the clone.
+Uses configuration at current position if NAME is not given."
+  (interactive)
+  (rrepo-update-cons (rrepo-get-id name)
+                :update-cmd
+                "Update command to run to get updates: "))
 
 (defun rrepo-update-config (name key value)
   "Create a new repo configuration from NAME with the KEY and VALUE given.
