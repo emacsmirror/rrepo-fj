@@ -264,7 +264,7 @@ finished. In the case of the Emacsn category this is Emacs.")
 
 (defvar rrepo-show-installed-configs nil
   "A boolean.
-Indicates if installed configurations should be shown in rrepo-mode.")
+Indicates if installed configurations should be shown in `rrepo-mode'.")
 
 (defvar rrepo-type-filter nil
   "The value to filter the configurations by type.
@@ -343,7 +343,7 @@ Has no affect on rrepo-emacsn mode.")
 (defun rrepo-sort (configurations)
   "Sort a list of CONFIGURATIONS into Alphabetical order by name."
   (sort
-   (cl-sort configurations #'string-lessp :key 'car)
+   (cl-sort configurations #'string-lessp :key #'car)
    :key #'(lambda (x) (alist-get :category (cddr x)))))
 
 (defun rrepo-sort-installs (installations)
@@ -360,13 +360,13 @@ Sorts in Alphabetical order by category and location name."
   (rrepo-save-data))
 
 (defun rrepo-save-file-name ()
-  "Build the save-file name with path to rrepo-home."
+  "Build the save-file name with path to `rrepo-home'."
   (file-name-concat rrepo-home rrepo-data-file-name))
 
 (defun rrepo-insert-config (config)
   "Extract a key from CONFIG for \='map-insert\='.
 Use the name as the key and config as the value
-to insert them into the rrepo-configurations alist."
+to insert them into the `rrepo-configurations' alist."
   (map-insert rrepo-configurations
               (alist-get :name config)
               config))
@@ -435,7 +435,7 @@ configuration win, according to the setting of
       ;; the winner in the conflict.
       (setq rrepo-configurations
             (rrepo-remove-dups
-             (rrepo-sort (mapcar 'rrepo-make-configuration-cons
+             (rrepo-sort (mapcar #'rrepo-make-configuration-cons
                             deduped)))))))
 
 (defun rrepo-format-install (install-rec)
@@ -476,14 +476,14 @@ quotes. It's probably only aesthetic but I like pretty data."
 To be written to the save file. Quoting values inside requires
 rebuilding them from the ground up."
   (concat "("
-          (mapconcat 'rrepo-format-config-cons
+          (mapconcat #'rrepo-format-config-cons
                      (cdr config) "\n")
           ")"))
 
 (defun rrepo-format-configurations ()
   "Create a formatted string of the configurations.
 To be used in created a save file for the data."
-  (mapconcat 'rrepo-format-config
+  (mapconcat #'rrepo-format-config
              (rrepo-sort rrepo-configurations) "\n"))
 
 (defun rrepo-format-setq-list (name fn)
@@ -509,9 +509,9 @@ Create a simple list of alists to reload again."
      (format "(setq rrepo-default-emacs-configuration '%s)\n"
              rrepo-default-emacs-configuration)
      
-     (rrepo-format-setq-list "rrepo-installations" 'rrepo-format-installations)
+     (rrepo-format-setq-list "rrepo-installations" #'rrepo-format-installations)
      
-     (rrepo-format-setq-list "rrepo-configurations-list" 'rrepo-format-configurations)
+     (rrepo-format-setq-list "rrepo-configurations-list" #'rrepo-format-configurations)
 
      (format
       "(provide \'%s)\n" (file-name-base rrepo-data-file-name))
@@ -519,7 +519,7 @@ Create a simple list of alists to reload again."
       ";;; %s ends here." rrepo-data-file-name))))
 
 (defun rrepo-setup ()
-  "Ensure the rrepo-home directory exists and install Gnu if nothing else."
+  "Ensure the `rrepo-home' directory exists and install Gnu if nothing else."
   (interactive)
   (when (not (f-directory? rrepo-home))
     (make-directory rrepo-home)))
@@ -626,15 +626,12 @@ Works on directory or file paths unlike \='file-name-base\='."
           (file-name-split path)))) )
 
 (defun rrepo-make-install-path (category relative-dir)
-  "Concatenate rrepo-home the CATEGORY path and RELATIVE-DIR.
+  "Concatenate `rrepo-home' the CATEGORY path and RELATIVE-DIR.
 This creates a full installation path."
   (when relative-dir
     (file-name-concat rrepo-home
                       (rrepo-get-category-directory category)
                       relative-dir)))
-
-(defun rrepo-clean-file-path (path)
-  (string-join (remq "" (file-name-split path)) "/"))
 
 (defun rrepo-get-installation-dirs (name)
   "Get a list of all the installation locations for NAME."
@@ -711,7 +708,7 @@ the master list of configurations."
 (defun rrepo-set-category-filter ()
   "Set the category filter value, and refresh.
 Presents a selection list of known categories plus ALL. if ALL is
-selected, the rrepo-category-filter value is set to nil."
+selected, the `rrepo-category-filter' value is set to nil."
   (interactive)
   (setq rrepo-category-filter
         (let ((cat
@@ -729,7 +726,7 @@ selected, the rrepo-category-filter value is set to nil."
 (defun rrepo-set-hidden-category ()
   "Set the hidden category filter value, and refresh.
 Presents a selection list of known categories plus ALL. if ALL is
-selected, the rrepo-hidden-category value is set to nil."
+selected, the `rrepo-hidden-category' value is set to nil."
   (interactive)
   (setq rrepo-hidden-category
         (let ((cat
@@ -752,8 +749,8 @@ selected, the rrepo-hidden-category value is set to nil."
 
 (defun rrepo-filter (configurations &optional category ignore-hidden)
   "Filter the CONFIGURATIONS by CATEGORY, type and status filter values.
-CATEGORY is as given or the value set in rrepo-category-filter.
-If IGNORE-HIDDEN is true will ignore the value of rrepo-hidden-category.
+CATEGORY is as given or the value set in `rrepo-category-filter'.
+If IGNORE-HIDDEN is true will ignore the value of `rrepo-hidden-category'.
 Uses the values as set in \='emacs-type-filter\=' and
 \='rrepo-status-filter\=' to filter the configurations given."
   (rrepo-filter-hidden-category
@@ -808,7 +805,7 @@ if nil, the filter is passed through."
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (defun rrepo-filter-installations-by-category (install-rec)
-  "Test the category in INSTALL-REC against rrepo-category-filter.
+  "Test the category in INSTALL-REC against `rrepo-category-filter'.
 Returns all records if the category-filter is nil."
   (if rrepo-category-filter
       (if (equal (caddr install-rec) rrepo-category-filter)
@@ -817,9 +814,9 @@ Returns all records if the category-filter is nil."
     install-rec))
 
 (defun rrepo-filter-installations (installations)
-  "Filter the given INSTALLATIONS by the value of rrepo-category-filter."
+  "Filter the given INSTALLATIONS by the value of `rrepo-category-filter'."
   (remq nil
-        (mapcar 'rrepo-filter-installations-by-category
+        (mapcar #'rrepo-filter-installations-by-category
                 installations)))
 
 (defun rrepo-uninstalled-configurations ()
@@ -834,11 +831,11 @@ Returns all records if the category-filter is nil."
 
 ;; or perhaps a yes/no... I dunno
 (defun rrepo-is-installed (name)
-  "Just see if there is NAME in the rrepo-installations list."
+  "Just see if there is NAME in the `rrepo-installations' list."
   (> (length (rrepo-get-installations name)) 0))
 
 (defun rrepo-toggle-show-installed ()
-  "Toggle the value of rrepo-show-installed-configs and refresh."
+  "Toggle the value of `rrepo-show-installed-configs' and refresh."
   (interactive)
   (setq rrepo-show-installed-configs (not rrepo-show-installed-configs))
   (tabulated-list-print t))
@@ -870,7 +867,7 @@ from. Returns nil if there are none."
 (defun rrepo-choose-installation ()
   "Prompt for an installation.
 Presents a selection list of installed configurations for the current
-category if set. Returns the directory in rrepo-home or nil if no installed
+category if set. Returns the directory in `rrepo-home' or nil if no installed
 Configurations exist."
   (if (> (length rrepo-installations) 0)
       (completing-read
@@ -943,7 +940,7 @@ installation."
                ("description" 45 nil)
                ;; ("note" 15 nil)
                ("inst" 1 nil)])
-  (setq-local tabulated-list-entries 'rrepo-format-entries)
+  (setq-local tabulated-list-entries #'rrepo-format-entries)
   (setq tabulated-list-padding 2
         tabulated-list-sort-key (cons "name" nil))
   (tabulated-list-init-header))
@@ -952,7 +949,7 @@ installation."
   "Make a list of ids and fields in the tabulated list format."
   ;; (name (name type status description note installed))
   ;;(rrepo-sort)
-  (mapcar 'rrepo-config-to-row
+  (mapcar #'rrepo-config-to-row
           (rrepo-sort (rrepo-filter  (if rrepo-show-installed-configs
                                rrepo-configurations
                              (rrepo-uninstalled-configurations))))))
@@ -1031,7 +1028,7 @@ Should create or switch to a buffer, turn on the
 Displays a list of Emacs configurations so that they may be browsed,
 installed, uninstalled, run, and explored.
 
-Unlike rrepo-mode, this mode shows only Emacsn repositories. rrepo mode can
+Unlike `rrepo-mode', this mode shows only Emacsn repositories. rrepo mode can
 show whatever it wants. Type and status are displayed here, as they are
 much more useful for Emacs configurations Than the usual repositories.
 
@@ -1048,7 +1045,7 @@ installation."
                ("description" 45 nil)
                ;; ("note" 15 nil)
                ("inst" 1 nil)])
-  (setq-local tabulated-list-entries 'rrepo-format-emacsn-entries)
+  (setq-local tabulated-list-entries #'rrepo-format-emacsn-entries)
   (setq tabulated-list-padding 2
         tabulated-list-sort-key (cons "name" nil))
   (tabulated-list-init-header))
@@ -1058,7 +1055,7 @@ installation."
 Filter by the Emacsn category only."
   ;; (name (name type status description note installed))
   ;;(rrepo-sort)
-  (mapcar 'rrepo-emacsn-config-to-row
+  (mapcar #'rrepo-emacsn-config-to-row
           (rrepo-sort
            (rrepo-filter (if rrepo-show-installed-configs
                         rrepo-configurations
@@ -1134,7 +1131,7 @@ Should create or switch to a buffer, turn on the
 (define-derived-mode rrepo-installed-mode
   tabulated-list-mode
   "rrepo-installed"
-  "Major mode listing of the locally installed rrepo in rrepo-home.
+  "Major mode listing of the locally installed rrepo in `rrepo-home'.
 
 Provides a more succinct interface listing installed repos by
 install id/sub-directory rather than configuration name allowing for
@@ -1146,7 +1143,7 @@ direct interaction with installed configurations."
                ("Category" 10 nil)
                ("Description" 45 nil)])
   
-  (setq-local tabulated-list-entries 'rrepo-format-installed-entries)
+  (setq-local tabulated-list-entries #'rrepo-format-installed-entries)
   (setq tabulated-list-padding 2
         tabulated-list-sort-key (cons "Location" nil))
   (tabulated-list-init-header))
@@ -1155,7 +1152,7 @@ direct interaction with installed configurations."
   "Return a list of ids and fields in the tabulated list format.
 Sorts by category and location name."
   ;; (name (name type status description note installed))
-  (mapcar 'rrepo-installed-config-to-row
+  (mapcar #'rrepo-installed-config-to-row
           (rrepo-sort-installs
            (rrepo-filter-installations rrepo-installations))))
 
@@ -1220,7 +1217,7 @@ Will use INSTALL-ID instead if given."
   (rrepo-browse (rrepo-install->config-name)))
 
 (defun rrepo-update-this (&optional install-id)
-  "Execute the update command for this installed configuration."
+  "Execute the update command for this configuration with INSTALL-ID."
   (interactive)
   (let* ((install-id  (rrepo-get-id install-id))
          (config (rrepo-install->config install-id))
@@ -1265,7 +1262,7 @@ takes PATH, and optionally DEBUG."
   "Run an instance installed at INSTALL-ID / sub-directory.
 The install path is set as the \='default-directory\=' for the process.
 Using --debug-init if DEBUG is t. Uses the DIRECTORY at the current
-position in rrepo-installed-list if not given.
+position in `rrepo-installed-list' if not given.
 
 Uses the directory name of the repo for it's process name.
 
@@ -1315,7 +1312,7 @@ Install new stable and dev installations with this configuration."
 (defun rrepo-vc-status-this (&optional install-id)
   "Open version control status on the repository identified by INSTALL-ID.
 \='magit-status\=', \='vc-dir\=' or \='Dired\=' in INSTALL-ID Retrieves
-the INSTALL-ID from the current position in the rrepo-installed-list if not
+the INSTALL-ID from the current position in the `rrepo-installed-list' if not
 given.
 
 The installation directory is opened in various ways in accordance
@@ -1532,8 +1529,8 @@ control backend."
 
 ;; for clone and emacs commands.
 (defun rrepo-command (command &optional async display)
-  "Run a A COMMAND string with ASYNC, or not, at rrepo-home.
-DISPLAY the rrepo-command buffer if true."
+  "Run a A COMMAND string with ASYNC, or not, at `rrepo-home'.
+DISPLAY the `rrepo-command' buffer if true."
   (when (> (length command) 0)
     (message "Executing: %s" command)
     
@@ -1550,7 +1547,7 @@ DISPLAY the rrepo-command buffer if true."
 (defun rrepo-clone-args (name clone-args &optional destination)
   "Give the CLONE-ARGS as set for NAME and DESTINATION.
 Dev and Test installs have a potentially different setting as given
-in the variable rrepo-dev-clone-args, all others will default to the
+in the variable `rrepo-dev-clone-args', all others will default to the
 configuration's setting or empty string."
   (let* ((destination (or destination name))
          (dev (or (equal destination "dev")
@@ -1593,30 +1590,30 @@ Emacs."
       (when sentinel-fn
         (set-process-sentinel process sentinel-fn)))))
 
-;; A custom filter to make git clone look nice in the cmd-process.
-;; I thought to make the git-clone output look nicer by
-;; using a filter on the process. still on the fence about
-;; that. Some people say it's a git problem to put ctrl-M
-;; everywhere. But the shell-command handles it. Presumably
-;; because its a comint buffer and the process buffer is not.
-;; I have not yet tested this. The process version of install-cmd
-;; is only used when installing the \='test\=' installs so
-;; they can be run afterward.
-;;
-;; Auto-run is pressuring me to add this...
-(defun ordinary-insertion-filter (proc string)
-  (when (buffer-live-p (process-buffer proc))
-    (with-current-buffer (process-buffer proc)
-      (let* ((last-char (substr string (- (length string) 1)))
-             (moving (and (= (point) (process-mark proc)))
-                     (not (eq last-char ))))
-        (save-excursion
-          ;; Insert the text, advancing the process marker.
-          (goto-char (process-mark proc))
-          (insert string)
-          (when moving
-            (set-marker (process-mark proc) (point))))
-        (if moving (goto-char (process-mark proc)))))))
+;; ;; A custom filter to make git clone look nice in the cmd-process.
+;; ;; I thought to make the git-clone output look nicer by
+;; ;; using a filter on the process. still on the fence about
+;; ;; that. Some people say it's a git problem to put ctrl-M
+;; ;; everywhere. But the shell-command handles it. Presumably
+;; ;; because its a comint buffer and the process buffer is not.
+;; ;; I have not yet tested this. The process version of install-cmd
+;; ;; is only used when installing the \='test\=' installs so
+;; ;; they can be run afterward.
+;; ;;
+;; ;; Auto-run is pressuring me to add this...
+;; (defun ordinary-insertion-filter (proc string)
+;;   (when (buffer-live-p (process-buffer proc))
+;;     (with-current-buffer (process-buffer proc)
+;;       (let* ((last-char (substr string (- (length string) 1)))
+;;              (moving (and (= (point) (process-mark proc)))
+;;                      (not (eq last-char ))))
+;;         (save-excursion
+;;           ;; Insert the text, advancing the process marker.
+;;           (goto-char (process-mark proc))
+;;           (insert string)
+;;           (when moving
+;;             (set-marker (process-mark proc) (point))))
+;;         (if moving (goto-char (process-mark proc)))))))
 
 (defun rrepo-make-post-install-cmd-sentinel (install-id)
   "Create a lambda function for the post install using INSTALL-ID."
@@ -1747,7 +1744,7 @@ Adds the DESTINATION and NAME entry to the rrepo-installations list."
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (defun rrepo-post-install ()
-  "Function to use as a magit-post-clone-hook.
+  "Function to use as a `magit-post-clone-hook'.
 
 Magit sets the \='default-directory\=' to the clone directory
 before running its hooks.
@@ -1756,7 +1753,7 @@ Retrieves the remote url with magit, and then finds the configuration
 with that url.
 
 Uses the current default directory to determine the install
-directory name to update the rrepo-installations list.
+directory name to update the `rrepo-installations' list.
 
 If there is an install-cmd it will be run in the current
 \='default-directory\=' which Magit sets before running the post
@@ -1774,12 +1771,12 @@ clone hooks."
       (rrepo-add-install name path)
       (rrepo-run-install-cmd install-cmd path))))
 
-(add-hook 'magit-post-clone-hook 'rrepo-post-install)
+(add-hook 'magit-post-clone-hook #'rrepo-post-install)
 
 (defun rrepo-install-with-vc (name url backend install-path install-cmd)
   "Clone repo NAME at URL with BACKEND at INSTALL-PATH.
 If the target directory exists after cloning, then
-add the installation entry to rrepo-installations and
+add the installation entry to `rrepo-installations' and
 run the INSTALL-CMD if there is one."
   
   (vc-clone url
@@ -1881,7 +1878,7 @@ If name is not given uses the configuration at the current pos."
                 installs)))))
 
 (defun rrepo-remove (&optional name)
-  "Remove current id or NAME from rrepo-configurations.
+  "Remove current id or NAME from `rrepo-configurations'.
 Uninstall all installations of NAME.
 If name is not given uses the configuration at current position."
   (interactive)
@@ -1995,7 +1992,7 @@ Uses the NAME at current position otherwise."
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (defun rrepo-add-install (name install-path)
-  "Add the INSTALL-PATH and NAME and category to the rrepo-installations alist.
+  "Add the INSTALL-PATH and NAME and category to the `rrepo-installations' alist.
 Uses NAME if DIR is not given. The value is a list of the Name, category
 and the full installation path."
   (let* ((category (rrepo-get-config-category name))
@@ -2007,7 +2004,7 @@ and the full installation path."
   (rrepo-refresh-and-save))
 
 (defun rrepo-rm-install (name &optional install-id)
-  "Remove the install INSTALL-ID and NAME from rrepo-installations alist."
+  "Remove the install INSTALL-ID and NAME from `rrepo-installations' alist."
   (let ((install-id (or install-id (format "%s" name))))
     (setq rrepo-installations (assoc-delete-all install-id rrepo-installations)))
   (rrepo-refresh-and-save))
@@ -2030,7 +2027,7 @@ go to point min."
 (defun rrepo-add-new ()
   "Interactively add a new configuration.
 This does not prompt for clone-args as it is an unusual need.
-Use the rrepo-update-clone-args function as needed."
+Use the `rrepo-update-clone-args' function as needed."
   (interactive)
   (let* ((name (intern (read-no-blanks-input "Configuration Name: ")))
          (config
@@ -2181,7 +2178,7 @@ Uses configuration at current position if NAME is not given."
 (defun rrepo-update-config (name key value)
   "Create a new repo configuration from NAME with the KEY and VALUE given.
 Copy the named configuration, and replace or add the key value entry.
-Remove the named configuration from the rrepo-configurations and add the new
+Remove the named configuration from the `rrepo-configurations' and add the new
 one back in."
   (let* ((config (rrepo-get-config name))
          (config (assoc-delete-all key
@@ -2341,7 +2338,7 @@ Return a cons of the execution name and the argument format function."
     nil))
 
 (defun rrepo-find-categories (key value)
-  "Find all matching category entries in rrepo-categories.
+  "Find all matching category entries in `rrepo-categories'.
 Searching to match each which has this KEY with VALUE."
   (remq nil
         (mapcar
@@ -2374,7 +2371,7 @@ Provides an easy to read category listing as a chooser."
                ("directory" 20 t)
                ("description" 45 nil)])
   
-  (setq-local tabulated-list-entries 'rrepo-format-category-entries)
+  (setq-local tabulated-list-entries #'rrepo-format-category-entries)
   (setq tabulated-list-padding 2
         tabulated-list-sort-key (cons "name" nil))
   (tabulated-list-init-header))
@@ -2383,7 +2380,7 @@ Provides an easy to read category listing as a chooser."
   "Return a list of ids and fields in the tabulated list format."
   ;; (name (name location description))
   (sort
-   (mapcar 'rrepo-category-to-row
+   (mapcar #'rrepo-category-to-row
            rrepo-categories)))
 
 (defun rrepo-category-to-row (category)
