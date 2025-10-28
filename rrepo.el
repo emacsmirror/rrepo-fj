@@ -1229,12 +1229,12 @@ Will use INSTALL-ID instead if given."
          (update-command (alist-get :update-cmd config)))
     (if update-command
         (rrepo-command update-command t t)
-      (message "This installation, %s, has no update command." install-id)))
+      (message "This installation, %s, has no update command." install-id))))
 
-  (defun rrepo-dired-this (&optional install-id)
-    "Open Dired on the path for the INSTALL-ID identified by the row id."
-    (interactive)
-    (dired (rrepo-installation-path (rrepo-get-id install-id)))))
+(defun rrepo-dired-this (&optional install-id)
+  "Open Dired on the path for the INSTALL-ID identified by the row id."
+  (interactive)
+  (dired (rrepo-installation-path (rrepo-get-id install-id))))
 
 (defun rrepo-info-this ()
   "Give info for the configuration installed here."
