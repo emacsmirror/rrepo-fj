@@ -2063,7 +2063,7 @@ Use the `rrepo-update-clone-args' function as needed."
 
 (defun rrepo-read-str->cons (key prompt &optional value)
   "Prompt for input using PROMPT and value, create a cons with KEY."
-  (cons key (read-string prompt value)))
+  (cons key (string-trim (read-string prompt value))))
 
 (defun rrepo-read-selection->cons (key prompt selections)
   "Prompt for input using PROMPT and SELECTIONS, create a cons with KEY."
@@ -2077,7 +2077,7 @@ updating the repo configuration of NAME with the new value."
       (rrepo-update-config name key
                       (completing-read prompt selections nil t))
     (rrepo-update-config name key
-                    (read-string prompt value)))
+                    (string-trim (read-string prompt value))))
   (rrepo-refresh-and-save))
 
 ;;; Status and Type are Select lists.
