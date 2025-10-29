@@ -141,7 +141,7 @@
 ;;          (:type . personal)
 ;;          (:status . works)
 ;;          (:category . System)
-;;          (:clone-backend . "Git")
+;;          (:clone-backend . Git)
 ;;          (:install-cmd . "")
 ;;          (:description . "Zenies Xmonad config")
 ;;          (:note . ""))
@@ -462,6 +462,7 @@ quotes. It's probably only aesthetic but I like pretty data."
         (pval (cdr property)))
     (if (or (eq pname :name)
             (eq pname :status)
+            (eq pname :clone-backend)
             (eq pname :category)
             (eq pname :type))
         
@@ -1333,9 +1334,9 @@ control backend."
     (if (not url)
         (dired install-path)
       (if (or (not vc-backend)
-              (equal vc-backend "Git"))
+              (equal vc-backend 'Git))
           (magit-status-setup-buffer install-path)
-        (if (equal vc-backend "Url")
+        (if (equal vc-backend 'Url)
             (dired install-path)
           (vc-dir install-path))))))
 
@@ -1719,13 +1720,13 @@ Adds the DESTINATION and NAME entry to the rrepo-installations list."
             (when (equal "test" ..destination)
               (rrepo-run-this ..destination t)))
 
-        (if (equal "Url" .:clone-backend)
+        (if (equal 'Url .:clone-backend)
             (rrepo-install-with-url
              .:url .:name
              ..install-path .:install-cmd)
           
           (if (or (not .:clone-backend)
-                  (equal "Git" .:clone-backend))
+                  (equal 'Git .:clone-backend))
               
               (magit-clone-regular .:url
                                    ..install-path
@@ -1734,7 +1735,7 @@ Adds the DESTINATION and NAME entry to the rrepo-installations list."
                                                 ..install-path))
             (rrepo-install-with-vc .:name
                               .:url
-                              (or .:clone-backend "Git")
+                              (or .:clone-backend 'Git)
                               ..install-path
                               .:install-cmd)))))))
 
@@ -1944,7 +1945,7 @@ If name is not given uses the configuration at the current position."
                      (format "Type: %s\n" .:type)
                      (format "Status: %s\n" .:status)
                      (format "Clone backend: %s\n"
-                             (or .:clone-backend "Git"))
+                             (or .:clone-backend 'Git))
                      (format "Git Clone-args: %s\n"
                              (or .:git-clone-args " "))
                      (format "Install-cmd: %s\n"
@@ -2286,6 +2287,7 @@ the post-clone install command."
 Allows adding debug options in the process format function for any
 processes run on an repository loctation. Example: Allows any run to
 have the --debug-init flag added to the Emacs command."
+  (interactive)
   (setq rrepo-debug-toggle (not rrepo-debug-toggle))
   (when rrepo-debug-toggle
     (message "Rrepo: debug is on.")))
@@ -2294,6 +2296,7 @@ have the --debug-init flag added to the Emacs command."
   "Toggle the value of auto-run.
 When set to true, Rrepo will automatically run the category exec command
 for the repository after the clone and the install-cmd have finished."
+  (interactive)
   (setq rrepo-auto-run (not rrepo-auto-run))
   (when rrepo-auto-run
     (message "Rrepo: Auto run is on.")) )
