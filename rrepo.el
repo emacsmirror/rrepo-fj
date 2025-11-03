@@ -3,10 +3,11 @@
 ;; Author: Erica Lina Qi (Zenie) <EricaLinaQi@posteo.com>
 ;; Copyright (C) 2025 Erica Lina Qi <EricaLinaQi@posteo.com>
 ;;
-;; Package-Requires: ((emacs "29.1") (magit "4.0") (ag "0.4"))
+;; Package-Requires: ((emacs "29.1") (magit "4.0") (ag "0.4") (f "0.0"))
 ;; Keywords: emacs, configurations, development, convenience
-;; URL: https://codeberg.org/ZeniesQis/rrepo.git.el
+;; URL: https://codeberg.org/ZeniesQis/rrepo.git
 ;; Version: 0.1
+;; SPDX-License-Identifier: GPL-2.0-or-later
 ;; Separator: -
 
 ;; This program is free software; you can redistribute it and/or modify
@@ -24,97 +25,97 @@
 
 ;;; Commentary:
 
-;;; Provides a way to track, clone and manage your repositories, and urls.
-;;;
-;;; Provides additional functionalities which cater to the management and
-;;; use of multipal Emacs configurations for exploration, use,
-;;; development and testing. This is particularly useful when working on
-;;; a new or different machine. Emacs will already know your repos,
-;;; so you can easily clone them and start building, writing and developing.
+;; Provides a way to track, clone and manage your repositories, and urls.
+;;
+;; Provides additional functionalities which cater to the management and
+;; use of multipal Emacs configurations for exploration, use,
+;; development and testing. This is particularly useful when working on
+;; a new or different machine. Emacs will already know your repos,
+;; so you can easily clone them and start building, writing and developing.
 
-;;; Provide a way to install and manage multiple Emacs configurations in
-;;; order to use and explore them. You can browse, install, magit,
-;;; Dired, run, uninstall, or set as default, any configuration,
-;;; Configurations will be installed under their name by default but
-;;; can be installed under any name within rrepo-home. This makes it possible
-;;; to have multiple installations of the same configuration as desired.
+;; Provide a way to install and manage multiple Emacs configurations in
+;; order to use and explore them. You can browse, install, magit,
+;; Dired, run, uninstall, or set as default, any configuration,
+;; Configurations will be installed under their name by default but
+;; can be installed under any name within rrepo-home. This makes it possible
+;; to have multiple installations of the same configuration as desired.
 
-;;; Rrepo allows a configuration to be
-;;; chosen as 'The default' which can then be installed as 2 separate instances
-;;; named 'stable' and 'dev'. The same repository will be used to create
-;;; a fresh 'test' instance when asked. The function 'run-test' will delete
-;;; the test installation, reinstall it and run it.
-;;; This allows work to be done
-;;; in a 'dev' instance without danger of breaking the stable instance until
-;;; it has been vetted by asking for a test. Testing is simply erasing
-;;; the test install, re-cloning it from the repo and running it with
-;;; --debug-init.
+;; Rrepo allows a configuration to be
+;; chosen as 'The default' which can then be installed as 2 separate instances
+;; named 'stable' and 'dev'. The same repository will be used to create
+;; a fresh 'test' instance when asked. The function 'run-test' will delete
+;; the test installation, reinstall it and run it.
+;; This allows work to be done
+;; in a 'dev' instance without danger of breaking the stable instance until
+;; it has been vetted by asking for a test. Testing is simply erasing
+;; the test install, re-cloning it from the repo and running it with
+;; --debug-init.
 
-;;; Using dev, stable and test installs is usually adequate for finding
-;;; the most irritating unforeseen errors that happen at startup.
+;; Using dev, stable and test installs is usually adequate for finding
+;; the most irritating unforeseen errors that happen at startup.
 
-;;; If you like to work on your dev config in a branch you should set
-;;; the default rrepo-dev-clone-args to point at your branch.
-;;; Clone args can also be set on a configuration basis for those
-;;; folks that have multiple branches of their configurations in git.
-;;;
-;;; If the Clone-backend is Git, Magit is used for cloning, if the backend
-;;; is Url 'url-retrieve' is used, for anything else VC is used. The default,
-;;; if nil is Git. The functions 'rrepo-vc-status' and 'rrepo-vc-status-this'
-;;; will use Magit-status, Dired, and vc-dir in accordance with the
-;;; configuration's clone backend.
+;; If you like to work on your dev config in a branch you should set
+;; the default rrepo-dev-clone-args to point at your branch.
+;; Clone args can also be set on a configuration basis for those
+;; folks that have multiple branches of their configurations in git.
+;;
+;; If the Clone-backend is Git, Magit is used for cloning, if the backend
+;; is Url 'url-retrieve' is used, for anything else VC is used. The default,
+;; if nil is Git. The functions 'rrepo-vc-status' and 'rrepo-vc-status-this'
+;; will use Magit-status, Dired, and vc-dir in accordance with the
+;; configuration's clone backend.
 
-;;; A configuration for a repo can have an install command, ie. Doom has
-;;; 'bin/install'. After a successful clone, the install command will be
-;;; run in the the cloned directory. This is also super nice for
-;;; configurations that have a makefile to set themselves up, or have
-;;; named themselves poorly and need to be renamed or unpacked before
-;;; use.
-;;;
-;;; The actual rrepo mode is a derived mode from the tabulate-list mode.
-;;; All commands are written to obtain the Id/name from the tabulate-list
-;;; but may also be called directly if provided with a name.
-;;; By default the rrepo-mode only shows uninstalled configurations. This can
-;;; be toggled with 'V'.  There is also emacs-installed-mode which is
-;;; only a list of the installed configurations listed by location.
-;;; this is where I use rrepo the most. The view between the two modes
-;;; can be easily toggled with 'v'.
-;;;
-;;; Included is a basic list of configurations collected over the years
-;;; and from the Emacs Wiki. I left out any of the configurations from
-;;; the wiki that were older than 4 years. Also, anything with an overly
-;;; complicated or convoluted install process.
-;;;
-;;; The easiest are a vc/git install that goes into .emacs.d as a init.el and
-;;; whatever it wishes to have with it. Literate org configurations can
-;;; work well, but it depends on how they've been set up.
-;;;
-;;; Single files at a url are also easy, but have no readme, and no history.
-;;;
-;;; After any operations which modify this
-;;; list, the default configuration, or the installed configurations,
-;;; A new data file will be saved to your chosen rrepo-home. This file
-;;; contains the default, the installations, and your list of
-;;; configurations. It will be loaded upon startup after the builtin
-;;; list. Ensuring that you will have all your settings preserved between
-;;; sessions.
+;; A configuration for a repo can have an install command, ie. Doom has
+;; 'bin/install'. After a successful clone, the install command will be
+;; run in the the cloned directory. This is also super nice for
+;; configurations that have a makefile to set themselves up, or have
+;; named themselves poorly and need to be renamed or unpacked before
+;; use.
+;;
+;; The actual rrepo mode is a derived mode from the tabulate-list mode.
+;; All commands are written to obtain the Id/name from the tabulate-list
+;; but may also be called directly if provided with a name.
+;; By default the rrepo-mode only shows uninstalled configurations. This can
+;; be toggled with 'V'.  There is also emacs-installed-mode which is
+;; only a list of the installed configurations listed by location.
+;; this is where I use rrepo the most. The view between the two modes
+;; can be easily toggled with 'v'.
+;;
+;; Included is a basic list of configurations collected over the years
+;; and from the Emacs Wiki. I left out any of the configurations from
+;; the wiki that were older than 4 years. Also, anything with an overly
+;; complicated or convoluted install process.
+;;
+;; The easiest are a vc/git install that goes into .emacs.d as a init.el and
+;; whatever it wishes to have with it. Literate org configurations can
+;; work well, but it depends on how they've been set up.
+;;
+;; Single files at a url are also easy, but have no readme, and no history.
+;;
+;; After any operations which modify this
+;; list, the default configuration, or the installed configurations,
+;; A new data file will be saved to your chosen rrepo-home. This file
+;; contains the default, the installations, and your list of
+;; configurations. It will be loaded upon startup after the builtin
+;; list. Ensuring that you will have all your settings preserved between
+;; sessions.
 
-;;; Getting Started:
+;; Getting Started:
 
-;;;  All that you should need to use rrepo is
+;;  All that you should need to use rrepo is
 
-;;;  (require 'rrepo)
+;;  (require 'rrepo)
 
-;;; By default rrepo-home is set to ~/projects. You can use setq to change it
-;;; to be whatever you like.
+;; By default rrepo-home is set to ~/projects. You can use setq to change it
+;; to be whatever you like.
 
-;;; (setq rrepo-home "~/My-Rrepo-home-dir")
+;; (setq rrepo-home "~/My-Rrepo-home-dir")
 
-;;; You may wish to add some categories.
-;;; Additionally you can add your own repositories by creating
-;;; a list of them the variable rrepo-user-configurations.
-;;; After all this, you will need to tell Rrepo
-;;; to load all the data.
+;; You may wish to add some categories.
+;; Additionally you can add your own repositories by creating
+;; a list of them the variable rrepo-user-configurations.
+;; After all this, you will need to tell Rrepo
+;; to load all the data.
 
 ;; ;; add your categories.
 ;; ;; Emacsn, Emacs, and Elisp are defaults.
@@ -156,16 +157,16 @@
 
 ;; (rrepo-load-data)
 
-;;; Once Rrepo is in use, the file rrepo-configurations.el will be saved
-;;; to rrepo-home. This file contains the default Emacsn category of
-;;; repositories, and the Emacs category which has the Emacs and
-;;; tree-sitter repositories. The data file will contain your Rrepo
-;;; home, the rrepo-installations alist and the
-;;; rrepo-configurations-list. It will be reloaded on startup,
-;;; over-riding the configurations-list defined in the package.
+;; Once Rrepo is in use, the file rrepo-configurations.el will be saved
+;; to rrepo-home. This file contains the default Emacsn category of
+;; repositories, and the Emacs category which has the Emacs and
+;; tree-sitter repositories. The data file will contain your Rrepo
+;; home, the rrepo-installations alist and the
+;; rrepo-configurations-list. It will be reloaded on startup,
+;; over-riding the configurations-list defined in the package.
 
-;;; Rrepo comes pre-configured with many known Emacs configurations and it is
-;;; very easy to add new ones with just a git url.
+;; Rrepo comes pre-configured with many known Emacs configurations and it is
+;; very easy to add new ones with just a git url.
 
 
 ;;; Code:
@@ -322,9 +323,10 @@ Has no affect on rrepo-emacsn mode.")
 (require 'ag)
 
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
 ;; Saving and loading the local data.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
+
 
 ;; By default there are no installations, all original configurations
 ;; are kept in rrepo-configurations.el which is required below.
@@ -344,14 +346,14 @@ Has no affect on rrepo-emacsn mode.")
   "Sort a list of CONFIGURATIONS into Alphabetical order by name."
   (sort
    (cl-sort configurations #'string-lessp :key #'car)
-   :key #'(lambda (x) (alist-get :category (cddr x)))))
+   :key (lambda (x) (alist-get :category (cddr x)))))
 
 (defun rrepo-sort-installs (installations)
   "Sort a list of INSTALLATIONS.
 Sorts in Alphabetical order by category and location name."
   ;; Need the dash to be sure its sorted by category and name.
   (sort (sort installations)
-        :key #'(lambda (x) (format "%s-%s" (caddr x) (car x)))))
+        :key (lambda (x) (format "%s-%s" (caddr x) (car x)))))
 
 (defun rrepo-refresh-and-save ()
   "Refresh the buffer and save the data."
@@ -451,7 +453,7 @@ So its install-name, name, category, and installation path."
 (defun rrepo-format-installations ()
   "Create a formatted string of the installations list.
 To be used in a setq in the save-file."
-  (mapconcat #'(lambda (x) (rrepo-format-install x))
+  (mapconcat (lambda (x) (rrepo-format-install x))
              (rrepo-sort rrepo-installations) "\n"))
 
 (defun rrepo-format-config-cons (property)
@@ -525,9 +527,9 @@ Create a simple list of alists to reload again."
   (when (not (f-directory? rrepo-home))
     (make-directory rrepo-home)))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
 ;; Load the configurations.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
 
 ;; Load the default configurations-list.
 (require 'rrepo-configurations)
@@ -538,9 +540,9 @@ Create a simple list of alists to reload again."
 ;; Create the rrepo-configurations alist from rrepo-configurations-list.
 (rrepo-load-data)
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
 ;; helper functions for various things.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
 
 (defun rrepo-get-attr-from-named (name attr-name)
   "Get the ATTR-NAME value from configuration with NAME."
@@ -592,9 +594,9 @@ to find the path from the installation entry."
   (rrepo-installation-path
    (rrepo-get-install-key-for-id name install-id)))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;;; Helpers for installations.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
+;; Helpers for installations.
+;;--------------------------------------------------------------------
 
 (defun rrepo-install->config-name (&optional install-id)
   "Get the configuration name for the current INSTALL-ID.
@@ -640,11 +642,11 @@ This creates a full installation path."
 
 (defun rrepo-get-installations (name)
   "Get a list of all the installation records for NAME."
-  (map-filter #'(lambda (_ v) (equal (car v) name))
+  (map-filter (lambda (_ v) (equal (car v) name))
               rrepo-installations))
 
 
-;;; So random. But maybe someone wants it.
+;; So random. But maybe someone wants it.
 (defun rrepo-mail-configuration (name &optional address)
   "Mail configuration with NAME to ADDRESS if given.
 Send to the repo configuration submission email otherwise.
@@ -660,20 +662,20 @@ the master list of configurations."
     (mail-text) (insert (format "%s" config))
     (mail-send)))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;;; Filtering configurations
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
+;; Filtering configurations
+;;--------------------------------------------------------------------
 
 (defun rrepo-get-configs-kv (key value configurations)
   "Get a list of CONFIGURATIONS with VALUE for KEY."
-  (map-filter #'(lambda (_ v)
-                  (equal value (alist-get key v)))
+  (map-filter (lambda (_ v)
+                (equal value (alist-get key v)))
               configurations))
 
 (defun rrepo-rm-configs-kv (key value configurations)
   "Get a list of CONFIGURATIONS with VALUE for KEY."
-  (map-filter #'(lambda (_ v)
-                  (not (equal value (alist-get key v))))
+  (map-filter (lambda (_ v)
+                (not (equal value (alist-get key v))))
               configurations))
 
 (defun rrepo-set-type-filter ()
@@ -801,9 +803,9 @@ if nil, the filter is passed through."
       (rrepo-rm-configs-kv :category value configurations)
     configurations))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;;;;;  Filtering installations.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
+;; Filtering installations.
+;;--------------------------------------------------------------------
 
 (defun rrepo-filter-installations-by-category (install-rec)
   "Test the category in INSTALL-REC against `rrepo-category-filter'.
@@ -822,7 +824,7 @@ Returns all records if the category-filter is nil."
 
 (defun rrepo-uninstalled-configurations ()
   "Return a list of uninstalled configurations."
-  (map-filter #'(lambda (k _) (not (rrepo-is-installed k)))
+  (map-filter (lambda (k _) (not (rrepo-is-installed k)))
               rrepo-configurations))
 
 (defun rrepo-installed-yn (name)
@@ -880,9 +882,10 @@ Configurations exist."
       (message "No configurations are installed.")
       nil)))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
 ;; The Rrepo Buffer and mode
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
+
 (defvar-keymap rrepo-mode-map
   :doc "Local keymap for Rrepo mode buffers."
   :parent tabulated-list-mode-map
@@ -904,13 +907,13 @@ Configurations exist."
   "s" #'rrepo-vc-status
   "v" #'rrepo-installed-list
   "V" #'rrepo-toggle-show-installed
-;;; filtering
+  ;; filtering
   "f c" #'rrepo-set-category-filter
   "f C" #'rrepo-clear-filters
   "f h" #'rrepo-set-hidden-category
   "f s" #'rrepo-set-status-filter
   "f t" #'rrepo-set-type-filter
-;;; update attributes.
+  ;; update attributes.
   "U a" #'rrepo-update-clone-args
   "U c" #'rrepo-update-clone-backend
   "U C" #'rrepo-update-category
@@ -982,9 +985,10 @@ Should create or switch to a buffer, turn on the
   (use-local-map rrepo-mode-map)
   (tabulated-list-print))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
 ;; The Rrepo Emacsn Buffer and mode
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
+
 (defvar-keymap rrepo-emacsn-mode-map
   :doc "Local keymap for Rrepo emacsn mode buffers."
   :parent tabulated-list-mode-map
@@ -1007,11 +1011,11 @@ Should create or switch to a buffer, turn on the
   "t" #'rrepo-run-fresh-test
   "v" #'rrepo-installed-list
   "V" #'rrepo-toggle-show-installed
-;;; filtering
+  ;; filtering
   "f C" #'rrepo-clear-filters
   "f s" #'rrepo-set-status-filter
   "f t" #'rrepo-set-type-filter
-;;; update attributes.
+  ;; update attributes.
   "U a" #'rrepo-update-clone-args
   "U c" #'rrepo-update-clone-backend
   "U C" #'rrepo-update-category
@@ -1090,9 +1094,9 @@ Should create or switch to a buffer, turn on the
   (use-local-map rrepo-emacsn-mode-map)
   (tabulated-list-print))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
 ;; The Rrepo installed Buffer and installed-mode
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
 
 (defvar-keymap rrepo-installed-mode-map
   :doc "Local keymap for rrepo installed mode buffers."
@@ -1180,9 +1184,10 @@ First comes the ID, then the list of field data strings."
   (rrepo-installed-mode)
   (tabulated-list-print))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
 ;; Do things with THIS installation of configuration
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
+
 (defun rrepo-get-install-rec (install-id)
   "Return the installation record for INSTALL-ID."
   (assoc install-id rrepo-installations))
@@ -1391,9 +1396,9 @@ control backend."
   (rrepo-update-url (rrepo-install->config-name)) )
 
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
 ;; Faces
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
 
 ;; (propertize value-string 'face `( :foreground ,color))
 
@@ -1517,9 +1522,9 @@ control backend."
   "Face for the install yes-no field."
   :group 'rrepo-faces)
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
 ;; Actions
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
 
 ;; ;; Dont switch automatically to the the *rrepo-command* buffer.
 ;; (add-to-list 'display-buffer-alist
@@ -1560,9 +1565,9 @@ configuration's setting or empty string."
             clone-args)
       clone-args)))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
 ;;  Running the install-cmd, and possible Emacs on the "test" install.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
 
 ;; the async shell way. No sentinel, no auto-run.
 (defun rrepo-post-install-cmd-shell (install-cmd)
@@ -1619,11 +1624,10 @@ Emacs."
 (defun rrepo-make-post-install-cmd-sentinel (install-id)
   "Create a lambda function for the post install using INSTALL-ID."
   (when (equal install-id "test")
-    #'(lambda (process event)
-        (if (equal event "finished\n")
-            (rrepo-run-this "test" t)
-          (message
-           (format "Process: %s had the event '%s'" process event))))))
+    (lambda (process event)
+      (if (equal event "finished\n")
+          (rrepo-run-this "test" t)
+        (message "Process: %s had the event '%s'" process event)))))
 
 (defun rrepo-run-install-cmd (install-cmd path)
   "Run the post clone INSTALL-CMD at PATH.
@@ -1661,9 +1665,9 @@ install script would be waiting for input forever."
                                     install-id))
       (rrepo-post-install-cmd-shell install-cmd))))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
 ;;  Installing / cloning.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
 
 (defun rrepo-install (&optional name destination)
   "Install configuration with NAME to Rrepo home by using it's clone-backend.
@@ -1740,9 +1744,9 @@ Adds the DESTINATION and NAME entry to the rrepo-installations list."
                               .:install-cmd)))))))
 
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;;;  The actual magit, vc and with-url clone/install functions
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
+;;  The actual magit, vc and with-url clone/install functions
+;;--------------------------------------------------------------------
 
 (defun rrepo-post-install ()
   "Function to use as a `magit-post-clone-hook'.
@@ -1772,6 +1776,9 @@ clone hooks."
       (rrepo-add-install name path)
       (rrepo-run-install-cmd install-cmd path))))
 
+;; if there is a way to not use a hook for this I'd like to know.
+;; As far as I know there is no other way to run something when
+;; the clone finishes.
 (add-hook 'magit-post-clone-hook #'rrepo-post-install)
 
 (defun rrepo-install-with-vc (name url backend install-path install-cmd)
@@ -1822,9 +1829,9 @@ the file has been saved."
     (rrepo-add-install name install-path)
     (rrepo-run-install-cmd install-cmd install-path)))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;;; uninstalling, removing, deleting.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
+;; uninstalling, removing, deleting.
+;;--------------------------------------------------------------------
 
 (defun rrepo-uninstall (&optional name install-id)
   "Un-install the given configuration of NAME at INSTALL-ID.
@@ -1873,9 +1880,9 @@ If name is not given uses the configuration at the current pos."
               "Really delete all installations of %s ? "
               name))
         
-        (mapcar #'(lambda (x)
-                    (rrepo--delete-install (cadddr x) )
-                    (rrepo-rm-install (cadr x) (car x)))
+        (mapcar (lambda (x)
+                  (rrepo--delete-install (cadddr x) )
+                  (rrepo-rm-install (cadr x) (car x)))
                 installs)))))
 
 (defun rrepo-remove (&optional name)
@@ -1894,9 +1901,9 @@ If name is not given uses the configuration at current position."
             (assoc-delete-all name rrepo-configurations))))
   (rrepo-refresh-and-save))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;;; Actions on repos and their configurations.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
+;; Actions on repos and their configurations.
+;;--------------------------------------------------------------------
 
 (defun rrepo-browse (&optional name)
   "Browse the url for the configuration with NAME.
@@ -1988,9 +1995,9 @@ Uses the NAME at current position otherwise."
         (rrepo-vc-status-this install-id)
       (message "No Installation for %s." install-id))))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
 ;; Manipulate configuration entries and add new ones.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
 
 (defun rrepo-add-install (name install-path)
   "Add the INSTALL-PATH and NAME and category to the `rrepo-installations' alist.
@@ -2010,9 +2017,9 @@ and the full installation path."
     (setq rrepo-installations (assoc-delete-all install-id rrepo-installations)))
   (rrepo-refresh-and-save))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;;; Interactively adding a new repo configuration
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
+;; Interactively adding a new repo configuration
+;;--------------------------------------------------------------------
 
 (defun rrepo-move-to-name (name &optional next)
   "Move point to row with entry for NAME.
@@ -2057,9 +2064,9 @@ Use the `rrepo-update-clone-args' function as needed."
     ;; Go find it in the re-rendered list.
     (rrepo-move-to-name name)))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
 ;; Getting inputs to update a repo configuration entry.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
 
 (defun rrepo-read-str->cons (key prompt &optional value)
   "Prompt for input using PROMPT and value, create a cons with KEY."
@@ -2080,7 +2087,7 @@ updating the repo configuration of NAME with the new value."
                     (string-trim (read-string prompt value))))
   (rrepo-refresh-and-save))
 
-;;; Status and Type are Select lists.
+;; Status and Type are Select lists.
 (defun rrepo-update-status (&optional name)
   "Update the Status for the repo configuration of NAME.
 Uses configuration at current position if NAME not given."
@@ -2117,7 +2124,7 @@ Uses configuration at current position if NAME is not given."
                 "Clone Backend: "
                 rrepo-clone-backends))
 
-;; The rest are strings ;;;;;;;;;;;;;;;;;;;
+;; The rest are strings 
 (defun rrepo-update-clone-args (&optional name)
   "Update the git-clone-args used with magit for repo configuration of NAME.
 The most likely value would be a branch such as
@@ -2191,9 +2198,9 @@ one back in."
                       (map-insert config key value))))
   (rrepo-refresh-and-save))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
 ;; The default stable, dev and test installs
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
 
 (defun rrepo-set-default (&optional name)
   "Set the Emacsn configuration NAME for the default Emacs configuration.
@@ -2301,9 +2308,9 @@ for the repository after the clone and the install-cmd have finished."
   (when rrepo-auto-run
     (message "Rrepo: Auto run is on.")) )
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;;;  Categories of repositories.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
+;;  Categories of repositories.
+;;--------------------------------------------------------------------
 
 (defun rrepo-add-to-categories (category-list)
   "Given a CATEGORY-LIST add them to the list of current categories.
@@ -2332,7 +2339,7 @@ Return a cons of the execution name and the argument format function."
 
 (defun rrepo-get-category-names ()
   "Return a list of the category symbol names."
-  (mapcar #'(lambda (cat) (alist-get :name cat)) rrepo-categories))
+  (mapcar (lambda (cat) (alist-get :name cat)) rrepo-categories))
 
 (defun rrepo-filter-category (key value category)
   "Filter a CONFIG, if KEY VALUE is in CATEGORY return it."
@@ -2345,13 +2352,13 @@ Return a cons of the execution name and the argument format function."
 Searching to match each which has this KEY with VALUE."
   (remq nil
         (mapcar
-         #'(lambda (c)
-             (rrepo-filter-category key value c))
+         (lambda (c)
+           (rrepo-filter-category key value c))
          rrepo-categories)))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
 ;; The Rrepo categories Buffer and category-mode
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;--------------------------------------------------------------------
 
 (defvar-keymap rrepo-category-mode-map
   :doc "Local keymap for rrepo category mode buffers."
@@ -2406,7 +2413,7 @@ First comes the ID, then the list of field data strings."
   (rrepo-category-mode)
   (tabulated-list-print))
 
-;;; Category actions
+;; Category actions
 
 (defun rrepo-cat-select ()
   "Set the category filter to the selected category and exit."

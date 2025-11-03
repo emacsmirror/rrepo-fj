@@ -25,7 +25,7 @@ Documentation License".
 
 @finalout
 @titlepage
-@title Rreop: A repository and Emacs configurations manager
+@title Rrepo: A repository and Emacs configurations manager
 @author Erica Lina Qi
 @end titlepage
 
@@ -39,8 +39,8 @@ Documentation License".
 @menu
 * Introduction::
 * Overview::
-* Access methods, installation and status
-* Your configuration, Stable, Dev and Test
+* Access methods installation and status::
+* Your configuration - stable dev and test::
 * The modes::
 * Quick start::
 
@@ -54,29 +54,26 @@ Introduction
 
 Overview
 
-* Dependencies
+* Dependencies::
 * The Configurations::
 * What is a configuration ::
 * The configuration data fields::
+* What is a category::
+* The category data fields::
+
+Access methods installation and status
+
 * The clone backends::
 * The install command::
 * The update command::
-* Version control::
+* Version control status::
 * Your personal data file::
 * Rrepo variables to care about:: 
 
-Access methods, installation and status
+Your configuration - stable dev and test
 
-* The clone backends::
-* The install command::
-* The update command::
-* Version control::
-* Your personal data file::
-
-Your configuration, Stable, Dev and Test
-
-* Adding a new configurations::
-* The default-configuration::
+* Adding a new configuration::
+* The default configuration::
 * Using development branches::
 
 The modes
@@ -262,16 +259,12 @@ interface.
 * The Configurations::
 * What is a configuration ::
 * The configuration data fields::
-* The clone backends::
-* The install command::
-* The update command::
-* Version control::
-* Your personal data file ::
-* Rrepo variables to care about:: 
+* What is a category::
+* The category data fields::
 @end menu
 
-@node Dependencies.  
-@section Dependencies.
+@node Dependencies  
+@section Dependencies
 
 Rrepo only has a couple of dependencies. Magit and Ag are the only non
 builtin Emacs packages that Rrepo uses. Ag aka The Silver Searcher is
@@ -279,8 +272,8 @@ the only external dependency. It should be a simple task to add
 whatever functionality you may wish for. The framework is there, the
 functions are simple.
 
-@node The Configurations.  
-@section The Configurations.  
+@node The Configurations  
+@section The Configurations  
 
 Included is a basic list of configurations collected over the years
 and from the Emacs Wiki. 
@@ -453,7 +446,7 @@ are named in the format rrepo-<field>-face, where field is one of name,
 location, type-distro, type-personal, status-works, status-unknown,
 status-rtm, description, note, install, install-y or install-n.
 
-@node Access methods and status
+@node Access methods installation and status
 @chapter Access methods installation and status
 
 Rrepo can use three methods of
@@ -465,8 +458,17 @@ installation directory in order to finish the installation. This
 chapter explains Those fields and how to add a new configuration,
 which you could probably accomplish now if you tried it.
 
-@node Clone back-ends 
-@section Clone back-ends
+@menu
+* The clone backends::
+* The install command::
+* The update command::
+* Version control status::
+* Your personal data file::
+* Rrepo variables to care about:: 
+@end menu
+
+@node The clone backends 
+@section The clone backends
 
 There are really only three interfaces at this level, magit, vc and
 url-retrieve.
@@ -511,8 +513,8 @@ This is also good for running a @code{Makefile}.
 
 These commands will be run in a buffer called @code{*rrepo-command*}.
 
-@node Version control Status 
-@section Version control Status
+@node Version control status 
+@section Version control status
 
 Like cloning, the command @code{rrepo-vc-status} also references the
 clone-backend for the given configuration.
@@ -521,8 +523,8 @@ The installations will use @code{magit-status}. If it is @code{Url} the
 status will be handled by @code{Dired} for inspection.
 Everything else will be handled by @code{vc} with @code{vc-dir}.
 
-@node Your personal data file. 
-@section Your personal data file.
+@node Your personal data file 
+@section Your personal data file
 
 The initial list of configurations is kept within the package in
 @file{rrepo-configurations.el}. Once you have installed a
@@ -563,8 +565,8 @@ configurations that you have personally added.
 The Rrepo data file is nicely readable, but be careful if you edit it
 as it could be over-written by a running session.
 
-@node Rrepo variables to care about. 
-@section Rrepo variable to care about.
+@node Rrepo variables to care about 
+@section Rrepo variable to care about
 
 There are a number of variable in Rrepo, but most are internal and
 you'll only care about them if you decide to write some code to
@@ -615,9 +617,10 @@ Local change conflicts in configuration definitions win over package
 configuration changes. Set to nil for the package configurations to win.
 The default is @code{t}.
 
+@end table
 
-@node Your configuration, Stable, dev and test
-@chapter Stable, dev and test
+@node Your configuration - stable dev and test
+@chapter Your configuration - stable dev and test
 
 Rrepo has the concept of a default configuraton. This is the
 configuration that you use for yourself. When a configuration is set be
@@ -637,8 +640,8 @@ is something you must choose to do. But it is a nice workflow that
 minimizes problems.
 
 @menu
-* Adding a new configuration
-* The default-configuration::
+* Adding a new configuration::
+* The default configuration::
 * Using development branches::
 @end menu
 
@@ -720,6 +723,7 @@ installations.
 (setq rrepo-dev-clone-args "-b my-dev-branch")
 @end lisp
 
+
 @node The modes
 @chapter The modes
 
@@ -755,8 +759,8 @@ Switching between the two modes is done with @kbd{v}.
 * The rrepo category mode commands::
 @end menu
 
-@node The rrepo-mode 
-@section The rrepo-mode
+@node The rrepo mode 
+@section The rrepo mode
 
 Rrepo mode shows all uninstalled configurations or all configurations
 as you wish. The view can be toggled with @kbd{V}.
@@ -765,8 +769,8 @@ Rrepo mode is configuration centric so commands that operate on
 configurations are much more direct than commands which operate on
 installations. 
 
-@node The rrepo-mode commands 
-@section The rrepo-mode commands
+@node The rrepo mode commands 
+@section The rrepo mode commands
 
 These are the functions as mapped in @code{rrepo-mode} which doesn't
 know directly about the installations, so it will find what it can,
@@ -1065,7 +1069,7 @@ Update Url of current configuration.
 
 @end table
 
-@node The rrepo installed-mode 
+@node The rrepo installed mode 
 @section The rrepo installed mode
 
 The @code{rrepo-installed-mode} shows only installed configurations listed
@@ -1075,8 +1079,8 @@ sub-directory name which makes it easy to do things like uinstall,
 run, Dired, vc-status, but it can also do most of things that the
 @code{rrepo-mode} does as well.
 
-@node The installed mode commands 
-@section The installed mode commands
+@node The rrepo installed mode commands 
+@section The rrepo installed mode commands
 
 These functions are for the @code{rrepo-installed-mode}. Since this
 mode knows the insallation before it knows the configuration, these
@@ -1202,8 +1206,8 @@ Update Url of current configuration.
 
 @end table
 
-@node The rrepo-category-mode 
-@section The rrepo-category-mode
+@node The rrepo category mode 
+@section The rrepo category mode
 
 The rrepo-category-mode shows the known categories.
 It's main purpose is to allow selection of a different category.
@@ -1213,8 +1217,8 @@ the other modes to display all repositories regardless of category.
 This mode can be quit, or switched to one of the other two modes with
 ='v'= and ='V'=.
 
-@node The category mode commands 
-@section The category mode commands
+@node The rrepo category mode commands 
+@section The rrepo category mode commands
 
 These functions are for the @code{rrepo-category-mode}.
 
@@ -1354,7 +1358,7 @@ keybindings.
 To start, browse the configurations and if you are curious about one
 you might type @kbd{i} for info to see all the metadata held for that
 configuration. Then you might want to browse to the configuration's
-readme, use @kbd{b} for @code(rrepo-browse). This will use browse-url
+readme, use @kbd{b} for @code{rrepo-browse}. This will use browse-url
 to open a browser to that configuration's url where you can read about
 it.
 
