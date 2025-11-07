@@ -399,8 +399,15 @@ it that way."
     (seq-rest configurations)
     (list (seq-first configurations)))) )
 
-;; insurance. Make sure rrepo-home exists. Install Gnu if it is not there.
-;;(rrepo-setup)
+(defun rrepo-read-configuration-data ()
+  "The find the configuration data on the load path and read it.
+This just loads the rrepo-configurations-master-init.el into a buffer
+and reads it."
+  (read (with-temp-buffer
+	  (insert-file-contents
+           (locate-file "rrepo-configurations-master-init.el"
+                        load-path))
+          (buffer-string))))
 
 (defun rrepo-load-data ()
   "Load the configuration data on startup or use built-in data.
@@ -414,6 +421,20 @@ configuration list and the local will be resolved by letting the local
 configuration win, according to the setting of
 \='rrepo-local-configuration-duplicates-win\='."
   (interactive)
+  
+  ;; Load the default configurations-list. - Melpa didn't like
+  ;; the setq over there. So we bypass the require by loading
+  ;; it as data into a buffer that we then read.
+  ;; 
+  ;; This lets it be pure data and its loaded here.
+  ;; The data-file needed a more unique name.
+  ;;
+  ;; locate the data file on the load-path and load it into
+  ;; configuration list. This way the data file doesn't have
+  ;; a setq in it.
+
+  (setq rrepo-configurations-list (rrepo-read-configuration-data))
+
 
   (let ((master-list rrepo-configurations-list))
     ;; If there is a list of configurations in the home dir, load that.
@@ -529,15 +550,12 @@ Create a simple list of alists to reload again."
 
 ;;--------------------------------------------------------------------
 ;; Load the configurations.
-;;--------------------------------------------------------------------
-
-;; Load the default configurations-list.
-(require 'rrepo-configurations)
-
-;; Load the save list in rrepo-home if there is one.
-;; This loads the local installations alist and the
-;; local configuration-list over-riding the require above.
-;; Create the rrepo-configurations alist from rrepo-configurations-list.
+;; --------------------------------------------------------------------
+;; Load the master configurations list and save list in rrepo-home if there
+;; is one. This loads the local installations alist and the local
+;; configuration-list over-riding the require above. Create the
+;; rrepo-configurations alist from rrepo-configurations-list. The data is all
+;; merged and ready in Rrepo-configurations after this.
 (rrepo-load-data)
 
 ;;--------------------------------------------------------------------
@@ -2124,7 +2142,7 @@ Uses configuration at current position if NAME is not given."
                 "Clone Backend: "
                 rrepo-clone-backends))
 
-;; The rest are strings 
+;; The rest are strings
 (defun rrepo-update-clone-args (&optional name)
   "Update the git-clone-args used with magit for repo configuration of NAME.
 The most likely value would be a branch such as
