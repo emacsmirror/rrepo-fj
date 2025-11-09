@@ -202,6 +202,9 @@ you wish. These will be saved along with the rest, but are put
 at the front of all the lists, so in the case of duplicates or
 change conflicts, these always win as the list is deduped on load.")
 
+(defvar rrepo-empty-string-for-remq ""
+  "Don't change this.")
+
 (defvar rrepo-configurations nil
   "The alist of configurations by name.")
 
@@ -642,7 +645,7 @@ If install-id is empty ask the tabulated list for the id."
   "Given a PATH return the very last name.
 Works on directory or file paths unlike \='file-name-base\='."
   (car
-   (remq ""
+   (remq rrepo-empty-string-for-remq
          (reverse
           (file-name-split path)))) )
 

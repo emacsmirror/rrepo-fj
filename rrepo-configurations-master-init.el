@@ -1,4 +1,9 @@
 ;;; rrepo-configurations.el --- The rrepo configurations  -*- lexical-binding:t -*-
+;; Author: Erica Lina Qi (Zenie) <EricaLinaQi@posteo.com>
+;; Copyright (C) 2025 Erica Lina Qi <EricaLinaQi@posteo.com>
+;;
+;; URL: https://codeberg.org/ZeniesQis/rrepo.git
+;; SPDX-License-Identifier: GPL-2.0-or-later
 ;;; Commentary:
 ;;    The builtin Rrepo repository data. It is mostly Emacs configurations.
 ;;
