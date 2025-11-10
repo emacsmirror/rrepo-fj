@@ -399,6 +399,6 @@
   (:url . "https://github.com/tree-sitter/tree-sitter.git")
   (:install-cmd . "")))
 
-(provide 'rrepo-configurations-master-init)
-;;; rrepo-configurations-master-init.el ends here.
+;;(provide 'rrepo-configurations-master-init)
+;;; rrepo-configurations-master-init.eld ends here.
 

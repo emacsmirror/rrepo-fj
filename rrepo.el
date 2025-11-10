@@ -408,7 +408,7 @@ This just loads the rrepo-configurations-master-init.el into a buffer
 and reads it."
   (read (with-temp-buffer
 	  (insert-file-contents
-           (locate-file "rrepo-configurations-master-init.el"
+           (locate-file "rrepo-configurations-master-init.eld"
                         load-path))
           (buffer-string))))
 
