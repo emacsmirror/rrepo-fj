@@ -43,75 +43,6 @@ Another trick is to just link ~/.emacs.d  to the =stable= installation directory
 I haven't actually determined if installing it directly in .emacs.d is a good idea,
 or even if making the link for you is a good idea. It does work quite nic
 
-** A note about configurations.
-September 22 2025
-
-Well, Emacsn is dead, long live Rrepo.
-
-I'm leaving Emacsn where it is. So if someone wants a specialized Emacs
-configuration manager it's still there.
-
-I have had zero feedback on this. So probably no one has seen it, or no
-one cares. I'm not going to worry about it. I'm hopeful that I'll stop
-thinking of things to improve this for a while. But if you like this and
-think of something let me know.
-
-September 6 2025.
-
-This is very new.  I feel the need to let it out into the wild.  I'm waiting
-to do the pull-request for melpa and elpa untill the dust settles a bit.
-
-I also feel that it is necessary that I ask the owners of these
-configurations if there are changes they would like to make to their
-entries, or if they would possibly prefer that I delete them altogether.
-
-Many of configurations that are here, are ones that I have used, tried,
-and stolen from.  Some are from the Emacs Wiki.
-
-What is not here, are configurations that do not have canonical urls
-where they can be downloaded from or perhaps have a missing
-=init.el= file, or are just very complicated.
-
-My thought is, that if someone wants to share their configuration
-they will make it easy for people to download and use them with
-a minimum of hassle.  Rrepo has a post clone install command, so
-installs like Doom just work.  My personal Configuration has a
-Makefile.  Some of the single file configurations need to be renamed.
-That all very easy with Rrepo.
-
-If a complicated configuration  is in git, I've added it and marked it as
-=RTM=, 'Read The Manual'.  Usually these configurations have system
-dependencies to be addressed, So they do tend to work if you
-follow their instructions.
-
-If it works out of the box, it's marked =works=.  If I haven't tried or at least read
-the instructions, there are no instructions or the instructions are not super clear,
-A configuration is marked =unknown=, until I can evaluate it.
-
-My rules for including a configuration that I've found:
-
-- Less than 4 years since last update, hopefully still maintained.
-  This is not always easy to know for a file at URL.
-- Downloads and works
-- Has instruction to make it work, if it doesn't.
-- Has all necessary Emacs parts
-- Preferably, has a Makefile or shell-script that will make it work.
-   
-In all cases I've tried browsing them in order to find a description.
-Some authors have very succinct discriptions that I have used.
-Others take a bit of guessing, and some have nothing to use at all.
-
-Many of the Emacs Wiki links were stale, or lead to very old configurations.
-
-All that said, if one of these configurations is yours, let me know if you
-want changes or it's removal.
-
-If your configuration is not here, send me your info or better, your
-configuration record and I will add it.
-
-If you would like to give me a code review I would appreciate that as well.
-I'm sure that there are improvements to be made.
-
 
 ** Introduction
 
@@ -516,7 +447,7 @@ status-rtm, description, note, install, install-y or install-n.
 *** Your personal data file. 
 
 The initial list of configurations is kept within the package in
-=rrepo-configurations.el=. Once you have installed a
+=rrepo-configurations-master-init.eld=. Once you have installed a
 configuration, set a default configuration, or added a new
 configuration all of that data will be written to a new
 =rrepo-data.el= in your Rrepo home directory as
