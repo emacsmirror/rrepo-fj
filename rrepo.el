@@ -1753,11 +1753,13 @@ Adds the DESTINATION and NAME entry to the rrepo-installations list."
           (if (or (not .:clone-backend)
                   (equal 'Git .:clone-backend))
               
-              (magit-clone-regular .:url
-                                   ..install-path
-                                   (rrepo-clone-args .:name
-                                                .:git-clone-args
-                                                ..install-path))
+              (progn 
+                (add-hook 'magit-post-clone-hook #'rrepo-post-install)
+                (magit-clone-regular .:url
+                                     ..install-path
+                                     (rrepo-clone-args .:name
+                                                  .:git-clone-args
+                                                  ..install-path)))
             (rrepo-install-with-vc .:name
                               .:url
                               (or .:clone-backend 'Git)
@@ -1794,13 +1796,9 @@ clone hooks."
 
     ;; only do something if we've caught our own clone.
     (when config
+      (remove-hook 'magit-post-clone-hook #'rrepo-post-install)
       (rrepo-add-install name path)
       (rrepo-run-install-cmd install-cmd path))))
-
-;; if there is a way to not use a hook for this I'd like to know.
-;; As far as I know there is no other way to run something when
-;; the clone finishes.
-(add-hook 'magit-post-clone-hook #'rrepo-post-install)
 
 (defun rrepo-install-with-vc (name url backend install-path install-cmd)
   "Clone repo NAME at URL with BACKEND at INSTALL-PATH.
