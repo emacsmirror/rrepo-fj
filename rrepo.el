@@ -25,28 +25,53 @@
 
 ;;; Commentary:
 
-;; Provides a way to track, clone and manage your repositories, and urls.
+;; Provides a way to track, organize, clone and manage your repositories.
 ;;
-;; Provides additional functionalities which cater to the management and
-;; use of multipal Emacs configurations for exploration, use,
-;; development and testing. This is particularly useful when working on
-;; a new or different machine. Emacs will already know your repos,
-;; so you can easily clone them and start building, writing and developing.
+;; This streamlines tracking, organizing, cloning, destroying,
+;; searching, exploring, visiting and using repositories in a way
+;; similar to how Magit streamlines using Git. It alleviates thinking
+;; about all the details.
+;;
+;; Rrepo provides additional functionalities which cater to the
+;; management and use of multiple Emacs configurations for exploration,
+;; use, development and testing. More than 50 Emacs configurations are
+;; included.
 
-;; Provide a way to install and manage multiple Emacs configurations in
-;; order to use and explore them. You can browse, install, magit,
-;; Dired, run, uninstall, or set as default, any configuration,
-;; Configurations will be installed under their name by default but
-;; can be installed under any name within rrepo-home. This makes it possible
-;; to have multiple installations of the same configuration as desired.
-
-;; Rrepo allows a configuration to be
-;; chosen as 'The default' which can then be installed as 2 separate instances
-;; named 'stable' and 'dev'. The same repository will be used to create
-;; a fresh 'test' instance when asked. The function 'run-test' will delete
-;; the test installation, reinstall it and run it.
-;; This allows work to be done
-;; in a 'dev' instance without danger of breaking the stable instance until
+;; Specific to Emacs configurations it provides a way of maintaning a
+;; stable, dev and test installations of your favorite configuration
+;; keeping unexpected errors to a minimum.
+;; Some configurations like Doom have install and update commands are
+;; also handled with a post clone install-cmd and an update-cmd which
+;; can be run at anytime. This also means I can clone and build
+;; a repo like tree-sitter with a single command by putting the build
+;; command in the repo's install-cmd.
+;;
+;; Repos are easy to add interactively, you just need a url and name.
+;; The interactive prompting will take you through the rest.
+;; Your configurations are kept in a readable data file in your
+;; rrepo-home. They can also be placed in your Emacs configuration.
+;; They will all be merged on startup.
+;;
+;; Clones can be made from any repostory supported by vc and magit.
+;; Additionally, a URL method is provided, which is again, mostly for
+;; those random init.el files that people like to share.
+;;
+;; There are various ways to access a repo. Before install it can be
+;; browsed. Install is a single key, 'I'. Multiple installs of the same
+;; repo are easily managed with different names. The installations are
+;; automatically grouped and installed according to the repository's
+;; configuration category.
+;;
+;; Once installed, actions include un-install, run, test, magit/vc,
+;; Dired, eshell, ag, update-cmd, and update of the configuration fields
+;; also.
+;;
+;; Rrepo allows an Emacs configuration to be chosen as 'The default'
+;; which can then be installed as 2 separate instances named 'stable'
+;; and 'dev'. The same repository will be used to create a fresh 'test'
+;; instance when asked. The function 'run-test' will delete the test
+;; installation, reinstall it and run it. This allows work to be done in
+;; a 'dev' instance without danger of breaking the stable instance until
 ;; it has been vetted by asking for a test. Testing is simply erasing
 ;; the test install, re-cloning it from the repo and running it with
 ;; --debug-init.
@@ -76,19 +101,34 @@
 ;; All commands are written to obtain the Id/name from the tabulate-list
 ;; but may also be called directly if provided with a name.
 ;; By default the rrepo-mode only shows uninstalled configurations. This can
-;; be toggled with 'V'.  There is also emacs-installed-mode which is
+;; be toggled with 'V'.  There is also rrepo-installed-mode which is
 ;; only a list of the installed configurations listed by location.
 ;; this is where I use rrepo the most. The view between the two modes
-;; can be easily toggled with 'v'.
+;; can be easily toggled with 'v'. 'E' will take you to the rrepo-Emacsn-mode
+;; Which shows only Emacs configurations. Browse them in your browser
+;; with 'b' and install them with 'I', get more info with 'i'. Almost
+;; all commands are the same across all three modes. There is a last
+;; mode, rrepo-category. This is a list of the categories of all the repos.
+;; Categorys can be whatever you like. 'Emacsn' is reserved for the
+;; Emacs configurations.
+
+;; The views can be filtered by category, 'c' will provide a quick
+;; select list of categories to choose. 'C' will take you to the
+;; Category-mode where additional detail about the categories you've
+;; created can be seen. Categories have a name, directory, default
+;; command arguments, an exec command for running them, and a
+;; description. Repos may also be filtered by status and type with
+;; 's' and 't' respectively.
 ;;
-;; Included is a basic list of configurations collected over the years
+;; Included here is a list of Emacs configurations collected over the years
 ;; and from the Emacs Wiki. I left out any of the configurations from
 ;; the wiki that were older than 4 years. Also, anything with an overly
 ;; complicated or convoluted install process.
 ;;
-;; The easiest are a vc/git install that goes into .emacs.d as a init.el and
-;; whatever it wishes to have with it. Literate org configurations can
-;; work well, but it depends on how they've been set up.
+;; The easiest Emacs configurations have a vc/git install that goes into
+;; .emacs.d as a init.el and whatever it wishes to have with it.
+;; Literate org configurations can work well, but it depends on how
+;; they've been set up.
 ;;
 ;; Single files at a url are also easy, but have no readme, and no history.
 ;;
@@ -98,7 +138,10 @@
 ;; contains the default, the installations, and your list of
 ;; configurations. It will be loaded upon startup after the builtin
 ;; list. Ensuring that you will have all your settings preserved between
-;; sessions.
+;; sessions. If there is an update to the package or any of the other
+;; sources, They will all be merged. Normally the local values will
+;; prevail in the case of a conflict, but that can be controlled with
+;; the variable rrepo-local-configuration-duplicates-win which defaults to t.
 
 ;; Getting Started:
 
@@ -114,8 +157,6 @@
 ;; You may wish to add some categories.
 ;; Additionally you can add your own repositories by creating
 ;; a list of them the variable rrepo-user-configurations.
-;; After all this, you will need to tell Rrepo
-;; to load all the data.
 
 ;; ;; add your categories.
 ;; ;; Emacsn, Emacs, and Elisp are defaults.
@@ -146,6 +187,18 @@
 ;;          (:install-cmd . "")
 ;;          (:description . "Zenies Xmonad config")
 ;;          (:note . ""))
+;;
+;;         ((:name . Zenies)
+;;          (:url . "https://codeberg.org/ZeniesQis/Zenies-emacs.git")
+;;          (:type . personal)
+;;          (:status . works)
+;;          (:category . Emacsn)
+;;          (:clone-backend . "Git")
+;;          (:install-cmd . "make install")
+;;          (:update-cmd . "make update-all")
+;;          (:clone-args . "")
+;;          (:description . "Zenies evil meow configuration")
+;;          (:note . "Also with perspectives, lots of display-alist"))
 
 ;;         ((:name . dotfiles)
 ;;          (:url . "git@codeberg.org:ZeniesQis/dotfiles.git")
@@ -157,20 +210,15 @@
 
 ;; (rrepo-load-data)
 
-;; Once Rrepo is in use, the file rrepo-configurations.el will be saved
-;; to rrepo-home. This file contains the default Emacsn category of
-;; repositories, and the Emacs category which has the Emacs and
-;; tree-sitter repositories. The data file will contain your Rrepo
-;; home, the rrepo-installations alist and the
-;; rrepo-configurations-list. It will be reloaded on startup,
-;; over-riding the configurations-list defined in the package.
-
-;; Rrepo comes pre-configured with many known Emacs configurations and it is
-;; very easy to add new ones with just a git url.
-
+;; Once Rrepo is in use, the file rrepo-configurations.el will be saved to
+;; rrepo-home. This file contains the default Emacsn category of
+;; repositories, and the Emacs category which has the Emacs and and a
+;; couple of other Emacs specific repos. The data file will contain your
+;; Rrepo home, the rrepo-installations alist and the rrepo-configurations-list. It
+;; will be reloaded on startup, over-riding the configurations-list
+;; defined in the package.
 
 ;;; Code:
-
 
 (defgroup rrepo nil
   "*The Rrepo Emacs configuration manager."
@@ -230,11 +278,6 @@ change conflicts, these always win as the list is deduped on load.")
   "The buffer name for url retrieval.
 For intermediate use by asynchronous retrieval before
 writing to the destination file in the callback function.")
-
-(defvar rrepo-submission-address "rrepo-configurations@posteo.com"
-  "The address to send configurations.
-Configurations received there will be considered for addition
-to the master rrepo database.")
 
 (defvar rrepo-status-values '(unknown works RTM)
   "The list of valid values for configuration status.")
@@ -666,22 +709,6 @@ This creates a full installation path."
   (map-filter (lambda (_ v) (equal (car v) name))
               rrepo-installations))
 
-
-;; So random. But maybe someone wants it.
-(defun rrepo-mail-configuration (name &optional address)
-  "Mail configuration with NAME to ADDRESS if given.
-Send to the repo configuration submission email otherwise.
-This is to simplify the submission of new configurations to
-the master list of configurations."
-  (interactive)
-  (let* ((name (rrepo-get-id name))
-         (config (rrepo-get-config name)))
-
-    (mail)
-    (mail-to) (insert (or address rrepo-submission-address))
-    (mail-subject) (insert "A new configuration for Rrepo.")
-    (mail-text) (insert (format "%s" config))
-    (mail-send)))
 
 ;;--------------------------------------------------------------------
 ;; Filtering configurations
@@ -1309,7 +1336,8 @@ affect."
          (command (car exec-cons))
          (format-fn (cdr exec-cons))
          (args (rrepo-make-exec-args format-fn install-path debug)))
-    (message "Run in %s : %s %s %s %s" default-directory install-id buffer command args)
+    (message "Run in %s : %s %s %s %s"
+             default-directory install-id buffer command args)
     (when command
       (start-process install-id
                      buffer
@@ -1691,20 +1719,20 @@ install script would be waiting for input forever."
 ;;--------------------------------------------------------------------
 
 (defun rrepo-install (&optional name destination)
-  "Install configuration with NAME to Rrepo home by using it's clone-backend.
-If not given, the Name will be retrieved with \"tabulated-list-get-id\".
-If DESTINATION is given it will be placed there.
-If no DESTINATION is given, it will be prompted for with the NAME as
-the default value.
+  "Install configuration to Rrepo home.
+Its NAME will be used by default. It will be installed by using it's
+clone-backend. If not given, the Name will be retrieved with
+\"tabulated-list-get-id\". If DESTINATION is given it will be placed
+there. If no DESTINATION is given, it will be prompted for with the NAME
+as the default value.
 
 If NAME is not given, the current configuration will be used.
 If DESTINATION is not given, the configuration NAME will be used.
 
 If the CLONE-BACKEND is Git, magit-clone is used, otherwise vc-clone
 will be used. In the case of magit-clone, the insertion into the
-rrepo-installations list and the INSTALL-CMD for the
-configuration will be run as a post-clone hook.  No such mechanism
-is available for vc-clone.
+rrepo-installations list and the INSTALL-CMD for the configuration will be
+run as a post-clone hook. No such mechanism is available for vc-clone.
 
 The destination will be prompted for using the entry name. If an empty
 string is given, the actual base name of the url will be used.
@@ -1753,7 +1781,7 @@ Adds the DESTINATION and NAME entry to the rrepo-installations list."
           (if (or (not .:clone-backend)
                   (equal 'Git .:clone-backend))
               
-              (progn 
+              (progn
                 (add-hook 'magit-post-clone-hook #'rrepo-post-install)
                 (magit-clone-regular .:url
                                      ..install-path

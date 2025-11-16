@@ -6,29 +6,32 @@ repositories, including Emacs configurations.  A repository can be
 installed, and used, or even executed in the case of Emacs configurations,
 or anything else you can think of.
 
-Rrepo has the idea of Repository categories. It comes with three, *Emacsn*,
-*Emacs* and *Elisp*. You can add  your own as you wish.  The *Emacsn* category has
-many known Emacs configurations that you can tryout and use. The *Emacs*
-category has the current branch of Emacs and tree-sitter, because I'm always
-building those on new machines. 
+Rrepo has the idea of Repository categories. It comes with three,
+*Emacsn*, *Emacs* and *Elisp*. You can add your own as you wish. The *Emacsn*
+category has many known Emacs configurations that you can tryout and
+use. The *Emacs* category has the current branch of Emacs and tree-sitter,
+because I'm always building those on new machines.
 
-Rrepo started life as an  Emacs configuration manager that allows you to manage
-multiple Emacs configurations. It is based on my old Emacsn project
-which I have used many years, since Chemacs and then Chemacs2 came into
-existence. I started using Chemacs and the Makefile for my Emacs
-configuration took care of things. Then the Makefile started growing.
+Rrepo started life as an Emacs configuration manager that allows you to
+manage multiple Emacs configurations. It is based on my old Emacsn
+project which I have used many years, since Chemacs and then Chemacs2
+came into existence. I started using Chemacs and the Makefile for my
+Emacs configuration took care of things. Then the Makefile started
+growing.
 
-The old project still works, but it is somewhat klunky.  If you are interested in crazy
-Makefile code, It is preserved [[https://codeberg.org/ZeniesQis/Rrepo-ancienne][here]].
+The old project still works, but it is somewhat klunky. If you are
+interested in crazy Makefile code, It is preserved [[https://codeberg.org/ZeniesQis/Rrepo-ancienne][here]].
 
-As I finished the [[https://codeberg.org/ZeniesQis/Emacsn.git][Emacsn mode]], and realized I wanted to misuse it for my other
-repositories. A little bit of abstraction later, and Rrepo was born.  
+As I finished the [[https://codeberg.org/ZeniesQis/Emacsn.git][Emacsn mode]], and realized I wanted to misuse it for my
+other repositories. A little bit of abstraction later, and Rrepo was
+born.
 
-This new Rrepo/Emacsn is entirely in Elisp, and it is very nice to use. It did
-grow a bit beyond what I initially expected, but it does every
-reasonable thing I've thought of so far.  I have resisted the urge to
-build-in things likes perspective aNd projectile, but the functional framework
-for someone to add things like that are here, and would be very easy to do.
+This new Rrepo/Emacsn is entirely in Elisp, and it is very nice to use.
+It did grow a bit beyond what I initially expected, but it does every
+reasonable thing I've thought of so far. I have resisted the urge to
+build-in things likes perspective aNd projectile, but the functional
+framework for someone to add things like that are here, and would be
+very easy to do.
 
 *** The Emacsn, Emacs CLI shell wrapper.
 
@@ -39,32 +42,32 @@ and the default =stable=, =dev= and =test= installations.
 
 *** Linking =~/.emacs.d= to the stable install.
 
-Another trick is to just link ~/.emacs.d  to the =stable= installation directory.
-I haven't actually determined if installing it directly in .emacs.d is a good idea,
-or even if making the link for you is a good idea. It does work quite nic
+Another trick is to just link ~/.emacs.d to the =stable= installation
+directory. I haven't actually determined if installing it directly in
+.emacs.d is a good idea, or even if making the link for you is a good
+idea. It does work quite nic
 
 
 ** Introduction
 
-In the beginning, it was about Emacs configurations.  It still is,
-but it's also just about keeping track of your repositories while
-keeping them organized and quick to access.
-From that, has grown another mode. There are 4 modes in Rrepo. There
-is Rrepo mode which is for your repository tracking. There is also
-Rrepo-emacsn mode which is for Emacs configuration tracking.
-There is an installed mode which is just a way to browse your
-installed repositories and files. Finally there is a categories mode
-which is just a verbose category selector to filter your repositories
-by.
+In the beginning, it was about Emacs configurations. It still is, but
+it's also just about keeping track of your repositories while keeping
+them organized and providing quick to access. From that, has grown
+another mode. There are 4 modes in Rrepo. There is Rrepo mode which is
+for your repository tracking. There is also Rrepo-emacsn mode which is
+for Emacs configuration tracking. There is an installed mode which is
+just a way to browse your installed repositories and files. Finally
+there is a categories mode which is just a verbose category selector to
+filter your repositories by.
 
-The main modes are rrepo-mode and rrepo-emacsn-mode. They are
-separate, mostly for convenience. There are a lot of Emacs
-configurations already and they are annoying to look at when you are
-trying to get work done. They also have some pecularities. We care
-about their purpose, are they a distro or a personal congiguration? Do
-they work out of the box or do I need to read the manual? I have my
-configuration to worry about too. I just made some changes, did I
-break anything? Is it ready to be my daily driver?
+The main modes are rrepo-mode and rrepo-emacsn-mode. They are separate,
+mostly for convenience. There are a lot of Emacs configurations already
+and they are annoying to look at when you are trying to get work done.
+They also have some pecularities. We care about their purpose, are they
+a distro or a personal congiguration? Do they work out of the box or do
+I need to read the manual? I have my configuration to worry about too. I
+just made some changes, did I break anything? Is it ready to be my daily
+driver?
 
 With most repositories all I care about is the category, is it a
 repository for my system, Emacs, Elisp, my keyboards, what kind of
@@ -74,24 +77,10 @@ The rrepo-emacsn-mode allows a separation between your usual project
 repos and Emacs configuration repos that you may be experimenting with
 or borrowing code from. It is dedicated to the Emacsn category of
 repositories in your repository list.
-On the surface Rrepo is a tool to allow easy discovery and exploration
-of Emacs configurations. There are a multitude of Emacs configurations
+
+Rrepo started life as an easy way to discover and explore
+Emacs configurations. There are a multitude of Emacs configurations
 to try out and learn from. Some configurations are like distributions,
-Doom, Spacemacs, Prelude, Emacs-from-scratch, being examples of such
-configurations. They exist to give a place to start from in creating
-your own Emacs world.
-
-On the surface Rrepo is a tool to allow tracking of your repositories.
-It's really nice to just start over with a fresh clone or just
-clone all the usual projects on a freshly installed machine.
-
-It adds a bit of extra versatility to your repository management.
-Even just adding a new repo that you'd like to check out next week
-is something that Rrepo makes easy. 
-
-It is also here for easy discovery and exploration of Emacs
-configurations. There are a multitude of Emacs configurations ready to
-try out and learn from. Some configurations are like distributions,
 Doom, Spacemacs, Prelude, Emacs-from-scratch, being examples of such
 configurations. They exist to give a place to start from in creating
 your own Emacs world.
@@ -110,16 +99,24 @@ configuration.
 
 Rrepo is here to make that process easier.
 
-The other thing that Rrepo does is streamline your own configuration
-development by helping you to maintain and use multiple installes for
-stable, development and testing. My stable emacs doesn't break
-unexpectedly from that thing I just added... Or worse, that I added a
-month ago and forgot about.
+All the things that make Rrepo great for exploring Emacs configurations
+makes it great for managing all repositories that you have.
 
-Rrepo provides a way to install and manage
-multiple Emacs configurations in order to use and explore them. The
-configurations can be in Git, or any other revision control system
-supported by emacs vc. They can also be a simple URL to a single file.
+This is the most useful part of Rrepo. It's really nice to
+just start over with a fresh clone or just clone all the usual projects
+on a freshly installed machine. I don't need to worry about where the
+clone is going, or what it is named. It is taken care of. I can also
+remove it any time.
+
+It adds a bit of extra versatility to your repository management.
+Even just adding a new repo that you'd like to check out next week
+is something that Rrepo makes easy. 
+
+The other thing that Rrepo does is streamline your own Emacs
+configuration development by helping you to maintain and use multiple
+installes for stable, development and testing. My stable emacs doesn't
+break unexpectedly from that thing I just added... Or worse, that I
+added a month ago and forgot about.
 
 You can browse, search with Ag, install/uninstall, explore them through
 dired, magit, or vc. You can run them and set them as your default which
@@ -142,7 +139,7 @@ to be useful for quick explorations of new things, and managing your
 own configuration's development and testing. There is always someone
 who has done something cool that you'd like to tryout.
 
-Rrepo will install repo configurations under their name by default but
+Rrepo will install repositories under their name by default but
 they can be installed under any name within =rrepo-home=. They are also
 automatically placed in their category's relative home. So a typical
 clone would result in a path */rrepo-home/category-dir/config-name*.
@@ -152,11 +149,6 @@ the prompt.
 
 This makes it possible to have multiple installations of the same configuration as
 desired.
-
-More importantly Rrepo provides a way of managing your own
-configuration to prevent startup errors and the opportunity to make
-alternative installations in order to experiment. These are invaluable
-features that are easily accessible through Rrepo.
 
 ** Overview
 
@@ -181,13 +173,13 @@ one keystroke away. You can browse your installed Repos and Emacsn with
 the rrepo-installed-mode which is accessible with _'v'_ or *M-x* /rrepo-installed-list/.
 The view can also be changed to show all configurations with _'V'_.
 
-Entries may also be filtered according to status and type. The filters can
-be set with =rrepo-set-type-filter= and =rrepo-set-status-filter== 
-using the keybindings of  =f t= and =f s=. The filters may be cleared with =f c=.
+Entries may also be filtered according to category, status and type. The
+filters can be set with =rrepo-set-type-filter= and
+=rrepo-set-status-filter== using the keybindings of =f t= and =f s=. The
+filters may be cleared with =f c=.
 
-Entries are automatically filtered by category. The value of
-=rrepo-current-category= is used for the filtering. This defaults to =Emacsn= but
-can be changed to any category with a setq.
+Entries are automatically grouped by category. The value of
+=rrepo-current-category= is used for the filtering.
 
 Selection of the category to filter by can be done with a quick select
 list on ='c'= or in the =rrepo-category-mode=  accessible on  ='C'=. The category
@@ -205,9 +197,11 @@ If you decide a configuration is not for you uninstalling is done with /'u'/.
 The rrepo-mode shows all un-installed configurations by default, but
 can be toggled between un-installed and all with /'V'/.  A second mode
 rrepo-installed-mode can be accessed with 'rrepo-installed-list'.
+rrepo-Emacsn-mode is reserved for Emacs configurations. They are
+just too numerous.
 
 This shows all installed configurations by their location and provides all
-the same functi wonality as rrepo-mode, with a installation centric
+the same functionality as rrepo-mode, with a installation centric
 interface.
 
 *** Dependencies
@@ -230,12 +224,13 @@ values. Here is an example configuration.
  (:url . "https://codeberg.org/ZeniesQis/Zenies-emacs.git")
  (:type . personal)
  (:status . works)
+ (:category . Emacsn)
  (:clone-backend . "Git")
  (:install-cmd . "make install")
  (:update-cmd . "make update-all")
  (:clone-args . "")
  (:description . "Zenies evil meow configuration")
- (:note . "Meow or Evil or Viper, Evil-Meow or non-modal."))
+ (:note . "Perspectives, display-alist, Popper, persp-topics, gs-buf"))
 #+end_src
 
 As you can see they are quite simple and reasonably self explanatory.
@@ -544,9 +539,9 @@ wherever. When I make changes I make them to the 'dev' installation. I
 may load them into stable, or I may run a dev instance to see how it
 goes. When I'm ready I push it to my repository and I invoke
 =rrepo-run-fresh-test=. This re-installs, and runs the default
-configuration with --debug-init. This is of course, not necessary, It
+configuration with --debug-init. This is of course, is not necessary, It
 is something you must choose to do. But it is a nice workflow that
-minimizes problems.
+minimizes surprising problems.
 
 *** Adding a new repo configuration 
 
@@ -567,31 +562,25 @@ need a name, a url, and a decent description. The rest are just menu
 items to choose. To add a new configuration invoke
 =rrepo-add-new= with =n=.
 
-When finished, the new configuration will appear in th list and the
+When finished, the new configuration will appear in the list and the
 =rrepo-configurations.el= in the directory indicated by
 =rrepo-home= will have a new entry in it's list so the next time
 you start up emacs everything will be as it was when you left it.
 
 *** The default Emacs configuration 
 
-Aside from just longterm repository management, this is the best feature
-of Rrepo that I use all the time. You might likely use this feature long
-after the dust has settled and you are no longer actively searching and
-integrating things into your configuration.
-
 Rrepo allows a configuration to be chosen as 'The default' which
 can then be automatically installed as 2 separate instances named
 *'stable'* and *'dev'*.
 
-The same repository
-will be used to create a fresh *'test'* instance when asked. The function
-'run-fresh-test' will delete the test installation, reinstall it and run it
-with _--debug-init_.  This allows work to be done
+The same repository will be used to create a fresh *'test'* instance when
+asked. The function 'run-fresh-test' will delete the test installation,
+reinstall it and run it with _--debug-init_. This allows work to be done
 in a *dev* instance without danger of breaking the *stable* instance until
-it has been vetted by asking for a test. Testing is simply erasing
-the test install, re-cloning it from the repo and running it with
---debug-init. When you are ready, invoke /rrepo-vc-status/ on
-your stable install and update it from your repo.
+it has been vetted by asking for a test. Testing is simply erasing the
+test install, re-cloning it from the repo and running it with
+--debug-init. When you are ready, invoke /rrepo-vc-status/ on your stable
+install and update it from your repo.
 
 Using dev, stable and test installs is usually adequate for finding
 the most irritating unforeseen errors that happen at startup.
@@ -654,13 +643,14 @@ clone for the dev and test installations.
 
 ** The modes
 
-There are two modes in Rrepo, =rrepo-mode= and
-=rrepo-installed-mode=. Both modes are derived from the
-=tabulated-list-mode= and share it's keybindings. Rrepo mode
-uses the configuration name as the ID while Rrepo install mode uses
-the installation sub-directory as the ID. The functionality is
-nearly the same between the modes, although more prompting may be
-required depending upon the mode and the action.
+There are four modes in Rrepo, =rrepo-mode= and =rrepo-installed-mode= and
+=rrepo-emacsn-mode= for the emacs configurations, and lastly a
+rrepo-category mode for a more verbose category listing. All modes are
+derived from the =tabulated-list-mode= and share it's keybindings. Rrepo
+mode uses the configuration name as the ID while Rrepo install mode uses
+the installation sub-directory as the ID. The functionality is nearly
+the same between the modes, although more prompting may be required
+depending upon the mode and the action.
 
 For instance running a configuration that has multiple installs will
 require a prompt in =rrepo-mode= but in
@@ -670,12 +660,8 @@ Switching between the two modes is done with =v=.
 
 *** The rrepo-mode 
 
-Rrepo mode shows all uninstalled configurations or all configurations
+Rrepo mode shows all uninstalled repos or all repos
 as you wish. The view can be toggled with =V=.
-
-Rrepo mode is configuration centric so commands that operate on
-configurations are much more direct than commands which operate on
-installations. 
 
 The =rrepo-mode= defaults to showing all categories except the Emacsn
 category. Emacsn configurations are shown in the =rrepo-emacsn-mode=.
@@ -1130,84 +1116,6 @@ The keybindings for rrepo-insntalled-mode.
   =rrepo-update-this-url=
   Update Url of current configuration.
 
-*** Additional functionalities.
-
-I am hesitant to add package dependencies to Rrepo but adding your
-own functionalities is easy to do.  I myself desired a perspective
-function that would allow me to create or switch to a perspective
-on the current installed repository.  Here is that function example.
-
-In rrepo, the functions which act upon the installation directories are
-named with the pattern. =<thing-to-do>-this=. They are frequently quite
-simple.  
-
-**** A perspective-this function.
-
-Here is an example function that will open a perspective on the current
-installation.  To be used in =rrepo-installed-mode=.  The resulting perspective
-will have the install-id/name in the path of the installation with 2 windows,
-one will likely be =scratch=, the second will be dired on the path.  The messages
-buffer is also brought into the perspective.
-
-The complicated parts were not related to Rrepo at all.
-
-I like to use =General= for my keymapping needs when possible, so here is
-also an addition to the =rrepo-installed-mode= keymap to put this function
-on =p=.
-
-#+begin_src elisp
-;; A function to create or switch to a new perspective on a repo installation.
-(defun zisqis-rrepo-persp-this (&optional install-id)
-    "Open a perspective on the current rrepo installation record.
-               Uses INSTALL-ID instead if given. The perspective will have
-                the name/install-id and open dired at path with 2 windows."
-    (interactive)
-    (let* ((install-id (rrepo-get-id install-id))
-           (install-path (rrepo-installation-path install-id)))
-      
-      (switch-persp-with-layout
-       install-path
-       install-id
-       'layout-2
-       install-path)))
-
-;; Switch to the perspective or create a new one with a layout function..
-(defun zisqis-switch-persp-with-layout (path name layout-fn &optional file)
-  "Switch to perpsective of NAME if it exists.
-               Otherwise create a new perspective in the PATH given, with NAME and
-               optional FILE. If the perspective does not exist the LAYOUT-FN is called
-               with PATH, NAME and FILE."
-  (if (gethash name (perspectives-hash))
-      (persp-switch name)
-    (funcall layout-fn path name file)))
-
-;; A layout function to create a new perspective.
-(defun zisqis-layout-2 (dir name &optional file)
-  "Switch / create Perspective to NAME, Change to DIR directory.
-               Split windows once then load the FILE if given."
-  (persp-switch name)
-  (if dir
-      (cd dir)
-    (cd (read-directory-name "Default Directory:")))
-  
-  (split-window-right)
-  (windmove-right)
-  
-  (if file
-      (find-file file)
-    (find-file (read-file-name
-                "Find file: " nil default-directory
-                (confirm-nonexistent-file-or-buffer))) )
-  
-  (persp-add-buffer "*Messages*")) #+end_src
-  
-  ;;; Add a perspective function to the rrepo-installed mode.
-  (general-define-key
-    :keymaps 'rrepo-installed-mode-map
-            "p"  'rrepo-persp-this)
-#+end_src
-
-
 *** The rrepo-category-mode 
 
 The rrepo-category-mode shows the known categories.
@@ -1231,13 +1139,13 @@ The keybindings for rrepo-insntalled-mode.
   =rrepo-cat-select=
   Select this category for filtered viewing.
 
-            - =C=
-              =rrepo-cat-clear=
-              Set the current category to nil, causing no category filtering to occur in the other modes.
+- =C=
+   =rrepo-cat-clear=
+   Set the current category to nil, causing no category filtering to occur in the other modes.
 
 - =V
-  rrepo-installed-list=
-              Go to the rrepo-installed-mode buffer.
+   rrepo-installed-list=
+   Go to the rrepo-installed-mode buffer.
 
 - =v=
   =rrepo-list=
@@ -1251,7 +1159,7 @@ from the repository at
 [[https://codeberg.org/ZeniesQis/Emacsn.git][Codeberg.orgZeniesQis/Rrepo.git]].
 Put the cloned project in your load path and require it.
 
-When it makes it into GNU ELPA and MELPA then the following will
+When it makes it into MELPA then the following will
 apply.
 
 The easiest way to install Rrepo is from GNU ELPA, just run @samp{M-x
@@ -1379,36 +1287,13 @@ the list.
 
 To uninstall a configuration use =u= to execute =rrepo-uninstall=.
 
-
-** To Do
-
-This is a really fresh package, and I already have things I'd like to improve.
-
-+ Switch to using processes instead of shell-command so that they can
-  be monitored and have hooks when they complete.
-
-  - This would allow an install and run to work much better than what I did to
-    get it working for the test install.  Which is a bit hacky.
-    
 ** Epilogue
 
-I hope you enjoy Rrepo and that it is useful to you. I like to treat
-my experiences with emacs as an adventure, taking new paths, finding
-new things and taking them back home so that I may increase my
-Emacs-fu.
+This started as a way to explore, share and learn from the Emacs configurations
+of others. But it has turned into a very nice Repository management tool, that
+makes it incredibly easy to clone, search, build, use and destroy any repository
+without ever touching a command line, or worrying about where it was installed.
 
-To get the most out of your explorations do not forget te use Emacs'
-powers of introspection. Like Sancho, Emacs help is your steady
-companion in your explorations. 
+It has streamlined the way I use repos the way Magit streamlined the way I use
+Git.
 
-Use the Emacs help system to it's fullest,
-searching for keybindings with =C-h b= or mode documentation with
-=C-h m= or what a key does with =C-h k=. Also read about
-Packages with =C-h P=. Find settings with =C-h v= and
-functions with =C-h f=. Explore and have fun.
-
-** Contributions
-
-Contributions and suggestions for Rrepo are very welcome.
-For problems and suggestions you may wish to enter a ticket a
-[[https://codeberg.org/ZeniesQis/Emacsn][at the Rrepo repository]]. 
