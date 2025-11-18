@@ -27,23 +27,37 @@
 
 ;; Provides a way to track, organize, clone and manage your repositories.
 ;;
-;; This streamlines tracking, organizing, cloning, destroying,
-;; searching, exploring, visiting and using repositories in a way
-;; similar to how Magit streamlines using Git. It alleviates thinking
-;; about all the details.
+
+;; Rrepo is a repository manager for many types of version control or urls.
+;; It allows for easy organization, cloning, naming, and deleting of
+;; repositories, including Emacs configurations.  A repository can be
+;; browsed, installed, searched, examined, used, version conrolled,
+;; or even executed in the case of Emacs configurations.
+;;
+;; Rrepo allows you to forget about the details of the repositories you
+;; work with and gives you direct access to them in various ways in the
+;; same way that =Magit= allows you to forget the details of Git.
+;;
+;; It can automatically run a script after clone, there can be an update
+;; command that can be run at any time. It keeps them organized on disk by
+;; category so you always know where they are if you really need to. Run
+;; ag, magit, VC, or Dired, or start an eshell on any installed repository.
+;; If you are done with it, you can un-install it. It will be ready to be
+;; cloned the next time you want it.
 ;;
 ;; Rrepo provides additional functionalities which cater to the
 ;; management and use of multiple Emacs configurations for exploration,
-;; use, development and testing. More than 50 Emacs configurations are
+;; running, development and testing. More than 50 Emacs configurations are
 ;; included.
 
 ;; Specific to Emacs configurations it provides a way of maintaning a
 ;; stable, dev and test installations of your favorite configuration
 ;; keeping unexpected errors to a minimum.
-;; Some configurations like Doom have install and update commands are
-;; also handled with a post clone install-cmd and an update-cmd which
-;; can be run at anytime. This also means I can clone and build
-;; a repo like tree-sitter with a single command by putting the build
+;;
+;; Some configurations like Doom have install and update commands which
+;; are also handled with a post clone install-cmd and an update-cmd
+;; which can be run at anytime. This also means I can clone and build a
+;; repo like tree-sitter with a single command by putting the build
 ;; command in the repo's install-cmd.
 ;;
 ;; Repos are easy to add interactively, you just need a url and name.
@@ -52,19 +66,23 @@
 ;; rrepo-home. They can also be placed in your Emacs configuration.
 ;; They will all be merged on startup.
 ;;
+;; If you find a repository you want to keep track of and explored.
+;; now or later, it is easily added by invoking `rrepo-add-new'. Once it
+;; appears in Rrepo's list it can be browsed or installed as you wish.
+;; 
 ;; Clones can be made from any repostory supported by vc and magit.
-;; Additionally, a URL method is provided, which is again, mostly for
+;; Additionally, a URL method is provided, which is mostly for
 ;; those random init.el files that people like to share.
 ;;
 ;; There are various ways to access a repo. Before install it can be
 ;; browsed. Install is a single key, 'I'. Multiple installs of the same
 ;; repo are easily managed with different names. The installations are
 ;; automatically grouped and installed according to the repository's
-;; configuration category.
+;; configuration category. This keeps repositories organized on disk.
 ;;
 ;; Once installed, actions include un-install, run, test, magit/vc,
 ;; Dired, eshell, ag, update-cmd, and update of the configuration fields
-;; also.
+;; as well.
 ;;
 ;; Rrepo allows an Emacs configuration to be chosen as 'The default'
 ;; which can then be installed as 2 separate instances named 'stable'
@@ -93,24 +111,32 @@
 ;; A configuration for a repo can have an install command, ie. Doom has
 ;; 'bin/install'. After a successful clone, the install command will be
 ;; run in the the cloned directory. This is also super nice for
-;; configurations that have a makefile to set themselves up, or have
+;; repositories that have a makefile to set themselves up, or have
 ;; named themselves poorly and need to be renamed or unpacked before
 ;; use.
 ;;
 ;; The actual rrepo mode is a derived mode from the tabulate-list mode.
 ;; All commands are written to obtain the Id/name from the tabulate-list
 ;; but may also be called directly if provided with a name.
-;; By default the rrepo-mode only shows uninstalled configurations. This can
-;; be toggled with 'V'.  There is also rrepo-installed-mode which is
-;; only a list of the installed configurations listed by location.
-;; this is where I use rrepo the most. The view between the two modes
-;; can be easily toggled with 'v'. 'E' will take you to the rrepo-Emacsn-mode
-;; Which shows only Emacs configurations. Browse them in your browser
-;; with 'b' and install them with 'I', get more info with 'i'. Almost
-;; all commands are the same across all three modes. There is a last
-;; mode, rrepo-category. This is a list of the categories of all the repos.
-;; Categorys can be whatever you like. 'Emacsn' is reserved for the
-;; Emacs configurations.
+;;
+;; There 3 important modes, rrepo-mode, rrepo-installed-mode, and
+;; rrepo-emacsn-mode. Rrepo-mode shows all repositories except Emacs
+;; configurations by default. Rrepo-installed-mode is for the installed
+;; repositories, and rrepo-emacsn-mode shows Emacs configurations.
+;;
+;; By default the rrepo-mode only shows uninstalled repositories. This can be
+;; toggled with 'V'. There is also rrepo-installed-mode which is only a list
+;; of the installed configurations listed by location. This is the place
+;; to go for working with your repositories.
+;;
+;; The view between the rrepo-modes rrepo-installed-mode and can be easily
+;; toggled with 'v'. 'E' will take you to the rrepo-Emacsn-mode which is just
+;; like rrepo-mode but shows only Emacs configurations. Browse them in your
+;; browser with 'b' and install them with 'I', get more info with 'i'.
+;; Almost all commands are the same across all three modes. There is a
+;; last mode, rrepo-category. This is a list of the categories of all the
+;; repos. Categorys can be whatever you like. 'Emacsn' is reserved for
+;; the Emacs configurations.
 
 ;; The views can be filtered by category, 'c' will provide a quick
 ;; select list of categories to choose. 'C' will take you to the
@@ -188,6 +214,8 @@
 ;;          (:description . "Zenies Xmonad config")
 ;;          (:note . ""))
 ;;
+;;         ;; This is built in to the Emacs list but it's a good example.
+;;
 ;;         ((:name . Zenies)
 ;;          (:url . "https://codeberg.org/ZeniesQis/Zenies-emacs.git")
 ;;          (:type . personal)
@@ -207,7 +235,9 @@
 ;;          (:category . System)
 ;;          (:description . "my dotfiles and shell scripts")
 ;;          (:note . "more")) )))
-
+;;
+;; ;; Make sure everything is loaded.
+;;
 ;; (rrepo-load-data)
 
 ;; Once Rrepo is in use, the file rrepo-configurations.el will be saved to
@@ -218,7 +248,10 @@
 ;; will be reloaded on startup, over-riding the configurations-list
 ;; defined in the package.
 
+;; See the manual in `info' for more details and explanation.
+
 ;;; Code:
+
 
 (defgroup rrepo nil
   "*The Rrepo Emacs configuration manager."
@@ -238,6 +271,8 @@ the current installed list.")
 
 (defvar rrepo-default-emacs-configuration "Gnu"
   "The configuration to be used to create the default system installs.
+Note that this is saved to the data file, so there is no reason to
+actually set it anywhere. It tends to be a short lived default.
 The stable, dev and test installs.")
 
 (defvar rrepo-configurations-list nil
@@ -941,7 +976,6 @@ Configurations exist."
   "A" #'rrepo-toggle-auto-run
   "b" #'rrepo-browse
   "d" #'rrepo-dired
-  "c" #'rrepo-category-list
   "D" #'rrepo-toggle-debug
   "e" #'rrepo-eshell
   "E" #'rrepo-emacsn-list
@@ -1152,7 +1186,6 @@ Should create or switch to a buffer, turn on the
   "a" #'rrepo-ag-this
   "A" #'rrepo-toggle-auto-run
   "b" #'rrepo-browse-this
-  "c" #'rrepo-set-category-filter
   "C" #'rrepo-category-list
   "d" #'rrepo-dired-this
   "D" #'rrepo-toggle-debug
@@ -1165,10 +1198,16 @@ Should create or switch to a buffer, turn on the
   "s" #'rrepo-vc-status-this
   "S" #'rrepo-set-this-and-install-defaults
   "t" #'rrepo-run-fresh-test
-  "u" #'rrepo-update-this
-  "R" #'rrepo-uninstall-this
+  "u" #'rrepo-uninstall-this
+  "R" #'rrepo-update-this
   "v" #'rrepo-list
   "V" #'rrepo-emacsn-list
+  ;; filtering
+  "f c" #'rrepo-set-category-filter
+  "f C" #'rrepo-clear-filters
+  "f h" #'rrepo-set-hidden-category
+  "f s" #'rrepo-set-status-filter
+  "f t" #'rrepo-set-type-filter
   ;; update the configuration
   "U a" #'rrepo-update-this-clone-args
   "U c" #'rrepo-update-this-clone-backend
@@ -1299,7 +1338,7 @@ Using --debug-init if DEBUG is t.
 This is assigned in the Emacsn Category as the arguments format
 function."
   (interactive)
-  (format "--init-directory %s %s"
+  (format "--init-directory=%s %s"
           path
           (if debug
               "--debug-init"
@@ -1311,6 +1350,24 @@ takes PATH, and optionally DEBUG."
   (funcall arg-format-fn
            path
            (or debug rrepo-debug-toggle)))
+
+(defun rrepo-install-ids-in-category (&optional category)
+  "Return a list of installed repos in CATEGORY.
+Defaults to the Emacsn configurations."
+  (mapcar 'car (seq-filter
+                (lambda (repo) (equal (caddr repo)
+                                 (or category 'Emacsn)))
+                rrepo-installations)))
+
+(defun rrepo-run-emacs (&optional install-id)
+  "Run Emacs on this INSTALL-ID.
+Prompts with known install ids for Emacsn configurations if INSTALL-ID
+not given."
+  (interactive
+   (list
+    (completing-read "Choose an installation:"
+                     (rrepo-install-ids-in-category) nil t)))
+  (rrepo-run-this install-id t))
 
 (defun rrepo-run-this (&optional install-id debug)
   "Run an instance installed at INSTALL-ID / sub-directory.
@@ -1327,7 +1384,7 @@ Note: Setting the \='default-directory\=' for start process has no
 affect."
   
   (interactive)
-  (let* ((install-id (rrepo-get-id install-id))
+  (let* ((install-id (or install-id (rrepo-get-id install-id)))
          (install-path (rrepo-installation-path install-id))
          (default-directory install-path)
          (category (rrepo-get-installation-category install-id))
