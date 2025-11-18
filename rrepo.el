@@ -27,16 +27,17 @@
 
 ;; Provides a way to track, organize, clone and manage your repositories.
 ;;
-
 ;; Rrepo is a repository manager for many types of version control or urls.
 ;; It allows for easy organization, cloning, naming, and deleting of
-;; repositories, including Emacs configurations.  A repository can be
+;; repositories, including Emacs configurations. A repository can be
 ;; browsed, installed, searched, examined, used, version conrolled,
 ;; or even executed in the case of Emacs configurations.
 ;;
 ;; Rrepo allows you to forget about the details of the repositories you
 ;; work with and gives you direct access to them in various ways in the
-;; same way that =Magit= allows you to forget the details of Git.
+;; same way that `Magit' allows you to forget the details of Git.
+;; Everything you might want to know about a repository that you are
+;; tracking can be discovered through Rrepo.
 ;;
 ;; It can automatically run a script after clone, there can be an update
 ;; command that can be run at any time. It keeps them organized on disk by
@@ -49,26 +50,26 @@
 ;; management and use of multiple Emacs configurations for exploration,
 ;; running, development and testing. More than 50 Emacs configurations are
 ;; included.
-
-;; Specific to Emacs configurations it provides a way of maintaning a
+;; 
+;; Specific to Emacs configurations it also provides a way of maintaning
 ;; stable, dev and test installations of your favorite configuration
 ;; keeping unexpected errors to a minimum.
 ;;
 ;; Some configurations like Doom have install and update commands which
 ;; are also handled with a post clone install-cmd and an update-cmd
-;; which can be run at anytime. This also means I can clone and build a
-;; repo like tree-sitter with a single command by putting the build
-;; command in the repo's install-cmd.
+;; which can be run at anytime. This also means it is possible to clone
+;; and build a repo like tree-sitter with a single command by putting
+;; the build command in the repo's install-cmd.
 ;;
 ;; Repos are easy to add interactively, you just need a url and name.
+;; The function `rrepo-add-new' can be called directly with M-x.
 ;; The interactive prompting will take you through the rest.
 ;; Your configurations are kept in a readable data file in your
 ;; rrepo-home. They can also be placed in your Emacs configuration.
-;; They will all be merged on startup.
+;; All configurations will be merged on startup.
 ;;
-;; If you find a repository you want to keep track of and explored.
-;; now or later, it is easily added by invoking `rrepo-add-new'. Once it
-;; appears in Rrepo's list it can be browsed or installed as you wish.
+;; Once a repository appears in Rrepo's list it can be browsed or
+;; installed as you wish.
 ;; 
 ;; Clones can be made from any repostory supported by vc and magit.
 ;; Additionally, a URL method is provided, which is mostly for
@@ -119,37 +120,47 @@
 ;; All commands are written to obtain the Id/name from the tabulate-list
 ;; but may also be called directly if provided with a name.
 ;;
-;; There 3 important modes, rrepo-mode, rrepo-installed-mode, and
-;; rrepo-emacsn-mode. Rrepo-mode shows all repositories except Emacs
-;; configurations by default. Rrepo-installed-mode is for the installed
-;; repositories, and rrepo-emacsn-mode shows Emacs configurations.
-;;
-;; By default the rrepo-mode only shows uninstalled repositories. This can be
-;; toggled with 'V'. There is also rrepo-installed-mode which is only a list
-;; of the installed configurations listed by location. This is the place
-;; to go for working with your repositories.
-;;
-;; The view between the rrepo-modes rrepo-installed-mode and can be easily
-;; toggled with 'v'. 'E' will take you to the rrepo-Emacsn-mode which is just
-;; like rrepo-mode but shows only Emacs configurations. Browse them in your
-;; browser with 'b' and install them with 'I', get more info with 'i'.
-;; Almost all commands are the same across all three modes. There is a
-;; last mode, rrepo-category. This is a list of the categories of all the
-;; repos. Categorys can be whatever you like. 'Emacsn' is reserved for
-;; the Emacs configurations.
+;; There 3 important modes, `rrepo-mode', `rrepo-emacsn-mode' are nearly identical in
+;; behavior, `rrepo-emacsn-mode' is for Emacs configurations, and `rrepo-mode' is
+;; for all other repositories. The `rrepo-installed-mode' is for all
+;; installed repositories, listed by their location name. This is the
+;; place to go for exploring and using your repositories.
+;; Where it matters, repositories are grouped by their category.
 
-;; The views can be filtered by category, 'c' will provide a quick
-;; select list of categories to choose. 'C' will take you to the
-;; Category-mode where additional detail about the categories you've
-;; created can be seen. Categories have a name, directory, default
-;; command arguments, an exec command for running them, and a
-;; description. Repos may also be filtered by status and type with
-;; 's' and 't' respectively.
+;; The view between the modes and can be easily toggled with 'v' and
+;; 'E'. 'E' will take you to the `rrepo-Emacsn-mode' which is to Browse the
+;; or install the uninstalled repositories. Browse them with 'b' and
+;; install them with 'I', get more info with 'i'. Almost all commands
+;; are the same across all three modes.
+
+;; There is a last mode, rrepo-category. This is a list of the categories of
+;; all the repos. Categories can be whatever you like. There are already
+;; three `Emacsn' is reserved for the Emacs configurations. `Emacs' is
+;; for Emacs and project directly associated with Emacs that are not
+;; Elisp projects. `Elisp' is for Emacs Lisp projects.
 ;;
-;; Included here is a list of Emacs configurations collected over the years
-;; and from the Emacs Wiki. I left out any of the configurations from
-;; the wiki that were older than 4 years. Also, anything with an overly
-;; complicated or convoluted install process.
+;; The views can be filtered by category, status and type.
+;; 'f c', 'f s' and 'f t' respectively, 'f c' will clear the filters.
+;;
+;; 'C' will take you to the `rrepo-category-mode' where additional detail
+;; about the categories you've created can be seen. Categories have a
+;; name, directory, default command arguments, an exec command for
+;; running their repositories, and a description.
+;;
+;; Rrepo will install repositories under their configuration name by
+;; default but they can be installed under any name within `rrepo-home'. They
+;; are also automatically placed in their category's relative home. So a
+;; typical clone would result in a path
+;; /rrepo-home/category/config-name.
+;;
+;; A repo's real name can also be easily used by sepecifying an empty
+;; name at the prompt. Any name you wish is possible, but the default is
+;; the configuration's name. This makes it possible to have multiple
+;; installations of the same configuration as desired.
+
+;; Included here are over 50 Emacs configurations collected over the years.
+;; An attempt has been made to be sure they are current, with good documenation
+;; or are at least well written.
 ;;
 ;; The easiest Emacs configurations have a vc/git install that goes into
 ;; .emacs.d as a init.el and whatever it wishes to have with it.
@@ -158,16 +169,16 @@
 ;;
 ;; Single files at a url are also easy, but have no readme, and no history.
 ;;
-;; After any operations which modify this
-;; list, the default configuration, or the installed configurations,
-;; A new data file will be saved to your chosen rrepo-home. This file
-;; contains the default, the installations, and your list of
-;; configurations. It will be loaded upon startup after the builtin
-;; list. Ensuring that you will have all your settings preserved between
-;; sessions. If there is an update to the package or any of the other
-;; sources, They will all be merged. Normally the local values will
-;; prevail in the case of a conflict, but that can be controlled with
-;; the variable rrepo-local-configuration-duplicates-win which defaults to t.
+;; After any operations which modify this list, the default
+;; configuration, or the installed configurations, A new data file will
+;; be saved to your chosen rrepo-home. This file contains the default, the
+;; installations, and your list of configurations. It will be loaded
+;; upon startup after the builtin list. Ensuring that you will have all
+;; your settings preserved between sessions. If there is an update to
+;; the package or any of the other sources, They will all be merged.
+;; Normally the local values will prevail in the case of a conflict, but
+;; that can be controlled with the variable
+;; rrepo-local-configuration-duplicates-win which defaults to t.
 
 ;; Getting Started:
 
@@ -248,7 +259,7 @@
 ;; will be reloaded on startup, over-riding the configurations-list
 ;; defined in the package.
 
-;; See the manual in `info' for more details and explanation.
+;; See the manual in `info' or the README for more details and explanation.
 
 ;;; Code:
 

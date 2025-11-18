@@ -58,7 +58,7 @@ Rrepo will install repositories under their configuration name by
 default but they can be installed under any name within =rrepo-home=. They
 are also automatically placed in their category's relative home. So a
 typical clone would result in a path
-*/rrepo-home/category-dir/config-name*.
+*/rrepo-home/category/config-name*.
 
 A repo's real name can also be easily used by sepecifying an empty name
 at the prompt. Any name you wish is possible, but the default is the
