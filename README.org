@@ -3,7 +3,7 @@
 Rrepo is a repository manager for many types of version control or urls.
 It allows for easy organization, cloning, naming, and deleting of
 repositories, including Emacs configurations.  A repository can be
-browsed, installed, searched, examined, used, version conrolled,
+browsed, installed, searched, examined, used, version controlled,
 or even executed in the case of Emacs configurations.
 
 Rrepo allows you to forget about the details of the repositories you
@@ -39,9 +39,10 @@ which is just a verbose category selector to filter your repositories
 by. Rrepo comes with three categories to start *Emacsn*, *Emacs* and *Elisp*.
 You can add your own as you wish.
 
-The main modes are =rrepo-mode= and =rrepo-emacsn-mode=. They are separate,
-mostly for convenience. There are a lot of Emacs configurations already
-and they are annoying to look at when you are trying to get work done.
+Both =rrepo-mode= and =rrepo-emacsn-mode= are about tracking your
+repositories, they are like the bookshelf at the library. They also keep
+your project repositories separate from the growing number of Emacs
+configuration repositories.
 
 With most repositories the category is most important. Category can be
 used as a filter of the list, which is already grouped by category.
@@ -72,21 +73,19 @@ anything? Is it ready to be my daily driver?
 We also want to run them if we can. How does this one work ? What do
 I like about it ? What is it doing there ?
 
-Both =rrepo-mode= and =rrepo-emacsn-mode= are about tracking your
-repositories, they are like the bookshelf at the library. They also keep
-your project repositories separate from the growing number of Emacs
-configuration repositories. The =rrepo-emacsn-mode= is dedicated to the
-Emacsn category of repositories in the repository list. Rrepo is great
-for browsing, installing, searching and running Emacs configurations.
-Many configurations work out of the box.
+The =rrepo-emacsn-mode= is dedicated to the Emacsn category of
+repositories in the repository list. Rrepo is great for browsing,
+installing, searching and running Emacs configurations. Many
+configurations work out of the box.
 
-You can browse, search with Ag, install/uninstall, explore them through
-dired, magit, or vc. You can run them and set them as your default which
-allows you to have a *stable* default install, as well as a *dev*
-development install, which you can run as a *test* install before
-commiting to using it as the *stable* install. This keeps your stable
-emacs stable. It doesn't break unexpectedly from that typo or worse,
-that thing that was added a month ago and forgotten.
+Emacs configurations are just repositories so you can of course do all
+the same things as with any repository. They all go in the =Emacsn= category
+to keep them in their own place, both in Rrepo and on disk.
+
+Beyond having a status, and the ability to be ='run'=, A chosen
+configuration can be set as your default Emacs configuration which will
+create *stable*, *dev* and *test* installs to enable a simple cycle of
+development and testing of your Emacs configuration
 
 *** Repositories are just repositories.
 
@@ -121,7 +120,8 @@ the =rrepo-emacsn-mode= with =E=.
 Emacsn mode has a few extra functionalities than =rrepo-mode=. This mode
 is specific to Emacs configurations and it's view is also somewhat
 different in that it shows =type= and =status= rather than =category= and
-=type=. Otherwise the two modes are nearly identical.
+=type=. Otherwise the two modes are nearly identical. This mode can
+also be toggled to show all or un-installed with =V=.
 
 Rrepo comes with a database of known Emacs configurations in it's
 *Emacsn* category. Browsing and installing these contfigurations is done
@@ -173,7 +173,7 @@ configuration item to do.
 
 Rrepo uses =Magit=, =f=, and =Ag= packages. Everything else is an internal Emacs
 package. The only external application needed is =Ag=, aka. =The silver
-searcher=. If you want =ripgrep= copy the =ag= function and make a =rip-grep=
+searcher=. If you want =ripgrep= copy the =ag= function and make a =ripgrep=
 function. The framework is there, the functions are simple.
 
 *** What is a configuration
@@ -223,6 +223,7 @@ the front the list before de-duping.
            (:install-cmd . "")
            (:description . "Zenies Xmonad config")
            (:note . ""))
+          
           ((:name . SPR)
            (:url . "https://codeberg.org/ZeniesQis/SPR.git")
            (:type . personal)
@@ -302,20 +303,25 @@ Categories can be added to with the non-interactive function
            (:exec-command . nil)  ;; open-scad ???
            (:exec-format-args-fn . nil)
            (:description . "Open Scad projects."))
+
           ((:name . Keebs)
            (:dir . "Keebs")
            (:description . "Keyboards, Qmk, Zmk, layouts, etc."))
+
           ((:name . Circuits)
            (:dir . "Circuits")
            (:exec-command . nil)  ;; kicad ???
            (:exec-format-args-fn . nil)
            (:description . "Kicad circuits."))
+
           ((:name . System) 
            (:dir . "System")
-           (:description . "My dot files and stuff."))
+           (:description . "My dot files, etc."))
+
           ((:name . Play) 
            (:dir . "Play")
            (:description . "My code for fun."))
+
           ((:name . Writing) 
            (:dir . "Writing")
            (:description . "My writing and publishing stuff."))))
@@ -425,12 +431,12 @@ list has modifications to existing entries.
 
 By default any duplicates will be preserved as they are locally
 in accordance to the setting of the variable
-='rrepo-local-configuration-duplicates-win\='  which is set to =t=  by
+='rrepo-local-configuration-duplicates-win'= which is set to =t=  by
 default.
 
 The configurations in =rrepo-user-configurations= wins over everything
 here. It is the last list to be mixed in at the front of the list just
-before deduping.
+before deduping and sorting.
 
 If set to nil, the package's changes to existing configurations will
 take precedence over local configurations when there is a
@@ -499,21 +505,23 @@ It is not open anywhere and you don't have a =rrepo-mode= buffer
 in front of you. These functions can help with that.
 
 There are just a few actions which are very useful in daily work with
-a repo. If you are working in the repo they may not be so important,
+a repo. If you are working in thwe repo they may not be so important,
 but if you are not, they are very convenient to go look for something,
 or check the status or start a build. Or even just update your *stable*
 Emacs install after an update from *dev*.
 
-All of these functions have nice behavior when invoked interactively.
-If needed they will present a list of installed repositories to act upon.
+These functions are the more interactive versions of their counter-parts
+with no =?=. They have nice behavior when invoked interactively from =M-x=
+or a keybinding. If needed they will present a list of installed
+repositories to act upon.
 
-- =rrepo-add-new=        - Add a new repo with a name, url, and description.
-- =rrepo-vc-status-this= - Open magit-status, vc-dir or Dired.
-- =rrepo-dired-this=      - Open Dired
-- =rrepo-eshell-this=     - Open an eshell
-- =rrepo-ag-this=           - Search a repository with Ag.
-- =rrepo-run-emacsn=   - Run Emacs on a configuration repository with debug.
-- =rrepo-update-this=    - Run the repository's update command.
+- =rrepo-add-new=             - Add a new repo with a name, url, and description.
+- =rrepo-vc-status-this-?= - Open magit-status, vc-dir or Dired.
+- =rrepo-dired-this-?=        - Open Dired
+- =rrepo-eshell-this-?=       - Open an eshell
+- =rrepo-ag-this-?=             - Search a repository with Ag.
+- =rrepo-run-emacsn=        - Run Emacs on a configuration repository with debug.
+- =rrepo-update-this-?=     - Run the repository's update command.
 
 ** Stable, dev and test
 
@@ -546,7 +554,7 @@ in a *dev* instance without danger of breaking the *stable* instance until
 it has been vetted by asking for a test.
 
 Make changes to the *dev* installation. Loading them into the running
-session, or running a *dev* instance to test. When ready push *dev* and
+session, or run a *dev* instance to test. When ready push *dev* and
 invoke =rrepo-run-fresh-test,= it is available on =t=. It is also interactive
 and takes no arguments.
 
@@ -605,10 +613,10 @@ or with the *--init-directory* Emacs option on the commandline.
 *** Running various Emacsn
 
 Suddenly with multiple Emacs configuration installs there is a small
-problem. How to run them all easily?
+problem. How to run them all easily? Of course than can be run from
+Rrepo with =r=.
 
 Running them can be tiresome if you like running them from the CLI.
-
 This will work, but is more than I want to type:
 
 #+begin_src shell
@@ -856,7 +864,7 @@ run a fresh-test, where the default configuration is cloned into
 *** The rrepo-emacsn-mode commands
 
 The functions here are the same as those in =rrepo-mode= and
-behave in the same ways. There are a few extra.
+behave in the same ways. There are only a couple extra.
 
 The keybindings for =rrepo-emacsn-mode=.
 
@@ -1007,15 +1015,14 @@ run, Dired, vc-status, but it can also do most of things that the
 
 *** The rrepo-installed-mode commands
 
-These functions are for the =rrepo-installed-mode=. Since this
-mode knows the insallation before it knows the configuration, these
-commands take a sub-directory name which is often the same as the
-configuration name, but that is not guaranteed. Similar to the
-functions above, these use the installation at the current position in
-the tabulated list, but will also take a directory/location as an optional
-argument making it easy to use them in code. Many of these are simple
-wrappers of the functions above since an installation always knows the
-name of it's configuration.
+These functions are for the =rrepo-installed-mode=. Since this mode knows
+the installation before it knows the configuration, these commands take
+a sub-directory name which is often the same as the configuration name,
+but that is not guaranteed. Similar to the functions above, these use
+the installation at the current position in the tabulated list, but will
+also take a directory/location as an optional argument making it easy to
+use them in code. Many of these are simpler than the functions above
+since an installation always knows the name of it's configuration.
 
 The keybindings for rrepo-insntalled-mode.
 
@@ -1203,7 +1210,8 @@ Here is a a basic configuration template. Remember there are already
 **** Categories
 
 Put your emacs configurations in *Emacsn*, your *Elisp* code in *Elisp* and
-any repositories related to Emacs, like tree-sitter, in *Emacs*.
+any repositories related to Emacs, like tree-sitter, in *Emacs*. Of course
+that is all up to you.
 
 I like having a *Play* / research category a *System* category for my
 dotfiles and whatnot. A *Documents* category for my website, org files,
@@ -1227,20 +1235,25 @@ to have what you want.
            (:exec-command . nil)  ;; open-scad ???
            (:exec-format-args-fn . nil)
            (:description . "Open Scad projects."))
+          
           ((:name . Keebs)
            (:dir . "Keebs")
            (:description . "Keyboards, Qmk, Zmk, layouts, etc."))
+          
           ((:name . Circuits)
            (:dir . "Circuits")
            (:exec-command . nil)  ;; kicad ???
            (:exec-format-args-fn . nil)
            (:description . "Kicad circuits."))
+          
           ((:name . System) 
            (:dir . "System")
            (:description . "My dot files and stuff."))
+          
           ((:name . Play) 
            (:dir . "Play")
            (:description . "My code for fun."))
+          
           ((:name . Documents) 
            (:dir . "Documents")
            (:description . "My dossiers, writing and publishing stuff."))))
@@ -1257,6 +1270,7 @@ to have what you want.
            (:update-cmd . "make update-all")
            (:description . "Zenies Xmonad config")
            (:note . ""))
+          
           ((:name . SPR)
            (:url . "https://codeberg.org/ZeniesQis/SPR.git")
            (:type . personal)
@@ -1274,11 +1288,12 @@ to have what you want.
 *** Additional settings.
 
 There a couple of variables which you may wish to modify. The variable
-=rrepo-home= is as you would suspect Rrepo's home, where it keeps installs
-and its saved data. This is kept in =rrepo-home= and is set to =~/projects=
-by default. This path will be the future home of all of your repositories and
-your personal configuration database once you begin using rrepo. This
-can be changed with a simple setq.
+=rrepo-home= at the top of the template is, as you would suspect Rrepo's
+home, where it keeps installs and its saved data. This is kept in
+=rrepo-home= and is set to =~/projects= by default. This path will be the
+future home of all of your repositories and your personal configuration
+database once you begin using rrepo. This can be changed with a simple
+setq.
 
 #+begin_src lisp
 (setq rrepo-home "/absolute/directory/where/you/want-your-repos")
@@ -1323,15 +1338,14 @@ If you want to install it invoke =rrepo-install= with =I=.
 
 Toggle over to the =rrepo-installed-list= with =v=, or toggle the
 View with =V=. These all work in both modes, but
-=rrepo-installed-mode= will possibly ask fewer questions for
+=rrepo-installed-mode= will not ask questions for
 the actions you will want to do.
 
 Once installed, invoke Dired with =d= or version control status
 with =s=.
 
-When you are ready to run it use =rrepo-run= with =r=.
-Cross your fingers and wait. Mostly they work. Sometimes you  need
-to Read The Manual.
+When you are ready to run it use =rrepo-run= with =r=. Cross your fingers
+and wait. Mostly they work. Sometimes you need to Read The Manual.
 
 To uninstall a repository use =u= to execute =rrepo-uninstall=.
 

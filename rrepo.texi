@@ -104,7 +104,7 @@ Quick start
 Rrepo is a repository manager for many types of version control or urls.
 It allows for easy organization, cloning, naming, and deleting of
 repositories, including Emacs configurations.  A repository can be
-browsed, installed, searched, examined, used, version conrolled,
+browsed, installed, searched, examined, used, version controlled,
 or even executed in the case of Emacs configurations.
 
 Rrepo allows you to forget about the details of the repositories you
@@ -159,9 +159,10 @@ which is just a verbose category selector to filter your repositories
 by. Rrepo comes with three categories to start @strong{Emacsn}, @strong{Emacs} and @strong{Elisp}.
 You can add your own as you wish.
 
-The main modes are @samp{rrepo-mode} and @samp{rrepo-emacsn-mode}. They are separate,
-mostly for convenience. There are a lot of Emacs configurations already
-and they are annoying to look at when you are trying to get work done.
+Both @samp{rrepo-mode} and @samp{rrepo-emacsn-mode} are about tracking your
+repositories, they are like the bookshelf at the library. They also keep
+your project repositories separate from the growing number of Emacs
+configuration repositories.
 
 With most repositories the category is most important. Category can be
 used as a filter of the list, which is already grouped by category.
@@ -197,21 +198,19 @@ anything? Is it ready to be my daily driver?
 We also want to run them if we can. How does this one work ? What do
 I like about it ? What is it doing there ?
 
-Both @samp{rrepo-mode} and @samp{rrepo-emacsn-mode} are about tracking your
-repositories, they are like the bookshelf at the library. They also keep
-your project repositories separate from the growing number of Emacs
-configuration repositories. The @samp{rrepo-emacsn-mode} is dedicated to the
-Emacsn category of repositories in the repository list. Rrepo is great
-for browsing, installing, searching and running Emacs configurations.
-Many configurations work out of the box.
+The @samp{rrepo-emacsn-mode} is dedicated to the Emacsn category of
+repositories in the repository list. Rrepo is great for browsing,
+installing, searching and running Emacs configurations. Many
+configurations work out of the box.
 
-You can browse, search with Ag, install/uninstall, explore them through
-dired, magit, or vc. You can run them and set them as your default which
-allows you to have a @strong{stable} default install, as well as a @strong{dev}
-development install, which you can run as a @strong{test} install before
-commiting to using it as the @strong{stable} install. This keeps your stable
-emacs stable. It doesn't break unexpectedly from that typo or worse,
-that thing that was added a month ago and forgotten.
+Emacs configurations are just repositories so you can of course do all
+the same things as with any repository. They all go in the @samp{Emacsn} category
+to keep them in their own place, both in Rrepo and on disk.
+
+Beyond having a status, and the ability to be @samp{'run'}, A chosen
+configuration can be set as your default Emacs configuration which will
+create @strong{stable}, @strong{dev} and @strong{test} installs to enable a simple cycle of
+development and testing of your Emacs configuration
 
 @node Repositories are just repositories
 @subsection Repositories are just repositories.
@@ -263,7 +262,8 @@ the @samp{rrepo-emacsn-mode} with @samp{E}.
 Emacsn mode has a few extra functionalities than @samp{rrepo-mode}. This mode
 is specific to Emacs configurations and it's view is also somewhat
 different in that it shows @samp{type} and @samp{status} rather than @samp{category} and
-@samp{type}. Otherwise the two modes are nearly identical.
+@samp{type}. Otherwise the two modes are nearly identical. This mode can
+also be toggled to show all or un-installed with @samp{V}.
 
 Rrepo comes with a database of known Emacs configurations in it's
 @strong{Emacsn} category. Browsing and installing these contfigurations is done
@@ -319,7 +319,7 @@ configuration item to do.
 
 Rrepo uses @samp{Magit}, @samp{f}, and @samp{Ag} packages. Everything else is an internal Emacs
 package. The only external application needed is @samp{Ag}, aka. @samp{The silver
-searcher}. If you want @samp{ripgrep} copy the @samp{ag} function and make a @samp{rip-grep}
+searcher}. If you want @samp{ripgrep} copy the @samp{ag} function and make a @samp{ripgrep}
 function. The framework is there, the functions are simple.
 
 @node What is a configuration
@@ -370,6 +370,7 @@ the front the list before de-duping.
            (:install-cmd . "")
            (:description . "Zenies Xmonad config")
            (:note . ""))
+          
           ((:name . SPR)
            (:url . "https://codeberg.org/ZeniesQis/SPR.git")
            (:type . personal)
@@ -484,20 +485,25 @@ Categories can be added to with the non-interactive function
            (:exec-command . nil)  ;; open-scad ???
            (:exec-format-args-fn . nil)
            (:description . "Open Scad projects."))
+
           ((:name . Keebs)
            (:dir . "Keebs")
            (:description . "Keyboards, Qmk, Zmk, layouts, etc."))
+
           ((:name . Circuits)
            (:dir . "Circuits")
            (:exec-command . nil)  ;; kicad ???
            (:exec-format-args-fn . nil)
            (:description . "Kicad circuits."))
+
           ((:name . System) 
            (:dir . "System")
-           (:description . "My dot files and stuff."))
+           (:description . "My dot files, etc."))
+
           ((:name . Play) 
            (:dir . "Play")
            (:description . "My code for fun."))
+
           ((:name . Writing) 
            (:dir . "Writing")
            (:description . "My writing and publishing stuff."))))
@@ -640,12 +646,12 @@ list has modifications to existing entries.
 
 By default any duplicates will be preserved as they are locally
 in accordance to the setting of the variable
-@samp{'rrepo-local-configuration-duplicates-win\}'  which is set to @samp{t}  by
+@samp{'rrepo-local-configuration-duplicates-win'} which is set to @samp{t}  by
 default.
 
 The configurations in @samp{rrepo-user-configurations} wins over everything
 here. It is the last list to be mixed in at the front of the list just
-before deduping.
+before deduping and sorting.
 
 If set to nil, the package's changes to existing configurations will
 take precedence over local configurations when there is a
@@ -728,29 +734,31 @@ It is not open anywhere and you don't have a @samp{rrepo-mode} buffer
 in front of you. These functions can help with that.
 
 There are just a few actions which are very useful in daily work with
-a repo. If you are working in the repo they may not be so important,
+a repo. If you are working in thwe repo they may not be so important,
 but if you are not, they are very convenient to go look for something,
 or check the status or start a build. Or even just update your @strong{stable}
 Emacs install after an update from @strong{dev}.
 
-All of these functions have nice behavior when invoked interactively.
-If needed they will present a list of installed repositories to act upon.
+These functions are the more interactive versions of their counter-parts
+with no @samp{?}. They have nice behavior when invoked interactively from @samp{M-x}
+or a keybinding. If needed they will present a list of installed
+repositories to act upon.
 
 @itemize
 @item
-@samp{rrepo-add-new}        - Add a new repo with a name, url, and description.
+@samp{rrepo-add-new}             - Add a new repo with a name, url, and description.
 @item
-@samp{rrepo-vc-status-this} - Open magit-status, vc-dir or Dired.
+@samp{rrepo-vc-status-this-?} - Open magit-status, vc-dir or Dired.
 @item
-@samp{rrepo-dired-this}      - Open Dired
+@samp{rrepo-dired-this-?}        - Open Dired
 @item
-@samp{rrepo-eshell-this}     - Open an eshell
+@samp{rrepo-eshell-this-?}       - Open an eshell
 @item
-@samp{rrepo-ag-this}           - Search a repository with Ag.
+@samp{rrepo-ag-this-?}             - Search a repository with Ag.
 @item
-@samp{rrepo-run-emacsn}   - Run Emacs on a configuration repository with debug.
+@samp{rrepo-run-emacsn}        - Run Emacs on a configuration repository with debug.
 @item
-@samp{rrepo-update-this}    - Run the repository's update command.
+@samp{rrepo-update-this-?}     - Run the repository's update command.
 @end itemize
 
 @node Stable dev and test
@@ -794,7 +802,7 @@ in a @strong{dev} instance without danger of breaking the @strong{stable} instan
 it has been vetted by asking for a test.
 
 Make changes to the @strong{dev} installation. Loading them into the running
-session, or running a @strong{dev} instance to test. When ready push @strong{dev} and
+session, or run a @strong{dev} instance to test. When ready push @strong{dev} and
 invoke @samp{rrepo-run-fresh-test,} it is available on @samp{t}. It is also interactive
 and takes no arguments.
 
@@ -860,10 +868,10 @@ or with the @strong{--init-directory} Emacs option on the commandline.
 @subsection Running various Emacsn
 
 Suddenly with multiple Emacs configuration installs there is a small
-problem. How to run them all easily?
+problem. How to run them all easily? Of course than can be run from
+Rrepo with @samp{r}.
 
 Running them can be tiresome if you like running them from the CLI@.
-
 This will work, but is more than I want to type:
 
 @example
@@ -1169,7 +1177,7 @@ run a fresh-test, where the default configuration is cloned into
 @subsection The rrepo-emacsn-mode commands
 
 The functions here are the same as those in @samp{rrepo-mode} and
-behave in the same ways. There are a few extra.
+behave in the same ways. There are only a couple extra.
 
 The keybindings for @samp{rrepo-emacsn-mode}.
 
@@ -1359,15 +1367,14 @@ run, Dired, vc-status, but it can also do most of things that the
 @node The rrepo-installed-mode commands
 @subsection The rrepo-installed-mode commands
 
-These functions are for the @samp{rrepo-installed-mode}. Since this
-mode knows the insallation before it knows the configuration, these
-commands take a sub-directory name which is often the same as the
-configuration name, but that is not guaranteed. Similar to the
-functions above, these use the installation at the current position in
-the tabulated list, but will also take a directory/location as an optional
-argument making it easy to use them in code. Many of these are simple
-wrappers of the functions above since an installation always knows the
-name of it's configuration.
+These functions are for the @samp{rrepo-installed-mode}. Since this mode knows
+the installation before it knows the configuration, these commands take
+a sub-directory name which is often the same as the configuration name,
+but that is not guaranteed. Similar to the functions above, these use
+the installation at the current position in the tabulated list, but will
+also take a directory/location as an optional argument making it easy to
+use them in code. Many of these are simpler than the functions above
+since an installation always knows the name of it's configuration.
 
 The keybindings for rrepo-insntalled-mode.
 
@@ -1608,7 +1615,8 @@ Here is a a basic configuration template. Remember there are already
 
 
 Put your emacs configurations in @strong{Emacsn}, your @strong{Elisp} code in @strong{Elisp} and
-any repositories related to Emacs, like tree-sitter, in @strong{Emacs}.
+any repositories related to Emacs, like tree-sitter, in @strong{Emacs}. Of course
+that is all up to you.
 
 I like having a @strong{Play} / research category a @strong{System} category for my
 dotfiles and whatnot. A @strong{Documents} category for my website, org files,
@@ -1634,20 +1642,25 @@ to have what you want.
            (:exec-command . nil)  ;; open-scad ???
            (:exec-format-args-fn . nil)
            (:description . "Open Scad projects."))
+          
           ((:name . Keebs)
            (:dir . "Keebs")
            (:description . "Keyboards, Qmk, Zmk, layouts, etc."))
+          
           ((:name . Circuits)
            (:dir . "Circuits")
            (:exec-command . nil)  ;; kicad ???
            (:exec-format-args-fn . nil)
            (:description . "Kicad circuits."))
+          
           ((:name . System) 
            (:dir . "System")
            (:description . "My dot files and stuff."))
+          
           ((:name . Play) 
            (:dir . "Play")
            (:description . "My code for fun."))
+          
           ((:name . Documents) 
            (:dir . "Documents")
            (:description . "My dossiers, writing and publishing stuff."))))
@@ -1664,6 +1677,7 @@ to have what you want.
            (:update-cmd . "make update-all")
            (:description . "Zenies Xmonad config")
            (:note . ""))
+          
           ((:name . SPR)
            (:url . "https://codeberg.org/ZeniesQis/SPR.git")
            (:type . personal)
@@ -1683,11 +1697,12 @@ to have what you want.
 @subsection Additional settings.
 
 There a couple of variables which you may wish to modify. The variable
-@samp{rrepo-home} is as you would suspect Rrepo's home, where it keeps installs
-and its saved data. This is kept in @samp{rrepo-home} and is set to @samp{~/projects}
-by default. This path will be the future home of all of your repositories and
-your personal configuration database once you begin using rrepo. This
-can be changed with a simple setq.
+@samp{rrepo-home} at the top of the template is, as you would suspect Rrepo's
+home, where it keeps installs and its saved data. This is kept in
+@samp{rrepo-home} and is set to @samp{~/projects} by default. This path will be the
+future home of all of your repositories and your personal configuration
+database once you begin using rrepo. This can be changed with a simple
+setq.
 
 @lisp
 (setq rrepo-home "/absolute/directory/where/you/want-your-repos")
@@ -1733,15 +1748,14 @@ If you want to install it invoke @samp{rrepo-install} with @samp{I}.
 
 Toggle over to the @samp{rrepo-installed-list} with @samp{v}, or toggle the
 View with @samp{V}. These all work in both modes, but
-@samp{rrepo-installed-mode} will possibly ask fewer questions for
+@samp{rrepo-installed-mode} will not ask questions for
 the actions you will want to do.
 
 Once installed, invoke Dired with @samp{d} or version control status
 with @samp{s}.
 
-When you are ready to run it use @samp{rrepo-run} with @samp{r}.
-Cross your fingers and wait. Mostly they work. Sometimes you  need
-to Read The Manual.
+When you are ready to run it use @samp{rrepo-run} with @samp{r}. Cross your fingers
+and wait. Mostly they work. Sometimes you need to Read The Manual.
 
 To uninstall a repository use @samp{u} to execute @samp{rrepo-uninstall}.
 

@@ -53,7 +53,7 @@
 ;; Rrepo can automatically run a script after cloning, there can also be
 ;; an update command that can be run at any time. Run search with `ag',
 ;; get status with `magit' or `VC', explore with `Dired', or start an
-;; `eshell' on any installed repository. If you are done with it, you
+;; `eshell' on any installed repository.
 ;;
 ;; Repos are easy to add interactively, you just need a url and name.
 ;; The function `rrepo-add-new' can be called directly with `M-x.'
@@ -68,10 +68,6 @@
 ;; Additionally, a `URL' method is provided, which is mostly for
 ;; those random init.el files that people like to share.
 ;;
-;; Once installed, actions include un-install, run, test, magit/vc,
-;; Dired, eshell, ag, update-cmd, and update of the configuration fields
-;; as well.
-;;
 ;; The modes:
 ;;
 ;; Rrepo mode is a derived mode from the tabulate-list mode.
@@ -83,8 +79,7 @@
 ;; is for all other repositories. The `rrepo-installed-mode' is for all
 ;; installed repositories, listed by their location name and grouped by
 ;; category. This is the place to go for exploring and using your
-;; repositories. Where it matters, repositories are grouped by their
-;; category.
+;; repositories. Repositories are grouped by their category.
 ;;
 ;; The view between the modes and can be easily toggled with 'v' and
 ;; 'E'. 'E' will take you to the `rrepo-Emacsn-mode' which is to browse or
@@ -170,7 +165,7 @@
 ;; 'rrepo-vc-status-this' will use `Magit-status', `Dired', and `vc-dir' in
 ;; accordance with the configuration's clone backend setting.
 
-;; A configuration for a repo can have a install and update commands,
+;; A configuration for a repo can have install and update commands,
 ;; ie. Doom has 'bin/install' and 'bin/update' for update. After a
 ;; successful clone, the install command will be run in the the cloned
 ;; directory. This is also super nice for repositories that have a
@@ -205,17 +200,19 @@
 ;; Useful interactive functions:
 ;;
 ;; Aside from the modes, some of the functions that are used within the
-;; modes can be used interactively from `M-x' or a keybinding. Most of
-;; these functions take an `install-id', ie. the installation name, will
-;; present a list of installed repositories to act upon.
+;; modes can be used interactively from `M-x' or a keybinding. These `?'
+;; functions are simply interactive wrappers for their counterparts who
+;; cannot have a completing-read in order to preserve nice behavior.
+;; Most of these functions take an `install-id', ie. the installation
+;; name, will present a list of installed repositories to act upon.
 
-;; - `rrepo-add-new'        - Add a new repository configuration.
-;; - `rrepo-vc-status-this' - Open magit-status, vc-dir or Dired.
-;; - `rrepo-dired-this'     - Open Dired
-;; - `rrepo-eshell-this'    - Open an eshell
-;; - `rrepo-ag-this'        - Search a repository with Ag.
-;; - `rrepo-run-emacsn'     - Run Emacs on an Emacs configuration repository.
-;; - `rrepo-update-this'    - Run the repository's update command.
+;; - `rrepo-add-new'          - Add a new repository configuration.
+;; - `rrepo-vc-status-this-?' - Open magit-status, vc-dir or Dired.
+;; - `rrepo-dired-this-?'     - Open Dired
+;; - `rrepo-eshell-this-?'    - Open an eshell
+;; - `rrepo-ag-this-?'        - Search a repository with Ag.
+;; - `rrepo-run-emacsn'       - Run Emacs on an Emacs configuration repository.
+;; - `rrepo-update-this-?'    - Run the repository's update command.
 
 ;; Getting Started:
 
@@ -1357,12 +1354,17 @@ Defaults to the Emacsn configurations."
   "Return the list of installation names."
   (mapcar #'car rrepo-installations))
 
+(defun rrepo-ag-this-? (&optional install-id)
+  "Interactive version of ag-this to prompt for INSTALL-ID."
+  (interactive
+   (list
+    (completing-read "Search-string: " (rrepo-install-ids) nil t)))
+  (rrepo-ag-this install-id))
+
 (defun rrepo-ag-this (&optional install-id)
   "Search with Ag on the current installation INSTALL-ID.
 Will use INSTALL-ID instead if given."
-  (interactive
-   (list
-    (completing-read "Repo to Search: " (rrepo-install-ids) nil t)))
+  (interactive)
   (ag (read-string "Search string: ")
       (rrepo-installation-path (rrepo-get-id install-id))))
 
@@ -1371,11 +1373,16 @@ Will use INSTALL-ID instead if given."
   (interactive)
   (rrepo-browse (rrepo-install->config-name)))
 
-(defun rrepo-update-this (&optional install-id)
-  "Execute the update command for this configuration with INSTALL-ID."
+(defun rrepo-update-this-? (&optional install-id)
+  "Interactive version of update-this to prompt for INSTALL-ID."
   (interactive
    (list
     (completing-read "Repo to Update: " (rrepo-install-ids) nil t)))
+  (rrepo-update-this install-id))
+
+(defun rrepo-update-this (&optional install-id)
+  "Execute the update command for this configuration with INSTALL-ID."
+  (interactive)
   (let* ((install-id  (rrepo-get-id install-id))
          (config (rrepo-install->config install-id))
          (install-path (rrepo-installation-path install-id))
@@ -1385,11 +1392,16 @@ Will use INSTALL-ID instead if given."
         (rrepo-command update-command t t)
       (message "This installation, %s, has no update command." install-id))))
 
-(defun rrepo-dired-this (&optional install-id)
-  "Open Dired on the path for the INSTALL-ID identified by the row id."
+(defun rrepo-dired-this-? (&optional install-id)
+  "Interactive version of dired-this to prompt for INSTALL-ID."
   (interactive
    (list
     (completing-read "Dired Repo: " (rrepo-install-ids) nil t)))
+  (rrepo-dired-this install-id))
+
+(defun rrepo-dired-this (&optional install-id)
+  "Open Dired on the path for the INSTALL-ID identified by the row id."
+  (interactive)
   (dired (rrepo-installation-path (rrepo-get-id install-id))))
 
 (defun rrepo-info-this ()
@@ -1462,12 +1474,17 @@ affect."
 ;; eshell, term, ansi-term, shell, too variable and personal. This same
 ;; trick without the '(4) should work for term and ansi-term and vterm.
 ;; shell needs to have a cd command thrown at it. PIA.
+(defun rrepo-eshell-this-? (&optional install-id)
+  "Interactive version of eshell-this to prompt for INSTALL-ID."
+  (interactive
+   (list
+    (completing-read "Eshell in Repo: " (rrepo-install-ids) nil t)))
+  (rrepo-eshell-this install-id))
+
 (defun rrepo-eshell-this (&optional install-id)
   "Run eshell in the path of the INSTALL-ID or current id.
 Requesting a new eshell buffer."
-  (interactive
-   (list
-    (completing-read "Eshell in Repo: " (rrepo-install-ids) nil t)) )
+  (interactive)
   (let ((default-directory
           (rrepo-installation-path (rrepo-get-id install-id))))
     (eshell '(4))))
@@ -1480,6 +1497,13 @@ of the current insallation or INSTALL-ID if given.
 Install new stable and dev installations with this configuration."
   (interactive)
   (rrepo-set-and-install-defaults (rrepo-install->config-name install-id)))
+
+(defun rrepo-vc-status-this-? (&optional install-id)
+  "Interactive version of vc-status-this to prompt for INSTALL-ID."
+  (interactive
+   (list
+    (completing-read "Status on Repo: " (rrepo-install-ids) nil t)))
+  (rrepo-vc-status-this install-id))
 
 (defun rrepo-vc-status-this (&optional install-id)
   "Open version control status on the repository identified by INSTALL-ID.
@@ -1495,9 +1519,7 @@ with the type of version control used.
 \='Dired\=' is used if the configuration uses the Url retrieve method.
 \='vc-dired\=' is used if the configuration uses any other version
 control backend."
-  (interactive
-   (list
-    (completing-read "Status on Repo: " (rrepo-install-ids) nil t)))
+  (interactive)
   (let* ((install-id (rrepo-get-id install-id))
          (install-path (rrepo-installation-path install-id))
          (config (rrepo-install->config install-id))
