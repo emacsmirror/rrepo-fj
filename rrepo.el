@@ -37,29 +37,26 @@
 ;; work with and gives you direct access to them in various ways in the
 ;; same way that `Magit' allows you to forget the details of Git.
 ;; Everything you might want to know about a repository that you are
-;; tracking can be discovered through Rrepo.
+;; tracking can be discovered through Rrepo. It's like a library for
+;; your repositories.
 ;;
-;; It can automatically run a script after clone, there can be an update
-;; command that can be run at any time. It keeps them organized on disk by
-;; category so you always know where they are if you really need to. Run
-;; ag, magit, VC, or Dired, or start an eshell on any installed repository.
-;; If you are done with it, you can un-install it. It will be ready to be
-;; cloned the next time you want it.
+;; Introduction:
 ;;
-;; Rrepo provides additional functionalities which cater to the
-;; management and use of multiple Emacs configurations for exploration,
-;; running, development and testing. More than 50 Emacs configurations are
-;; included.
-;; 
-;; Specific to Emacs configurations it also provides a way of maintaning
-;; stable, dev and test installations of your favorite configuration
-;; keeping unexpected errors to a minimum.
+;; Rrepo keeps your repos in one place so you can easily find them. It
+;; categorizes and installs them on disk so that you can be certain of
+;; their location should you ever need to look there. Rrepo gives direct
+;; access to them without needing to think about it. You can easily
+;; clone a repo, look around in it, build it, install it, run it, push
+;; it, and delete it. It'll still be in your library of repositories
+;; when you want it back again.
 ;;
-;; Some configurations like Doom have install and update commands which
-;; are also handled with a post clone install-cmd and an update-cmd
-;; which can be run at anytime. This also means it is possible to clone
-;; and build a repo like tree-sitter with a single command by putting
-;; the build command in the repo's install-cmd.
+;; Rrepo can automatically run a script after cloning, there can be an
+;; update command that can be run at any time. It keeps them organized
+;; on disk by category so you always know where they are if you really
+;; need to. Run search with `ag', get status with `magit' or `VC',
+;; explore with `Dired', or start an `eshell' on any installed
+;; repository. If you are done with it, you can un-install it. It will
+;; be ready to be cloned the next time you want it.
 ;;
 ;; Repos are easy to add interactively, you just need a url and name.
 ;; The function `rrepo-add-new' can be called directly with M-x.
@@ -76,7 +73,7 @@
 ;; those random init.el files that people like to share.
 ;;
 ;; There are various ways to access a repo. Before install it can be
-;; browsed. Install is a single key, 'I'. Multiple installs of the same
+;; browsed with 'b'. Install is a single key, 'I'. Multiple installs of the same
 ;; repo are easily managed with different names. The installations are
 ;; automatically grouped and installed according to the repository's
 ;; configuration category. This keeps repositories organized on disk.
@@ -85,38 +82,9 @@
 ;; Dired, eshell, ag, update-cmd, and update of the configuration fields
 ;; as well.
 ;;
-;; Rrepo allows an Emacs configuration to be chosen as 'The default'
-;; which can then be installed as 2 separate instances named 'stable'
-;; and 'dev'. The same repository will be used to create a fresh 'test'
-;; instance when asked. The function 'run-test' will delete the test
-;; installation, reinstall it and run it. This allows work to be done in
-;; a 'dev' instance without danger of breaking the stable instance until
-;; it has been vetted by asking for a test. Testing is simply erasing
-;; the test install, re-cloning it from the repo and running it with
-;; --debug-init.
-
-;; Using dev, stable and test installs is usually adequate for finding
-;; the most irritating unforeseen errors that happen at startup.
-
-;; If you like to work on your dev config in a branch you should set
-;; the default rrepo-dev-clone-args to point at your branch.
-;; Clone args can also be set on a configuration basis for those
-;; folks that have multiple branches of their configurations in git.
+;; The modes:
 ;;
-;; If the Clone-backend is Git, Magit is used for cloning, if the backend
-;; is Url 'url-retrieve' is used, for anything else VC is used. The default,
-;; if nil is Git. The functions 'rrepo-vc-status' and 'rrepo-vc-status-this'
-;; will use Magit-status, Dired, and vc-dir in accordance with the
-;; configuration's clone backend.
-
-;; A configuration for a repo can have an install command, ie. Doom has
-;; 'bin/install'. After a successful clone, the install command will be
-;; run in the the cloned directory. This is also super nice for
-;; repositories that have a makefile to set themselves up, or have
-;; named themselves poorly and need to be renamed or unpacked before
-;; use.
-;;
-;; The actual rrepo mode is a derived mode from the tabulate-list mode.
+;; Rrepo mode is a derived mode from the tabulate-list mode.
 ;; All commands are written to obtain the Id/name from the tabulate-list
 ;; but may also be called directly if provided with a name.
 ;;
@@ -128,24 +96,26 @@
 ;; Where it matters, repositories are grouped by their category.
 
 ;; The view between the modes and can be easily toggled with 'v' and
-;; 'E'. 'E' will take you to the `rrepo-Emacsn-mode' which is to Browse the
-;; or install the uninstalled repositories. Browse them with 'b' and
-;; install them with 'I', get more info with 'i'. Almost all commands
-;; are the same across all three modes.
-
+;; 'E'. 'E' will take you to the `rrepo-Emacsn-mode' which is to browse or
+;; install the uninstalled Emacs configurations repositories. Browse
+;; them with 'b' and install them with 'I', get more info with 'i'.
+;; Almost all commands are the same across all three modes.
+;;
 ;; There is a last mode, rrepo-category. This is a list of the categories of
 ;; all the repos. Categories can be whatever you like. There are already
-;; three `Emacsn' is reserved for the Emacs configurations. `Emacs' is
-;; for Emacs and project directly associated with Emacs that are not
+;; three; `Emacsn' is reserved for the Emacs configurations. `Emacs' is
+;; for Emacs and projects directly associated with Emacs that are not
 ;; Elisp projects. `Elisp' is for Emacs Lisp projects.
 ;;
 ;; The views can be filtered by category, status and type.
-;; 'f c', 'f s' and 'f t' respectively, 'f c' will clear the filters.
-;;
+;; 'f c', 'f s' and 'f t' respectively, 'f C' will clear the filters.
 ;; 'C' will take you to the `rrepo-category-mode' where additional detail
-;; about the categories you've created can be seen. Categories have a
-;; name, directory, default command arguments, an exec command for
-;; running their repositories, and a description.
+;; about the categories you've created can be seen as you select them.
+;;
+;; Categories:
+;;
+;; Categories have a name, directory, command argument function, an exec
+;; command for running their repositories, and a description.
 ;;
 ;; Rrepo will install repositories under their configuration name by
 ;; default but they can be installed under any name within `rrepo-home'. They
@@ -157,7 +127,9 @@
 ;; name at the prompt. Any name you wish is possible, but the default is
 ;; the configuration's name. This makes it possible to have multiple
 ;; installations of the same configuration as desired.
-
+;;
+;; Emacs configurations:
+;;
 ;; Included here are over 50 Emacs configurations collected over the years.
 ;; An attempt has been made to be sure they are current, with good documenation
 ;; or are at least well written.
@@ -169,20 +141,81 @@
 ;;
 ;; Single files at a url are also easy, but have no readme, and no history.
 ;;
+;; Rrepo provides additional functionalities which cater to the
+;; management and use of multiple Emacs configurations for exploration,
+;; running, development and testing. More than 50 Emacs configurations are
+;; included.
+;;
+;; The most obvious distinction about Emacs configuration repositories
+;; is that they can be 'run'. Although the mechanism is not specific to
+;; Emacs configurations. It is possible that other types of repositories
+;; could be 'run'.
+;;
+;; Stable, Dev and Test:
+;; 
+;; Rrepo also provides a way of maintaining stable, dev and test
+;; installations of your favorite configuration keeping unexpected
+;; errors to a minimum. Add your Emacs configuration and then set it and
+;; install it as default with `rrepo-set-and-install-defaults' on 'S'. This
+;; will create stable and dev installations of your configuration. Link
+;; ~/.emacs.d to the new stable install. Do development work on dev.
+;; Once pushed, test it with `rrepo-run-fresh-test' which will make a clean
+;; install in test, and run it with debug-init. If all is well, update
+;; stable. This avoids surprising and annoying errors on startup of your
+;; daily driver.
+;;
+;; If you like to work on your dev config in a branch you should set
+;; the default rrepo-dev-clone-args to point at your branch.
+;; Clone args can also be set on a configuration basis for those
+;; folks that have multiple branches of their configurations in git.
+;;
+;; Some configurations like Doom have install and update commands which
+;; are also handled with a post clone install-cmd and an update-cmd
+;; which can be run at anytime. This also means it is possible to clone
+;; and build a repo like tree-sitter with a single command by putting
+;; the build command in the repo's install-cmd.
+;;
+;; Clone backends:
+;;
+;; If the Clone-backend is Git, Magit is used for cloning, if the backend
+;; is Url 'url-retrieve' is used, for anything else VC is used. The default,
+;; if nil is Git. The functions 'rrepo-vc-status' and 'rrepo-vc-status-this'
+;; will use Magit-status, Dired, and vc-dir in accordance with the
+;; configuration's clone backend.
+
+;; A configuration for a repo can have an install command, ie. Doom has
+;; 'bin/install' and 'bin/update'. After a successful clone, the install
+;; command will be run in the the cloned directory. This is also super
+;; nice for repositories that have a makefile to set themselves up, or
+;; have named themselves poorly and need to be renamed or unpacked
+;; before use. It can also be used to build and install a repository
+;; automatically.
+;;
+;; Rrepo keeps a master configuration list which is mostly Emacs
+;; configurations. It also saves your configurations to a data file in
+;; `rrepo--home'. Any configurations that are added with `rrepo-add-new' will be
+;; found there. The saved data file is actually the master. It is a
+;; merged list of all configurations even the ones defined in your Emacs
+;; configuration.
+;;
 ;; After any operations which modify this list, the default
 ;; configuration, or the installed configurations, A new data file will
 ;; be saved to your chosen rrepo-home. This file contains the default, the
 ;; installations, and your list of configurations. It will be loaded
-;; upon startup after the builtin list. Ensuring that you will have all
+;; upon startup after the builtin list. Insuring that you will have all
 ;; your settings preserved between sessions. If there is an update to
 ;; the package or any of the other sources, They will all be merged.
 ;; Normally the local values will prevail in the case of a conflict, but
 ;; that can be controlled with the variable
-;; rrepo-local-configuration-duplicates-win which defaults to t.
-
+;; `rrepo-local-configuration-duplicates-win' which defaults to t.
+;;
+;; The configurations held in `rrepo-user-configurations' is added at the front,
+;; after the others have been merged. The list is then deduped and sorted.
+;; insuring your configurations always 'win'.
+;;
 ;; Getting Started:
 
-;;  All that you should need to use rrepo is
+;;  All that you should need to use rrepo is here, modify to suit.
 
 ;;  (require 'rrepo)
 
