@@ -1416,8 +1416,8 @@ Using --debug-init if DEBUG is t.
 This is assigned in the Emacsn Category as the arguments format
 function."
   (interactive)
-  (format "--init-directory=%s %s"
-          path
+  (format "--init-directory %s %s"
+          (expand-file-name path)
           (if debug
               "--debug-init"
             " ")))
@@ -1462,14 +1462,21 @@ affect."
          (exec-cons (rrepo-get-category-exec category))
          (command (car exec-cons))
          (format-fn (cdr exec-cons))
+         (setsid (if (string-equal system-type "gnu/linux")
+                     "setsid" ""))
          (args (rrepo-make-exec-args format-fn install-path debug)))
     (message "Run in %s : %s %s %s %s"
              default-directory install-id buffer command args)
     (when command
-      (start-process install-id
-                     buffer
-                     command
-                     args))))
+      ;; Shell expansion is needed for the Emacs executable.
+      ;; setsid to fork the process. May need to do something different
+      ;; for mac and windows.  detach?
+      (start-process-shell-command
+       install-id
+       buffer
+       (format "%s %s %s" setsid command args)))))
+
+
 
 ;; eshell, term, ansi-term, shell, too variable and personal. This same
 ;; trick without the '(4) should work for term and ansi-term and vterm.
