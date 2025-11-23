@@ -2,9 +2,9 @@
 
 Rrepo is a repository manager for many types of version control or urls.
 It allows for easy organization, cloning, naming, and deleting of
-repositories, including Emacs configurations.  A repository can be
-browsed, installed, searched, examined, used, version controlled,
-or even executed in the case of Emacs configurations.
+repositories. A repository can be browsed, installed, searched,
+examined, used, version controlled, or even executed in the case of
+Emacs configurations, OpenSCAD projects or Kicad projects.
 
 Rrepo allows you to forget about the details of the repositories you
 work with and gives you direct access to them in various ways in the
@@ -12,27 +12,33 @@ same way that =Magit= allows you to forget the details of Git. It is like
 a library for your repositories.
 
 It can automatically run a script after clone, there can be an update
-command that can be run at any time. It keeps them organized on disk by
-category so you always know where they are if you really need to. Run
-=ag=, =magit=, =VC=, or =Dired=, or start an =eshell= on any installed repository.
-If you are done with it, you can un-install it. It will be ready to be
-cloned the next time you want it.
+command that can be run at any time. Provide it with a category function
+to invoke on a repository and you can then run that command on any
+repository in that category whenever you wish.
+
+Rrepo keeps repositories organized on disk by category so you always
+know where they are if you really need to. Search with =ag=, Open =magit=,
+=VC=, or =Dired=, or start an =eshell= on any installed repository. If you are
+done with it, you can un-install it. It will be ready to be cloned the
+next time you want it.
 
 ** Introduction
 
-In the beginning, Rrepo was about Emacs configurations. It still is, but
-it's also just about keeping track of repositories while keeping
-them organized and providing easy access. There are over 50
-emacs configuration repositories included.
+In the beginning, Rrepo was about Emacs configuration repositories. It
+still is in that Emacs configurations are Repositories. Rrepo is about
+keeping track of repositories while keeping them organized and providing
+easy access. There are over 50 emacs configuration repositories
+included.
 
 *** The modes
 
-There are four modes in Rrepo. Three of them are for listing repositories.
+There are four modes in Rrepo. Three of them are for listing repository
+configurations.
 
 There is =rrepo-mode= which is for general repository tracking. There is
-also =rrepo-emacsn-mode= which is for Emacs configuration tracking. The
-=rrepo-installed-mode= is the place to go for working with the
-repositories you have installed.
+also =rrepo-emacsn-mode= which is for Emacs configuration repository
+tracking. The =rrepo-installed-mode= is the place to go for working with
+the repositories you have installed.
 
 The fourth mode is for repository categories. There is a categories mode
 which is just a verbose category selector to filter your repositories
@@ -41,8 +47,7 @@ You can add your own as you wish.
 
 Both =rrepo-mode= and =rrepo-emacsn-mode= are about tracking your
 repositories, they are like the bookshelf at the library. They also keep
-your project repositories separate from the growing number of Emacs
-configuration repositories.
+your project repositories separate from any Emacs configuration repositories.
 
 With most repositories the category is most important. Category can be
 used as a filter of the list, which is already grouped by category.
@@ -51,7 +56,7 @@ keeping them organized on disk.
 
 **** Categories and installation paths
 
-Rrepo will install repositories under their configuration name by
+Rrepo will install repositories under their repository configuration name by
 default but they can be installed under any name within =rrepo-home=. They
 are also automatically placed in their category's relative home. So a
 typical clone would result in a path
@@ -59,7 +64,7 @@ typical clone would result in a path
 
 A repo's real name can also be easily used by sepecifying an empty name
 at the prompt. Any name you wish is possible, but the default is the
-configuration's name. This makes it possible to have multiple
+repository configuration's name. This makes it possible to have multiple
 installations of the same configuration as desired.
 
 *** Emacs configurations
@@ -71,10 +76,11 @@ configuration to worry about too. I just made some changes, did I break
 anything? Is it ready to be my daily driver?
 
 We also want to run them if we can. How does this one work ? What do
-I like about it ? What is it doing there ?
+I like about it ? What is it doing there ?  That same feature is handy
+for the Kicad project I just cloned as well.
 
-The =rrepo-emacsn-mode= is dedicated to the Emacsn category of
-repositories in the repository list. Rrepo is great for browsing,
+The =rrepo-emacsn-mode= is dedicated to the Emacsn category of repository
+configurations in the repository list. Rrepo is great for browsing,
 installing, searching and running Emacs configurations. Many
 configurations work out of the box.
 
@@ -82,10 +88,10 @@ Emacs configurations are just repositories so you can of course do all
 the same things as with any repository. They all go in the =Emacsn= category
 to keep them in their own place, both in Rrepo and on disk.
 
-Beyond having a status, and the ability to be ='run'=, A chosen
+Beyond having a status, and the ability to be ='run'=, A chosen repository
 configuration can be set as your default Emacs configuration which will
 create *stable*, *dev* and *test* installs to enable a simple cycle of
-development and testing of your Emacs configuration
+development and testing of your Emacs own configuration.
 
 *** Repositories are just repositories.
 
@@ -100,8 +106,8 @@ keep your disk space clean. It  will always be there for the next time.
 ** Overview
 
 Rrepo began life as Emacsn, it's original purpose of managing Emacs
-configurations can not be ignored. However, almost everything that can
-be done with those configuration repositories can be with any other
+configuration repositories can not be ignored. However, everything that
+can be done with those configuration repositories can be with any other
 repository. Browsing, running, searching wih =ag=, getting the =status=,
 opening =Dired= or an =eshell= on a repo is not particular to Emacs
 configuration repositories.
@@ -117,26 +123,22 @@ the =rrepo-emacsn-mode= with =E=.
 
 *** Emacsn-mode
 
-Emacsn mode has a few extra functionalities than =rrepo-mode=. This mode
+Emacsn mode is only slightly different from =rrepo-mode=. This mode
 is specific to Emacs configurations and it's view is also somewhat
 different in that it shows =type= and =status= rather than =category= and
-=type=. Otherwise the two modes are nearly identical. This mode can
-also be toggled to show all or un-installed with =V=.
+=type=. The category is only =Emacsn=. Otherwise the two modes are nearly
+identical. This mode can also be toggled to show all or un-installed with =V=.
 
 Rrepo comes with a database of known Emacs configurations in it's
 *Emacsn* category. Browsing and installing these contfigurations is done
 through the =rrepo-emacsn-mode= which can be started with *M-x
 rrepo-emacsn-list*.
 
-Initially you may wish to just browse the readme of the Emacsn repostitories
-on the web. There is a /browse/ command, =b=, for just that. Install a repository
-with =I= when you are ready.
-
 *** Installed mode
 
 The =rrepo-installed-mode= shows all installed repositories by their
 location and provides all the same functionality as =rrepo-mode=, with an
-installation centric interface.
+installation centric interface. This is the place to be most of the time.
 
 Once a repository is installed it is possible to search it with =ag= or browse it
 through =Dired= with =d=. The functions =rrepo-vc-status= or =vc-status-this=
@@ -162,9 +164,9 @@ to the =Emacsn= category.
 
 *** Rrepo Home
 
-All configurations and data are kept in  =rrepo-home= which defaults
-to *~/projects*. Once you have made changes, all of your Rrepo data
-will also be stored there.
+All repository configurations and data are kept in =rrepo-home= which
+defaults to *~/projects*. Once you have made changes, all of your Rrepo
+data will also be stored there.
 
 Setting =rrepo-home= to where you want things is the most important
 configuration item to do.
@@ -176,11 +178,12 @@ package. The only external application needed is =Ag=, aka. =The silver
 searcher=. If you want =ripgrep= copy the =ag= function and make a =ripgrep=
 function. The framework is there, the functions are simple.
 
-*** What is a configuration
+*** What is a repository configuration
 
-Each configuration within Rrepo is simply an alist of keywords and
-values. Here is an example configuration. This Emacs configuration has a
-makefile to take care of post clone processing and updates.
+Each repository configuration within Rrepo is simply an alist of
+keywords and values. Here is an example repository configuration. This
+Emacs configuration repository has a makefile to take care of post clone
+processing and updates.
 
 #+begin_src elisp
 ((:name . Zenies)
@@ -206,11 +209,12 @@ move something to your Emacs configuration it is always easy to do so.
 In addition to adding repositories interactively, you may wish to add
 them manually in your Emacs configuration. To facilitate that there is a
 special variable, =rrepo-user-configurations= that can be set to your list
-of configurations. These configurations are like a mix-in. They are
-added after the default configurations and the saved configurations are
-merged. They will be, in fact, saved, but no matter, these
-configurations will always take precedence over all others, they go to
-the front the list before de-duping.
+of repository configurations. These repository configurations are like a
+mix-in. They are added after the default repository configurations and
+the saved repository configurations are merged. They will be, in fact,
+saved, but no matter, these repository configurations will always take
+precedence over all others, they go to the front the list before
+de-duping.
 
 #+begin_src elisp
 (setq rrepo-user-configurations
@@ -238,23 +242,24 @@ the front the list before de-duping.
 *** Rrepo Configuration fields.
 
 - =:name=
-A unique name with no spaces to identify the configuration.
+A unique name with no spaces to identify the repository configuration.
 
 - =:category=
 A repo category, Emacsn, Emacs, Elisp.  or any other category you have defined.
 
 - =:url=
-The url where we should retrieve the configuration from.
+The url where we should retrieve the repository from.
 
 - =:type=
-personal or distro. Is the configuration personal or a distro?
+personal or distro, package, librar, executable.
+Is the repository personal, official, a package, library or exectable.?
 
 -  =:status=
 Values are; works, RTM, and unknown. Does it work out of the box, Do we need to read
 the manual, or is it unknown.
 
 -  =:clone-backend=
-How do we retrieve the configuration. Git, Url, or VC.
+How do we retrieve the repository. Git, Url, or VC.
 
 - =:clone-args=
 Any additional args to pass to git.
@@ -279,8 +284,8 @@ Here is an example configuration. This is as complex as they get. Both
 the exec-command and the format arguments function are optional. They
 are what is needed know how to run emacs on an installed Emacs
 configuration repository. If you can think of something else to run on a
-project, then this will work for that. Perhaps *Kicad* or
-*Open-SCAD*, are applications that could apply similarly.
+project, then this will work for that. *Kicad* or *Open-SCAD*, are
+applications that apply similarly.
 
 They would need a custom Emacs Lisp function, the only one so far is
 =rrepo-format-emacs-command-args=.
@@ -349,41 +354,42 @@ A description for the category.
 ** Access methods, installation and status
 
 Rrepo can use three methods of installation, it can retrieve a single
-file with a url, it can use Git, and it can use Emacs' vc to retrieve a
-configuration from one of the many revision control systems that Vc
-supports. Some configurations need to have some shell commands run in
-their installation directory in order to finish the installation. This
-chapter explains Those fields and how to add a new configuration, which
-you could probably accomplish by now if you tried it.
+file with =url-retrieve=, it can use =Git=, and it can use Emacs' =Vc= to
+retrieve a repository from one of the many revision control systems that
+=Vc= supports. Some repository configurations need to have some shell
+commands run in their installation directory in order to finish the
+installation saving the trouble of doing things manually. This chapter
+explains Those fields and how to add a new repository configuration,
+which you could probably accomplish by now if you tried it.
 
 *** Clone back-ends
 
-There are really only three interfaces at this level, magit, vc and
-url-retrieve.
+There are really only three interfaces at this level, =magit=, =vc= and
+=url-retrieve=.
 
 The possible clone backends are all the values held in the variable
 =vc-handled-backends= plus =Url=.
 
-If the =:clone-backend= is undefined or =Git= the
-configuration will be handled by =magit-clone= and the
-installations will use =magit-status=. If it is =Url= the
-clone will be handled by =url-retrieve= and will use =Dired=
-for inspection. Everything else will be handled by =vc= with
-=vc-clone= and =vc-dir=.
+If the =:clone-backend= is undefined or =Git= the repository configuration
+will be handled by =magit-clone= and the installations will use
+=magit-status=. If it is =Url= the clone will be handled by =url-retrieve= and
+will use =Dired= for inspection. Everything else will be handled by =vc=
+with =vc-clone= and =vc-dir=.
 
-Most configurations seem to be in Git, with a few still specified as
+Most repositories seem to be in Git, with a few still specified as
 individual files at a URL. =Magit-clone= is the only method which
 runs asyncronously. Both =vc-clone= and =url-retrieve= run
 synchronously.
 
 *** The install command
 
-The =:install-cmd= is actually a post clone shell command
-to run in the cloned directory. This is the obvious answer to Doom
-emacs installs which need to run =bin/install= within
-the configuration directory. This is also good for running a
-=Makefile= or in some cases moving a badly named init file
-such as this;  =mv -v init.html init.el=.
+The =:install-cmd= is actually a post clone shell command to run in the
+cloned directory. This is the obvious answer to Doom emacs installs
+which need to run =bin/install= within the repository's directory. This is
+also good for running a =Makefile= or in some cases moving a badly named
+init file such as this; =mv -v init.html init.el=. It's great for grabbing
+a file in git blob, or a git =gist= that you may want to do something
+automatically.
 
 It's also convienent for repositories like *tree-sitter* which only
 needs a =make; sudo make install= in order to be built and
@@ -393,10 +399,10 @@ These commands will be run in a buffer called =*rrepo-command*=.
 
 *** The update command.
 
-This is very convenient for the configurations or repos that have an update
-command. In many cases it could just be a =git pull=. The Doom Emacs
-configuration has an actual command to run. Zenies Emacs configuration
-uses a makefile to insure everything is up to date.
+This is very convenient for the repository configurations or repos that
+have an update command. It's also great for keeping a changing repo up
+to date. You can just ask for an update without opening a shell and
+going to the repo to to type =git pull=.
 
 *** Version control Status
 
@@ -416,18 +422,17 @@ status-rtm, description, note, install, install-y or install-n.
 
 *** Your personal data file.
 
-The initial list of configurations is kept within the package in
-=rrepo-configurations-master-init.eld=. Once you have installed a
-configuration, set a default configuration, or added a new
-configuration all of that data will be written to a new
-=rrepo-data.el= in your =rrepo-home= directory as
-specified by the variables =rrepo-data-file-name= and
-the path in =rrepo-home=.
+The initial list of repository configurations is kept within the package
+in =rrepo-configurations-master-init.eld=. Once you have installed a
+configuration, set a default configuration, or added a new repository
+configuration all of that data will be written to a new =rrepo-data.el= in
+your =rrepo-home= directory as specified by the variables
+=rrepo-data-file-name= and the path in =rrepo-home=.
 
-The two lists are merged, deduped and sorted on load. The
-initial de-duplication is for configurations which match exactly,
-it is possible to end up with seeming duplicates if the master
-list has modifications to existing entries.
+The two lists are merged, deduped and sorted on load. The initial
+de-duplication is for repository configurations which match exactly, it
+is possible to end up with seeming duplicates if the master list has
+modifications to existing entries.
 
 By default any duplicates will be preserved as they are locally
 in accordance to the setting of the variable
@@ -439,12 +444,12 @@ here. It is the last list to be mixed in at the front of the list just
 before deduping and sorting.
 
 If set to nil, the package's changes to existing configurations will
-take precedence over local configurations when there is a
+take precedence over local repository configurations when there is a
 change conflict.  
 
-Your configurations will be appended to the master configurations,
-de-duplicated and sorted, ensuring that you always have the most
-up to date list barring deletions in the master list.
+Your repository configurations will be appended to the master repository
+configurations, de-duplicated and sorted, ensuring that you always have
+the most up to date list barring deletions in the master list.
 
 The Rrepo data file is nicely readable, but be careful if you edit it
 as it could be over-written by a running session.
@@ -462,10 +467,10 @@ in the file =rrepo-data-file-name= which defaults to
 =rrepo-data.el=.
 
 The only variables you might want to set manually are your Rrepo home
-path in =rrepo-home=,  Your configurations dev branch in =rrepo-dev-clone-args=,
+path in =rrepo-home=,  Your Emacs configuration's dev branch in =rrepo-dev-clone-args=,
 and possibly you would like to change the default behavior of
 =rrepo-local-configuration-duplicates-win=.  After that, add some categories
-and some configurations to finish up.
+and some repository configurations to finish up.
 
 Rrepo Variables.
 
@@ -487,9 +492,10 @@ The current category to filter all repositories and installations by.
   The default is =rrepo-data.el=.
 
 - =rrepo-default-configuration=
-  The configuration name which will be used for the 'stable', 'dev' and
-  'test' installations. This value is also saved to the default data file
-  so there is little need to change it. The default is =Gnu=.
+  The repository configuration name which
+  will be used for the 'stable', 'dev' and 'test' installations. This
+  value is also saved to the default data file so there is little need
+  to change it. The default is =Gnu=.
 
 - =rrepo-dev-clone-args=
   Clone arguments to use for dev and test installations. The default is =nil=.
@@ -525,12 +531,19 @@ repositories to act upon.
 
 ** Stable, dev and test
 
-Rrepo has the concept of a default Emacs configuraton. This is the
-configuration repository that you use for yourself. When a configuration
-is set by the =rrepo-default-configuration= Rrepo will make 'stable', 'dev'
-and 'test' installations for it. With some self discipline this allows
-you to avoid those pesky startup errors that you may have accidently
+Rrepo has the concept of a default Emacs configuration. It is the only
+special thing about one Emacs repository, yours. This is the Emacs
+configuration repository that you use for yourself. It is purely a
+convenience using Rrepo's regular features. When a configuration is set
+by the =rrepo-default-configuration= Rrepo will make 'stable', 'dev' and
+'test' installations for it. With some self discipline this allows you
+to avoid those pesky startup errors that you may have accidently
 introduced to your configuration last week.
+
+This is something you could do yourself. Making two installations of the
+same repository. This functionality is just for the convenience of your
+one Emacs configuration. To give support to a logical development cycle
+should you wish to have it.
 
 *** The default Emacs configuration
 
@@ -539,7 +552,7 @@ can then be automatically installed as 2 separate instances named
 *'stable'* and *'dev'*.
 
 There is a function =rrepo-set-and-install-defaults= that will set the
-selected configuration as your default and install both a *stable* and
+selected repository configuration as your default and install both a *stable* and
 *dev* installation of that Emacs configuration. Note that the default
 configuration value is saved to your data file.
 
@@ -568,28 +581,23 @@ do. But it is a nice workflow that minimizes surprising problems.
 
 *** Adding a new repo configuration
 
-Adding your own current Emacs configuration might be one of the first
-things you'll want to do. You can simply make it the first entry in your
-=rrepo-user-configurations= list.
-
-Adding your configurations gives you a lot flexibility in easily managing
-your own changes and updates so you'll never accidently break your
-configuration as you go about integrating the goodies that you find in
-the configurations that you explore.
+Adding your own current Emacs configuration repository might be one of
+the first things you'll want to do. You can simply make it the first
+entry in your =rrepo-user-configurations= list.
 
 It is probably obvious that adding a new configuration is easy. You
 need a name, a url, and a decent description. The rest are just menu
 items to choose. To add a new configuration invoke
 =rrepo-add-new= with =n=.
 
-When finished, the new configuration will appear in the list and the
-=rrepo-configurations.el= in the directory indicated by
-=rrepo-home= will have a new entry in it's list so the next time
-you start up emacs everything will be as it was when you left it.
+When finished, the new repository configuration will appear in the list
+and the =rrepo-configurations.el= in the directory indicated by =rrepo-home=
+will have a new entry in it's list so the next time you start up emacs
+everything will be as it was when you left it.
 
 *** Make your Emacs configuration the default.
 
-The first thing you will want to do after your configuration is part of the
+The first thing you will want to do after your Emacs repository is part of the
 database is to set it as the *default* and have rrepo install dev and
 stable instances of it.
 
@@ -612,9 +620,9 @@ or with the *--init-directory* Emacs option on the commandline.
 
 *** Running various Emacsn
 
-Suddenly with multiple Emacs configuration installs there is a small
-problem. How to run them all easily? Of course than can be run from
-Rrepo with =r=.
+If you work on your config in one clone, while using your stable clone,
+how do you test it? Suddenly there is a small problem. How to run them
+all easily? Of course they can be run from Rrepo with =r=.
 
 Running them can be tiresome if you like running them from the CLI.
 This will work, but is more than I want to type:
@@ -659,7 +667,7 @@ eases that burden a bit.
 
 You can set your development branch by setting the variable
 =rrepo-dev-clone-args=.  Those arguments will be added to any
-clone for the dev and test installations.
+clone for the 'dev' and 'test' installations.
 
 #+begin_src elisp
 (setq rrepo-dev-clone-args "-b my-dev-branch")
@@ -671,21 +679,21 @@ There are four modes in Rrepo, =rrepo-mode= and =rrepo-installed-mode= and
 =rrepo-emacsn-mode= for the emacs configurations, and lastly a
 rrepo-category mode for a more verbose category listing. All modes are
 derived from the =tabulated-list-mode= and share it's keybindings. Rrepo
-mode uses the configuration name as the ID while Rrepo install mode uses
-the installation sub-directory as the ID. The functionality is nearly
+mode uses the repository configuration name as the ID while Rrepo install
+mode uses the installation sub-directory as the ID. The functionality is nearly
 the same between the modes, although more prompting may be required
 depending upon the mode and the action.
 
-For instance running a configuration that has multiple installs will
-require a prompt in =rrepo-mode= but in
-=rrepo-installed-mode= there is clearly only the current choice.
+For instance running =ag= on a repository configuration that has multiple
+installs will require a prompt in =rrepo-mode= but in =rrepo-installed-mode=
+there is clearly only the current choice.
 
 Switching between the three main modes is done with =v= and =E= to get to
 =rrepo-emacsn-mode=.
 
 *** The rrepo-mode
 
-Rrepo mode shows all uninstalled repos or all repos
+Rrepo mode shows all uninstalled repostories or all repostories
 as you wish. The view can be toggled with =V=.
 
 The =rrepo-mode= defaults to showing all categories except the Emacsn
@@ -700,7 +708,8 @@ The repositories can be filtered by status, type and category. Setting any
 of those values to nil/ALL will result in all records being shown, except
 the hidden category.
 
-Repositories are automatically listed in Alphabetical order by Category.
+Repositories are automatically listed in Alphabetical order, grouped by
+Category.
 
 *** The rrepo-mode commands
 
@@ -708,10 +717,10 @@ These are the functions as mapped in =rrepo-mode= which doesn't
 know directly about the installations, so it will find what it can,
 and prompt when it cannot.
 
-These commands all work by accessing the current tabulated list ID.
-The ID is the configuration name, and they all take name as an optional
-value. This allows these functions to be called from code with a name
-if so desired. 
+These commands all work by accessing the current tabulated list ID. The
+ID is the repository configuration name, and they all take name as an
+optional value. This allows these functions to be called from code with
+a name if so desired.
 
 The keybindings for rrepo-mode.
 
@@ -726,7 +735,7 @@ The keybindings for rrepo-mode.
 
 - =b=
   =rrepo-browse=
-  Use url-browse to browse to the configurations URL.
+  Use url-browse to browse to the repository configurations URL.
   
 - =c=
   =rrepo-category-list=
@@ -734,11 +743,12 @@ The keybindings for rrepo-mode.
 
 - =d=
   =rrepo-dired=
-  Open dired on the configuration's install directory or another.
+  Open dired on the repository configuration's install directory or another.
 
 - =D=
   =rrepo-toggle-debug=
-  Turn on --debug-init for all subsequent executions of Emacs.
+  Turn on --debug-init for all subsequent executions of Emacs. Applies
+  to any repository category that has an execution function.
   
 - =e=
   =rrepo-eshell=
@@ -750,15 +760,15 @@ The keybindings for rrepo-mode.
   
 - =i=
   =rrepo-info=
-  Display the entire configuration record for the current configuration.
+  Display the entire configuration record for the current repository configuration.
 
 - =I=
   =rrepo-install=
-  Install the current configuration.
+  Install the current repository configuration.
 
 - =k=
   =rrepo-remove=
-  Kill (remove) the configuration from the list.
+  Kill (remove) the repository configuration from the list.
 
 - =n=
   =rrepo-add-new=
@@ -786,11 +796,11 @@ The keybindings for rrepo-mode.
 
 - =V=
   =rrepo-toggle-show-installed=
-  Toggle the display of installed configurations.
+  Toggle the display of installed repository configurations.
   
 - =f c=
   =rrepo-set-category-filter=
-  Unset the filter values for type and status to view the complete configuration list.
+  Unset the filter values for type and status to view the complete repository configuration list.
   
 - =f h=
  =rrepo-set-hidden-category=
@@ -798,55 +808,55 @@ The keybindings for rrepo-mode.
 
 - =f C=
   =rrepo-clear-filters=
-  Unset the filter values for category type and status to view the complete configuration list.
+  Unset the filter values for category type and status to view the complete repository configuration list.
   
 - =f t=
   =rrepo-set-type-filter=
-  Set the filter for type to view a subset of the entire configuration list.
+  Set the filter for type to view a subset of the entire repository configuration list.
   
 - =f s=
   =rrepo-set-status-filter=
-  Set the filter for status to view a subset of the entire configuration list.
+  Set the filter for status to view a subset of the entire repository configuration list.
   
 - =U a=
   =rrepo-update-clone-args=
-  Update clone-args of current configuration.
+  Update clone-args of current repository configuration.
 
 - =U c=
   =rrepo-update-clone-backend=
-  Update clone-backend of current configuration.
+  Update clone-backend of current repository configuration.
 
 - =U C=
   =rrepo-update-category=
-  Update clone-backend of current configuration.
+  Update clone-backend of current repository configuration.
 
 - =U d=
   =rrepo-update-description=
-  Update description of current configuration.
+  Update description of current repository configuration.
   
 - =U i=
   =rrepo-update-install-cmd=
-  Update install-cmd of current configuration.
+  Update install-cmd of current repository configuration.
 
 - =U n=
   =rrepo-update-note=
-  Update note of current configuration.
+  Update note of current repository configuration.
 
 - =U s=
   =rrepo-update-status=
-  Update status of current configuration.
+  Update status of current repository configuration.
 
 - =U t=
   =rrepo-update-type=
-  Update type of current configuration.
+  Update type of current repository configuration.
   
 - =U U=
   =rrepo-update-update-cmd=
-  Update updatel-cmd of current configuration.
+  Update updatel-cmd of current repository configuration.
 
 - =U u=
   =rrepo-update-url=
-  Update Url of current configuration.
+  Update Url of current repository configuration.
 
 *** The rrepo-emacsn-mode
 
@@ -857,8 +867,8 @@ columns as opposed to category and type.
 Filtering by category, or hiding a category has no effect here.
 
 It has some extra functionality that is for Emacsn repositories only.
-It can set a repository as a default configuration, and it can
-run a fresh-test, where the default configuration is cloned into
+It can set a repository as a default Emacs configuration, and it can
+run a fresh-test, where the default Emacs configuration is cloned into
 =test= and run as a smoke test.
 
 *** The rrepo-emacsn-mode commands
@@ -880,7 +890,7 @@ The keybindings for =rrepo-emacsn-mode=.
 
 - =b=
   =rrepo-browse=
-  Use url-browse to browse to the configurations URL.
+  Use url-browse to browse to the repository configuration's URL.
   
 - =C=
   =rrepo-category-list=
@@ -888,7 +898,7 @@ The keybindings for =rrepo-emacsn-mode=.
 
 - =d=
   =rrepo-dired=
-  Open dired on the configuration's install directory or another.
+  Open dired on the repository configuration's install directory or another.
 
 - =D=
   =rrepo-toggle-debug=
@@ -904,7 +914,7 @@ The keybindings for =rrepo-emacsn-mode=.
   
   - =i=
   =rrepo-info=
-  Display the entire configuration record for the current configuration.
+  Display the entire configuration record for the current repository configuration.
 
 - =I=
   =rrepo-install=
@@ -912,11 +922,11 @@ The keybindings for =rrepo-emacsn-mode=.
 
 - =k=
   =rrepo-remove=
-  Kill (remove) the configuration from the list.
+  Kill (remove) the repository configuration from the list.
 
 - =n=
   =rrepo-add-new=
-  Add a new configuration to the database.
+  Add a new repository configuration to the database.
 
 - =r=
   =rrepo-run=
@@ -932,7 +942,7 @@ The keybindings for =rrepo-emacsn-mode=.
 
 - =S=
   =rrepo-set-and-install-defaults=
-  Set the current configuration as default and install it into 'stable'
+  Set the current repository configuration as default and install it into 'stable'
   and 'dev'.
 
 - =t=
@@ -942,7 +952,7 @@ The keybindings for =rrepo-emacsn-mode=.
 
 - =u=
   =rrepo-uninstall=
-  Un-install this configuration prompting as needed.
+  Un-install this repository prompting as needed.
 
 - =v=
   =rrepo-installed-list=
@@ -950,81 +960,82 @@ The keybindings for =rrepo-emacsn-mode=.
 
 - =V=
   =rrepo-toggle-show-installed=
-  Toggle the display of installed configurations.
+  Toggle the display of installed repository configurations.
   
 - =f C=
   =rrepo-clear-filters=
-  Unset the filter values for type and status to view the complete configuration list.
+  Unset the filter values for type and status to view the complete repository configuration list.
 
 - =f t=
   =rrepo-set-type-filter=
-  Set the filter for type to view a subset of the entire configuration list.
+  Set the filter for type to view a subset of the entire repository configuration list.
   
 - =f s=
   =rrepo-set-status-filter=
-  Set the filter for status to view a subset of the entire configuration list.
+  Set the filter for status to view a subset of the entire repository configuration list.
   
 - =U a=
   =rrepo-update-clone-args=
-  Update clone-args of current configuration.
+  Update clone-args of current repository configuration.
 
 - =U c=
   =rrepo-update-clone-backend=
-  Update clone-backend of current configuration.
+  Update clone-backend of current repository configuration.
 
 - =U C=
   =rrepo-update-category=
-  Update clone-backend of current configuration.
+  Update clone-backend of current repository configuration.
 
 - =U d=
   =rrepo-update-description=
-  Update description of current configuration.
+  Update description of current repository configuration.
   
 - =U i=
   =rrepo-update-install-cmd=
-  Update install-cmd of current configuration.
+  Update install-cmd of current repository configuration.
 
 - =U n=
   =rrepo-update-note=
-  Update note of current configuration.
+  Update note of current repository configuration.
 
 - =U s=
   =rrepo-update-status=
-  Update status of current configuration.
+  Update status of current repository configuration.
 
 - =U t=
   =rrepo-update-type=
-  Update type of current configuration.
+  Update type of current repository configuration.
 
 - =U U=
   =rrepo-update-update-cmd=
-  Update update-cmd of current configuration.
+  Update update-cmd of current repository configuration.
 
 - =U u=
   =rrepo-update-url=
-  Update Url of current configuration.
+  Update Url of current repository configuration.
 
 *** The rrepo-installed-mode
 
-The rrepo-installed-mode shows only installed configurations listed
-by their install location and name. This is the best place to be to
-manage your configuration installations. The current ID is the install
-sub-directory name which makes it easy to do things like uinstall,
-run, Dired, vc-status, but it can also do most of things that the
-=rrepo-mode= does as well.
+The rrepo-installed-mode shows only installed repository configurations
+listed by their install location and name. This is the best place to be
+to manage your repository configuration installations. The current ID is
+the install sub-directory name which makes it easy to do things like
+uinstall, run, Dired, vc-status, but it can also do most of things that
+the =rrepo-mode= does as well.
 
 *** The rrepo-installed-mode commands
 
 These functions are for the =rrepo-installed-mode=. Since this mode knows
 the installation before it knows the configuration, these commands take
-a sub-directory name which is often the same as the configuration name,
-but that is not guaranteed. Similar to the functions above, these use
-the installation at the current position in the tabulated list, but will
-also take a directory/location as an optional argument making it easy to
-use them in code. Many of these are simpler than the functions above
-since an installation always knows the name of it's configuration.
+a sub-directory name which is often the same as the repository
+configuration name, but that is not guaranteed. Similar to the functions
+above, these use the installation at the current position in the
+tabulated list, but will also take a directory/location as an optional
+argument making it easy to use them in code. Many of these are simpler
+than the functions above since an installation always knows the name of
+it's repository configuration.
 
-The keybindings for rrepo-insntalled-mode.
+The keybindings for rrepo-installed-mode.
 
 - =a=
   =rrepo-ag-this=
@@ -1038,7 +1049,7 @@ The keybindings for rrepo-insntalled-mode.
 
 - =b=
   =rrepo-browse-this=
-  Use url-browse to browse to the configurations URL.
+  Use url-browse to browse to the repository configuration's URL.
 
 - =C=
   =rrepo-category-list=
@@ -1046,7 +1057,7 @@ The keybindings for rrepo-insntalled-mode.
 
 - =d=
   =rrepo-dired-this=
-  Open dired on the configuration's install directory or another.
+  Open dired on the repository configuration's install directory or another.
 
 - =D
   =rrepo-toggle-debug=
@@ -1059,16 +1070,16 @@ The keybindings for rrepo-insntalled-mode.
 - =i=
   =rrepo-installation-info=
   Display the entire installation record for the current installation.
-  This includes the location name, configuration name, category and
+  This includes the location name, repository configuration name, category and
   full installation path.
 
 - =I=
   =rrepo-info-this=
-  Display the entire configuration record for the current configuration.
+  Display the entire configuration record for the current repository configuration.
   
 - =n=
   =rrepo-add-new=
-  Add a new configuration to the database.
+  Add a new repository configuration to the database.
 
 - =r=
   =rrepo-run-this=
@@ -1085,7 +1096,7 @@ The keybindings for rrepo-insntalled-mode.
 
 - =S=
   =rrepo-set-this-and-install-defaults=
-  Set the current configuration as default and install it into 'stable'
+  Set the current repository configuration as default and install it into 'stable'
   and 'dev'.
 
 - =t=
@@ -1106,55 +1117,55 @@ The keybindings for rrepo-insntalled-mode.
   Switch to the emacsn-mode buffer.
 - =f C=
   =rrepo-clear-filters=
-  Unset the filter values for type and status to view the complete configuration list.
+  Unset the filter values for type and status to view the complete repository configuration list.
 
 - =f t=
   =rrepo-set-type-filter=
-  Set the filter for type to view a subset of the entire configuration list.
+  Set the filter for type to view a subset of the entire repository configuration list.
 
 - =f s=
   =rrepo-set-status-filter=
-  Set the filter for status to view a subset of the entire configuration list.
+  Set the filter for status to view a subset of the entire repository configuration list.
 
 - =U a=
   =rrepo-update-this-clone-args=
-  Update clone-args of current configuration.
+  Update clone-args of current repository configuration.
 
 - =U c=
   =rrepo-update-this-clone-backend=
-  Update clone-backend of the current configuration.
+  Update clone-backend of the current repository configuration.
 
 - =U C=
   =rrepo-update-this-category=
-  Update the category of the current configuration.
+  Update the category of the current repository configuration.
 
 - =U d=
   =rrepo-update-this-description=
-  Update description of current the configuration.
+  Update description of current the repository configuration.
 
 - =U i=
   =rrepo-update-this-install-cmd=
-  Update install-cmd of current configuration.
+  Update install-cmd of current repository configuration.
 
 - =U n=
   =rrepo-update-this-note=
-  Update note of current the configuration.
+  Update note of current the repository configuration.
 
 - =U s=
   =rrepo-update-this-status=
-  Update status of current the configuration.
+  Update status of current the repository configuration.
 
 - =U t=
   =rrepo-update-this-type=
-  Update type of current the configuration.
+  Update type of current the repository configuration.
   
 - =U U=
   =rrepo-update-this-update-cmd=
-  Update update-cmd of current configuration.
+  Update update-cmd of current repository configuration.
 
 - =U u=
   =rrepo-update-this-url=
-  Update Url of current configuration.
+  Update Url of current repository configuration.
 
 *** The rrepo-category-mode
 
@@ -1316,8 +1327,8 @@ Getting up and running is as simple as invoking =M-x rrepo-list=.
 The rrepo-installed-mode is accessible when you want it with
 =v=. Find the Emacsn list with =E=.
 
-=rrepo-mode= Will show tabulated list of known configurations.
-By default it will only show uninstalled configurations, but that can
+=rrepo-mode= Will show tabulated list of known repository configurations.
+By default it will only show uninstalled repository configurations, but that can
 be toggled with =V=.
 
 =rrepo-installed-mode= Shows only installed configurations by
@@ -1327,11 +1338,11 @@ between with =v=.
 All commands within rrepo are available in both modes with the same
 keybindings.
 
-To start, browse the configurations and if you are curious about one
+To start, browse the repository configurations and if you are curious about one
 you might type =i= for info to see all the metadata held for that
-configuration. Then you might want to browse to the configuration's
+repository configuration. Then you might want to browse to the configuration's
 readme, use =b= for =rrepo-browse=. This will use =browse-url=
-to open a browser to that configuration's url where you can read about
+to open a browser to that repository's url where you can read about
 it.
 
 If you want to install it invoke =rrepo-install= with =I=.
@@ -1352,10 +1363,12 @@ To uninstall a repository use =u= to execute =rrepo-uninstall=.
 ** Epilogue
 
 This started as a way to explore, share and learn from the Emacs
-configurations of others. But it has turned into a very nice Repository
-management tool, that makes it incredibly easy to clone, search, build,
-use and destroy any repository without ever touching a command line, or
-worrying about where it was installed.
+configuration repositories of others. Emacs configurations are certainly
+a difficult example of a repository. That stressful beginning has
+enabled Rrepo to become a very nice Repository management tool that
+streamlines my daily work flow. Rrepo makes it incredibly easy to clone,
+search, build, use and destroy any repository scarcely touching a
+command line or worrying about where it was installed.
 
 It has streamlined the way I use repositories the way Magit streamlined
 the way I use Git. I wonder how I ever lived without it.

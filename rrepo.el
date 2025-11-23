@@ -448,7 +448,6 @@ Has no affect on rrepo-emacsn mode.")
 (require 'url-parse)
 (require 'ag)
 
-
 ;;--------------------------------------------------------------------
 ;; Saving and loading the local data.
 ;;--------------------------------------------------------------------
