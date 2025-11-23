@@ -484,7 +484,8 @@ Sorts in Alphabetical order by category and location name."
 (defun rrepo-refresh-and-save ()
   "Refresh the buffer and save the data."
   (interactive)
-  (tabulated-list-print t)
+  (when (string-match "rrepo-" (buffer-name (current-buffer)))
+    (tabulated-list-print t))
   (rrepo-save-data))
 
 (defun rrepo-save-file-name ()
@@ -585,7 +586,7 @@ configuration win, according to the setting of
       (setq rrepo-configurations
             (rrepo-remove-dups
              (rrepo-sort (mapcar #'rrepo-make-configuration-cons
-                            deduped)))))))
+                                 deduped)))))))
 
 (defun rrepo-format-install (install-rec)
   "Format a single INSTALL-REC ord as a string to be written to the save file.
@@ -1082,8 +1083,8 @@ installation."
   ;;(rrepo-sort)
   (mapcar #'rrepo-config-to-row
           (rrepo-sort (rrepo-filter  (if rrepo-show-installed-configs
-                               rrepo-configurations
-                             (rrepo-uninstalled-configurations))))))
+                                         rrepo-configurations
+                                       (rrepo-uninstalled-configurations))))))
 
 (defun rrepo-config-to-row (config)
   "Reshape the configuration given in CONFIG into a formatted row.
@@ -2257,7 +2258,8 @@ Use the `rrepo-update-clone-args' function as needed."
     (setq rrepo-configurations (rrepo-insert-config config))
     (rrepo-refresh-and-save)
     ;; Go find it in the re-rendered list.
-    (rrepo-move-to-name name)))
+    (when (string-match "rrepo-" (buffer-name (current-buffer)))
+      (rrepo-move-to-name name))))
 
 ;;--------------------------------------------------------------------
 ;; Getting inputs to update a repo configuration entry.
