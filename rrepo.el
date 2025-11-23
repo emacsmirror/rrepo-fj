@@ -452,21 +452,19 @@ Has no affect on rrepo-emacsn mode.")
 ;;--------------------------------------------------------------------
 ;; Saving and loading the local data.
 ;;--------------------------------------------------------------------
-
-
 ;; By default there are no installations, all original configurations
 ;; are kept in rrepo-configurations.el which is required below.
 ;;
-;; Once in use the rrepo-installations list and the rrepo-configurations-list are
-;;saved locally in rrepo-home.  The configurations are saved as a simple list
-;; instead of an alist. This is just for simplicity and clarity of data.
-;; Internally, all other functionality including saving, is based on
-;; rrepo-configurations which an alist with the name as the key.  The
-;; function rrepo-get-config will retrieve the configuration from the alist
-;; in a ready to use configuration alist.
+;; Once in use the rrepo-installations list and the rrepo-configurations-list
+;; are saved locally in rrepo-home. The configurations are saved as a simple
+;; list ;; instead of an alist. This is just for simplicity and clarity
+;; of data. Internally, all other functionality including saving, is
+;; based on rrepo-configurations which an alist with the name as the key.
+;; The function rrepo-get-config will retrieve the configuration from the
+;; alist in a ready to use configuration alist.
 
-;; Upon rrepo-load-data, the rrepo-configuration-list is transformed into rrepo-configurations
-;; which is used for everything else.
+;; Upon rrepo-load-data, the rrepo-configuration-list is transformed into
+;; rrepo-configurations which is used for everything else.
 
 (defun rrepo-sort (configurations)
   "Sort a list of CONFIGURATIONS into Alphabetical order by name."
