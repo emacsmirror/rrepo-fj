@@ -422,8 +422,8 @@ The url where we should retrieve the repository from.
 @item
 @samp{:type}
 @end itemize
-personal or distro, package, librar, executable.
-Is the repository personal, official, a package, library or exectable.?
+personal, distro, package, lib, exec, and elp.
+Is the repository personal, official, a package, library, exectable,  or Emacs Lisp package.?
 
 @itemize
 @item
@@ -640,10 +640,11 @@ by @samp{vc} with @samp{vc-dir}.
 @node The Display Faces
 @subsection The Display Faces
 
-The faces used to display the various fields are customizable. They
-are in the format rrepo-<field>-face, where field is one of name,
-location, type-distro, type-personal, status-works, status-unknown,
-status-rtm, description, note, install, install-y or install-n.
+The faces used to display the various fields are customizable. They are
+in the format rrepo-<field>-face, where field is one of @samp{name}, @samp{location},
+@samp{type-distro}, @samp{type-personal}, @samp{type-lib}, @samp{type-exec}, @samp{type-package} and
+@samp{type-elp}. Status has @samp{status-works}, @samp{status-unknown}, @samp{status-rtm}. The rest
+are @samp{description}, @samp{note}, @samp{install}, @samp{install-y} and @samp{install-n}.
 
 @node Your personal data file
 @subsection Your personal data file.

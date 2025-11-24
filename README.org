@@ -254,8 +254,8 @@ A repo category, Emacsn, Emacs, Elisp.  or any other category you have defined.
 The url where we should retrieve the repository from.
 
 - =:type=
-personal or distro, package, librar, executable.
-Is the repository personal, official, a package, library or exectable.?
+personal, distro, package, lib, exec, and elp.
+Is the repository personal, official, a package, library, exectable,  or Emacs Lisp package.?
 
 -  =:status=
 Values are; works, RTM, and unknown. Does it work out of the box, Do we need to read
@@ -418,10 +418,11 @@ by =vc= with =vc-dir=.
 
 *** The Display Faces
 
-The faces used to display the various fields are customizable. They
-are in the format rrepo-<field>-face, where field is one of name,
-location, type-distro, type-personal, status-works, status-unknown,
-status-rtm, description, note, install, install-y or install-n.
+The faces used to display the various fields are customizable. They are
+in the format rrepo-<field>-face, where field is one of =name=, =location=,
+=type-distro=, =type-personal=, =type-lib=, =type-exec=, =type-package= and
+=type-elp=. Status has =status-works=, =status-unknown=, =status-rtm=. The rest
+are =description=, =note=, =install=, =install-y= and =install-n=.
 
 *** Your personal data file.
 
