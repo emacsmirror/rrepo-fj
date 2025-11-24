@@ -3,11 +3,11 @@
 ;; Author: Erica Lina Qi (Zenie) <EricaLinaQi@posteo.com>
 ;; Copyright (C) 2025 Erica Lina Qi <EricaLinaQi@posteo.com>
 ;;
-;; Package-Requires: ((emacs "29.1") (magit "4.0") (ag "0.4") (f "0.0"))
-;; Keywords: emacs, configurations, development, convenience
+;; Package-Requires: ((emacs "29.1") (magit "4.0") (ag "0.4") (f "0.0") (package-build "4.0.0"))
+;; Keywords: git tools vc
 ;; URL: https://codeberg.org/ZeniesQis/rrepo.git
 ;; Version: 0.1
-;; SPDX-License-Identifier: GPL-2.0-or-later
+;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Separator: -
 
 ;; This program is free software; you can redistribute it and/or modify
@@ -27,11 +27,11 @@
 
 ;; Provides a way to track, organize, clone and manage your repositories.
 ;;
-;; Rrepo is a repository manager for many types of version control or urls.
-;; It allows for easy organization, cloning, naming, and deleting of
-;; repositories, including Emacs configurations. A repository can be
-;; browsed, installed, searched, examined, used, version controlled,
-;; or even executed in the case of Emacs configurations.
+;; Rrepo is a repository manager for many types of version control or
+;; urls. It allows for easy organization, cloning, naming, and deleting
+;; of repositories. A repository can be ;; browsed, installed, searched,
+;; examined, used, version controlled, or even executed in the case of
+;; Emacs configurations, Kicad projects and OpenSCAD repos.
 ;;
 ;; Rrepo allows you to forget about the details of the repositories you
 ;; work with and gives you direct access to them in various ways in the
@@ -42,13 +42,16 @@
 ;;
 ;; Introduction:
 ;;
-;; Rrepo keeps your repos in one place so you can easily find them. It
-;; categorizes and installs them on disk so that you can be certain of
-;; their location should you ever need to look there. Rrepo gives direct
-;; access to them without needing to think about it. You can easily
-;; clone a repo, look around in it, build it, install it, run it, push
-;; it, and delete it. It'll still be in your library of repositories
-;; when you want it back again.
+;; Rrepo manages a list of Repository configurations so that they
+;; maybe cloned, deleted and used without worries.
+;;
+;; Rrepo keeps your installed repos in one place so you can easily find
+;; them. It categorizes and installs them on disk so that you can be
+;; certain of their location should you ever need to look there. Rrepo
+;; gives direct access to them without needing to think about it. You
+;; can easily clone a repo, look around in it, build it, install it, run
+;; it, push it, and delete it. It'll still be in your library of
+;; repositories when you want it back again.
 ;;
 ;; Rrepo can automatically run a script after cloning, there can also be
 ;; an update command that can be run at any time. Run search with `ag',
@@ -117,16 +120,10 @@
 ;; Emacs configurations:
 ;;
 ;; Rrepo provides additional functionalities which cater to the
-;; management and use of multiple Emacs configurations for exploration,
+;; management and use Emacs configurations for exploration,
 ;; running, development and testing. More than 50 Emacs configurations
 ;; are included. An attempt has been made to be sure they are current,
 ;; with good documenation or are at least well written.
-;;
-;; The easiest Emacs configurations have a vc/git install that is
-;; intended to go into .emacs.d with an init.el and whatever it wishes
-;; to have with it. Literate org configurations can work well, but it
-;; depends on how they've been set up. Single files at a url are also
-;; easy, but have no readme, and no history.
 ;;
 ;; The most obvious distinction about Emacs configuration repositories
 ;; is that they can be 'run'. Although the mechanism is not specific to
@@ -134,7 +131,10 @@
 ;; could be 'run'.
 ;;
 ;; Stable, Dev and Test:
-;; 
+;;
+;; This is a convenience feature to reduce the resistance to using
+;; good developement practices with your Emacs configuration.
+;;
 ;; Rrepo also provides a way of maintaining stable, dev and test
 ;; installations of your favorite configuration helping to keep
 ;; unexpected errors to a minimum. Add your Emacs configuration and then
@@ -174,11 +174,11 @@
 ;; build and install a repository automatically.
 ;;
 ;; Rrepo keeps a master configuration list which is mostly Emacs
-;; configurations. It also saves your configurations to a data file in
-;; `rrepo--home'. Any configurations that are added with `rrepo-add-new' will be
-;; found there. The saved data file is actually your master list. It is
-;; a merged list of all configurations even the ones defined in your
-;; Emacs configuration.
+;; configurations and a few Emacs related repositories. Rrepo saves your
+;; configurations to a data file in `rrepo--home'. Any configurations that
+;; are added with `rrepo-add-new' will be found there. The saved data file is
+;; actually your master list. It is a merged list of all configurations
+;; even the ones defined in your Emacs configuration.
 ;;
 ;; After any operations which modify this list, the default
 ;; configuration, or the installed configurations, A new data file will
@@ -213,6 +213,38 @@
 ;; - `rrepo-ag-this-?'        - Search a repository with Ag.
 ;; - `rrepo-run-emacsn'       - Run Emacs on an Emacs configuration repository.
 ;; - `rrepo-update-this-?'    - Run the repository's update command.
+
+;; Emacs Lisp Packages
+;;
+;; There are three functions specifically related to `elp' type repositories.
+;; These are common actions if you are creating Emacs packages for Melpa/Elpa.
+;; Two of the functions are not limited to `elp' repositories, but are most
+;; likely to be used there.  All three functions are available under 'P' in
+;; the rrepo-installed-mode. The best part is that it is no longer necessary
+;; to remember how to do each of these things, or doing the little steps
+;; necessary to do them.
+
+;; The first is `rrepo-compile-check-this' This will recursively
+;; `bytecompile' and `checkdoc' every .el file in the repository. This
+;; is not special and it does it within the environment of your Emacs.
+;; But it is very convenient for checking doc and compiler warnings. A
+;; batch compile test will be more thorough.
+
+;; The second function was a small pain point for my workflow. The
+;; function `rrepo-readme->pkg-texi-this' is to convert the README.org of a
+;; project into a .texi file and rename it to the basename of the
+;; repository's URL. It's not a lot, but remembering and doing it
+;; manually after every doc update is tedious.
+;;
+;; The third function is `rrepo-create-recipe-for-this'. This function is
+;; modeled after `package-build-create-recipe' which is not particularly
+;; flexible or friendly in it's use or the parameters it has.
+;; `rrepo-create-recipe-for-this' will use all the information it has to
+;; create a fully formed recipe which in addition to doing the usual
+;; recipe-mode buffer will write file to the repository named after the
+;; basename of the repository. This file can be easily copied to your
+;; Melpa fork for your pull-request.
+
 
 ;; Getting Started:
 
@@ -362,7 +394,7 @@ writing to the destination file in the callback function.")
 (defvar rrepo-status-values '(unknown works RTM)
   "The list of valid values for configuration status.")
 
-(defvar rrepo-type-values '(personal distro lib exec package)
+(defvar rrepo-type-values '(personal distro lib exec package elp)
   "The list of valid values for configuration types.")
 
 (defvar rrepo-clone-backends (cons 'Url vc-handled-backends)
@@ -447,6 +479,9 @@ Has no affect on rrepo-emacsn mode.")
 (require 'url)
 (require 'url-parse)
 (require 'ag)
+(require 'package-build)
+(require 'package-recipe-mode)
+(require 'ox-texinfo)
 
 ;;--------------------------------------------------------------------
 ;; Saving and loading the local data.
@@ -583,7 +618,7 @@ configuration win, according to the setting of
       (setq rrepo-configurations
             (rrepo-remove-dups
              (rrepo-sort (mapcar #'rrepo-make-configuration-cons
-                                 deduped)))))))
+                            deduped)))))))
 
 (defun rrepo-format-install (install-rec)
   "Format a single INSTALL-REC ord as a string to be written to the save file.
@@ -662,7 +697,7 @@ Create a simple list of alists to reload again."
      (rrepo-format-setq-list "rrepo-configurations-list" #'rrepo-format-configurations)
 
      (format
-      "(provide \'%s)\n" (file-name-base rrepo-data-file-name))
+      "(provide \'%s)\n" (file-nam-base rrepo-data-file-name))
      (format
       ";;; %s ends here." rrepo-data-file-name))))
 
@@ -1245,6 +1280,10 @@ Should create or switch to a buffer, turn on the
   "R" #'rrepo-update-this
   "v" #'rrepo-list
   "V" #'rrepo-emacsn-list
+  ;; leave 'p' for perspective on repo.
+  "P r" #'rrepo-create-recipe-for-this
+  "P b" #'rrepo-compile-check-this
+  "P t" #'rrepo-readme->pkg-texi-this
   ;; filtering
   "f c" #'rrepo-set-category-filter
   "f C" #'rrepo-clear-filters
@@ -1621,7 +1660,8 @@ control backend."
         ((equal text 'distro) 'rrepo-type-distro-face)
         ((equal text 'lib) 'rrepo-type-lib-face)
         ((equal text 'package) 'rrepo-type-package-face)
-        ((equal text 'exec) 'rrepo-type-exec-face)))
+        ((equal text 'exec) 'rrepo-type-exec-face)
+        ((equal text 'elp) 'rrepo-type-elp-face)))
 
 (defun rrepo-give-status-face (text)
   "Return the proper face for the value of TEXT in the Status Field."
@@ -1675,6 +1715,11 @@ control backend."
 (defface rrepo-type-exec-face
   '((t :inherit highlight))
   "Face for the type filed with a value of exec."
+  :group 'rrepo-faces)
+
+(defface rrepo-type-elp-face
+  '((t :inherit font-lock-function-name-face))
+  "Face for the type filed with a value of elp."
   :group 'rrepo-faces)
 
 (defface rrepo-status-works-face
@@ -2624,6 +2669,149 @@ repos."
   (setq rrepo-category-filter nil)
   (kill-buffer)
   (rrepo-list))
+
+;;----------------------------------------------------------------------
+;; Package actions for ELP type repos.
+;;----------------------------------------------------------------------
+
+
+(defun rrepo-diviner-fetcher (url)
+  "Figure out the package forge fetcher from the URL.
+Only looks at forge fetchers. If it is anything else
+the url is used and someone will need to edit their recipe
+to choose the fetcher."
+  (let ((fetcher
+         (car (seq-filter (lambda (fetcher)
+                            (string-match (format "%s" fetcher) (downcase url)))
+                          package-recipe--forge-fetchers))))
+    (if fetcher
+        fetcher
+      (intern (completing-read
+               "Fetcher: "
+               package-recipe--fetchers
+               nil t nil nil "github")))))
+
+(defun rrepo-non-forge-fetchers ()
+  "Return a list of the non-forge package fetchers."
+  (seq-difference package-recipe--fetchers
+                  package-recipe--forge-fetchers))
+
+(defun rrepo-format-user-repo (url)
+  "From URL format a string with user/repo."
+  (let* ((parts (reverse (file-name-split
+                          (cadr (string-split url ":")))))
+         (repo (car parts))
+         (user (cadr parts)))
+    (format "%s/%s" user repo)))
+
+(defun rrepo-format-recipe (name  url)
+  "Format a package-build recipe.
+Uses the NAME and URL to format a recipe."
+  (let ((fetcher (rrepo-diviner-fetcher url)))
+    (concat
+     (format "(%s\n" name)
+     (format " :fetcher %s\n" fetcher)
+     (if (memq fetcher package-recipe--forge-fetchers)
+         (format " :repo \"%s\")\n" (rrepo-format-user-repo url))
+       (format " :url \"%s\")\n" url)))))
+
+(defun rrepo-create-recipe-for-this (&optional install-id)
+  "Make a package recipe for a repo.
+Use INSTALL-ID if given. Otherwise use the current install.
+Does the same thing as `package-build-create-recipe' but
+has no need to prompt for information. Creates a fully
+formed package recipe. Also saves the recipe in the current
+repository so that it may be used later for a pull request.
+
+Does no fail if the recipe already exists. It simply loads
+it rather than loading then writing it.
+
+Asks to build the package at the end. If yes a build is started."
+  (interactive)
+  (let* ((install-id (rrepo-get-id install-id))
+         (install-path (rrepo-installation-path install-id))
+         (config (rrepo-install->config))
+         (url (alist-get :url config))
+         (type (alist-get :type config))
+         (name (file-name-base url))
+         (recipe-file (expand-file-name
+                       name
+                       package-build-recipes-dir))
+
+         (rrepo-recipe-file (file-name-concat install-path name))
+         (recipe (rrepo-format-recipe name url)))
+
+    (if (not (equal type 'elp))
+        (message
+         "Rrepo: Compile-check is only available for `elp' type repositories.")
+
+      (progn
+        (with-temp-file rrepo-recipe-file
+          (insert recipe))
+
+        ;; don't fail, just reopen.
+        (with-current-buffer (find-file recipe-file)
+          (if (file-exists-p recipe-file)
+              (message "Recipe already exists. Reopening")
+            (save-excursion
+              (insert recipe))))
+
+        (if (y-or-n-p "Build this package ? ")
+            (package-build-current-recipe)
+
+          (message "C-c C-c to build this package."))))))
+
+(defun rrepo-byte-compile-checkdoc (file)
+  "Byte-compile and checkdoc a FILE."
+  (byte-compile-file file)
+  (checkdoc-file file))
+
+(defun rrepo-compile-check-dir (dir)
+  "Byte-compile and checkdoc the elisp files in DIR."
+  (interactive
+   (list (read-file-name "Directory: ")))
+  (mapc (lambda (file)
+          (rrepo-byte-compile-checkdoc (file-name-concat dir file)))
+        (directory-files dir nil ".+\.el$")))
+
+(defun rrepo-compile-check-tree (dir)
+  "Recursively search DIR for Emacs Lisp files to check.
+Byte compile and checkdoc them when found."
+  (mapc (lambda (d-entry)
+          (when (f-directory? d-entry)
+            (rrepo-compile-check-tree d-entry)))
+        (directory-files dir nil
+                         "^[^\.][a-zA-Z0-9-_][a-zA-Z0-9-_]")))
+
+(defun rrepo-compile-check-this (&optional install-id)
+  "Byte compile and checkdoc the repository recursively.
+Uses INSTALL-ID if given.
+Only applies to repositories with a type of `elpa'."
+  (interactive)
+  (let* ((install-id (rrepo-get-id install-id))
+         (install-path (rrepo-installation-path install-id)))
+    (message
+     "Rrepo: Compiling and checking doc on .el files at path: %s." install-path)
+    (rrepo-compile-check-tree install-path)))
+
+(defun rrepo-readme->pkg-texi-this (&optional install-id)
+  "Create a texi file named after the package from the README.org file.
+Uses INSTALL-ID to locate the repository if given."
+  (interactive)
+  (let* ((install-id (rrepo-get-id install-id))
+         (install-path (rrepo-installation-path install-id))
+         (readme (file-name-concat install-path "README.org"))
+         (readme-texi (file-name-concat install-path "README.texi"))
+         (texi-name (file-name-concat
+                     install-path
+                     (concat (file-name-base install-path) ".texi"))))
+    (if (f-file? readme)
+        (with-current-buffer (find-file readme)
+          (message "Rrepo: Converting %s to texi" readme)
+          (org-texinfo-export-to-texinfo)
+          (kill-buffer)
+          (rename-file readme-texi texi-name t))
+      (message "Rrepo: Expecting to find a readme file. %s." readme))))
 
 (provide 'rrepo)
 ;;; rrepo.el ends here.

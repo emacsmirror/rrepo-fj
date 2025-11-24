@@ -14,13 +14,16 @@ a library for your repositories.
 It can automatically run a script after clone, there can be an update
 command that can be run at any time. Provide it with a category function
 to invoke on a repository and you can then run that command on any
-repository in that category whenever you wish.
+repository in that category whenever you wish. 
 
 Rrepo keeps repositories organized on disk by category so you always
 know where they are if you really need to. Search with =ag=, Open =magit=,
 =VC=, or =Dired=, or start an =eshell= on any installed repository. If you are
 done with it, you can un-install it. It will be ready to be cloned the
 next time you want it.
+
+Rrepo even has some nice commands for working with your Emacs Lisp
+Packages when preparing to submit to Melpa.
 
 ** Introduction
 
@@ -65,7 +68,7 @@ typical clone would result in a path
 A repo's real name can also be easily used by sepecifying an empty name
 at the prompt. Any name you wish is possible, but the default is the
 repository configuration's name. This makes it possible to have multiple
-installations of the same configuration as desired.
+installations of the same repository configuration as desired.
 
 *** Emacs configurations
 
@@ -169,7 +172,7 @@ defaults to *~/projects*. Once you have made changes, all of your Rrepo
 data will also be stored there.
 
 Setting =rrepo-home= to where you want things is the most important
-configuration item to do.
+Rrepo configuration item to do.
 
 *** Dependencies
 
@@ -239,7 +242,7 @@ de-duping.
            (:note . ""))))
 #+end_src
 
-*** Rrepo Configuration fields.
+*** Rrepo Repository Configuration Fields.
 
 - =:name=
 A unique name with no spaces to identify the repository configuration.
@@ -500,9 +503,10 @@ The current category to filter all repositories and installations by.
 - =rrepo-dev-clone-args=
   Clone arguments to use for dev and test installations. The default is =nil=.
 
-- =rrepo-local-configuration-duplicates-win=
-  Local change conflicts in configuration definitions win over package configuration
-  changes. Set to nil for the package configurations to win. The default is =t=.
+- =rrepo-local-configuration-duplicates-win= Local change conflicts in
+  repository configuration definitions win over package configuration
+  changes. Set to nil for the package configurations to win. The default
+  is =t=.
 
 ** Useful interactive functions
 
@@ -529,16 +533,61 @@ repositories to act upon.
 - =rrepo-run-emacsn=        - Run Emacs on a configuration repository with debug.
 - =rrepo-update-this-?=     - Run the repository's update command.
 
+** Emacs Lisp Packages
+
+These functions address some small pain points when eliminating warnings
+and errors Emacs Lisp code, Keeping the readme and the texi file in sync,
+and finally, creating a recipe for submission to Melpa.
+
+These functions came about specifically in relation to getting an Emacs
+Lisp package ship shape for Melpa. Only one is limited to =elp= type
+repositories. The other two are most likely to be used there. All three
+functions are available under =P= in the =rrepo-installed-mode=. The best
+part is that it is no longer necessary to remember how to do each of
+these things.
+
+*** Byte-compile and checkdoc everything
+
+The first first function is =rrepo-compile-check-this= This will recursively
+=bytecompile= and =checkdoc= every .el file in the repository. This
+is not special and it does it within the environment of your Emacs.
+But it is very convenient for checking doc and compiler warnings. A
+batch compile test will be more thorough.
+
+*** Export the README.org to <package-name>.texi
+
+This second function was a small pain point for my workflow. The
+function =rrepo-readme->pkg-texi-this= is to convert the =README.org= of a
+project into a .texi file and rename it to the basename of the
+repository's URL. It's not a lot, but remembering and doing it
+manually after every doc update is tedious.
+
+*** Create a Package Build recipe.
+
+The third function is =rrepo-create-recipe-for-this=. This function is
+modeled after =package-build-create-recipe= which is not particularly
+flexible or friendly in it's use or the parameters it has.
+=rrepo-create-recipe-for-this= will use all the information it has to
+create a fully formed recipe, usually, without prompting. You will
+still find yourself in Recipe mode where you can build your package
+by answerin yes or you can answer no and edit your recipe before
+continuing.
+
+In addition to doing the usual =recipe-mode= buffer
+=rrepo-create-recipe-for-this= will also write a recipe file to the
+repository named after the basename of the repository. This file can be
+easily copied to your Melpa fork for your pull-request.
+
 ** Stable, dev and test
 
 Rrepo has the concept of a default Emacs configuration. It is the only
 special thing about one Emacs repository, yours. This is the Emacs
 configuration repository that you use for yourself. It is purely a
-convenience using Rrepo's regular features. When a configuration is set
-by the =rrepo-default-configuration= Rrepo will make 'stable', 'dev' and
-'test' installations for it. With some self discipline this allows you
-to avoid those pesky startup errors that you may have accidently
-introduced to your configuration last week.
+convenience using Rrepo's regular features. When a repository
+configuration is set by the =rrepo-default-configuration= Rrepo will make
+'stable', 'dev' and 'test' installations for it. With some self
+discipline this allows you to avoid those pesky startup errors that you
+may have accidently introduced to your Emacs configuration last week.
 
 This is something you could do yourself. Making two installations of the
 same repository. This functionality is just for the convenience of your
@@ -547,14 +596,14 @@ should you wish to have it.
 
 *** The default Emacs configuration
 
-Rrepo allows a configuration to be chosen as 'The default' which
-can then be automatically installed as 2 separate instances named
+Rrepo allows a repository configuration to be chosen as 'The default'
+which can then be automatically installed as 2 separate instances named
 *'stable'* and *'dev'*.
 
 There is a function =rrepo-set-and-install-defaults= that will set the
 selected repository configuration as your default and install both a *stable* and
 *dev* installation of that Emacs configuration. Note that the default
-configuration value is saved to your data file.
+repository configuration value is saved to your data file.
 
 The way to use them is to make the *stable* install the one that runs
 automatically as your daily driver. You may wish to link *~/.emacs.d*
@@ -585,9 +634,9 @@ Adding your own current Emacs configuration repository might be one of
 the first things you'll want to do. You can simply make it the first
 entry in your =rrepo-user-configurations= list.
 
-It is probably obvious that adding a new configuration is easy. You
-need a name, a url, and a decent description. The rest are just menu
-items to choose. To add a new configuration invoke
+It is probably obvious that adding a new repository configuration is
+easy. You need a name, a url, and a decent description. The rest are
+just menu items to choose. To add a new repository configuration invoke
 =rrepo-add-new= with =n=.
 
 When finished, the new repository configuration will appear in the list
@@ -595,13 +644,15 @@ and the =rrepo-configurations.el= in the directory indicated by =rrepo-home=
 will have a new entry in it's list so the next time you start up emacs
 everything will be as it was when you left it.
 
-*** Make your Emacs configuration the default.
+*** Make your Emacs repository configuration the default.
 
 The first thing you will want to do after your Emacs repository is part of the
 database is to set it as the *default* and have rrepo install dev and
 stable instances of it.
 
-In order to set your favorite configuration to be the
+In order to set your favorite repository configuration to be theor doing
+the little steps necessary to execute them.
+
 =rrepo-default-configuration= highlight your repo and invoke
 =rrepo-set-and-install-defaults= with =S=. This will make the current
 configuraton the default, and Rrepo will make fresh installations in
@@ -613,10 +664,10 @@ Rrepo data file so you have no need to worry about setting it.
 
 **** Link ~/.emacs.d to the stable install
 
-A nice thing to is link  *~/.emacs.d*  to the new *stable* directory.
-This will cause Emacs to just run the *stable* version of your Emacs by
-default.  Running any other configuration can be done from Rrepo
-or with the *--init-directory* Emacs option on the commandline.
+A nice thing to is link *~/.emacs.d* to the new *stable* directory. This
+will cause Emacs to just run the *stable* version of your Emacs by
+default. Running any other installed Emacs configuration can be done
+from Rrepo or with the *--init-directory* Emacs option on the commandline.
 
 *** Running various Emacsn
 
@@ -658,12 +709,12 @@ emacs installation. You can invoke =rrepo-run-emacs= with a keybinding or
 
 *** Using development branches
 
-Another thing that is special about the default Emacs configuration is
-that you can specify default development clone arguments which will
-allow you to pull dev and test installs against branches in your
-repository. This is probably the best way to develop your
-configuration, but I know I am frequently lazy about it. This feature
-eases that burden a bit.
+Another thing that is special about the default Emacs repository
+configuration is that you can specify default development clone
+arguments which will allow you to pull dev and test installs against
+branches in your repository. This is probably the best way to develop
+your configuration, but I know I am frequently lazy about it. This
+feature eases that burden a bit.
 
 You can set your development branch by setting the variable
 =rrepo-dev-clone-args=.  Those arguments will be added to any
@@ -736,7 +787,7 @@ The keybindings for rrepo-mode.
 - =b=
   =rrepo-browse=
   Use url-browse to browse to the repository configurations URL.
-  
+
 - =c=
   =rrepo-category-list=
   Switch to rrepo-category-mode to select a different or no, category.
@@ -749,15 +800,15 @@ The keybindings for rrepo-mode.
   =rrepo-toggle-debug=
   Turn on --debug-init for all subsequent executions of Emacs. Applies
   to any repository category that has an execution function.
-  
+
 - =e=
   =rrepo-eshell=
   Open an eshell in the current or some installation location.
-  
+
 - =E=
   =rrepo-emacsn-list=
   Switch to the =rrepo-emacsn-mode= list.
-  
+
 - =i=
   =rrepo-info=
   Display the entire configuration record for the current repository configuration.
@@ -772,7 +823,7 @@ The keybindings for rrepo-mode.
 
 - =n=
   =rrepo-add-new=
-  Add a new configuration to the database.
+  Add a new repository configuration to the database.
 
 - =r=
   =rrepo-run=
@@ -788,7 +839,7 @@ The keybindings for rrepo-mode.
 
 - =u=
   =rrepo-uninstall=
-  Un-install this configuration prompting as needed.
+  Un-install this configuration's installed repository prompting as needed.
 
 - =v=
   =rrepo-installed-list=
@@ -797,11 +848,11 @@ The keybindings for rrepo-mode.
 - =V=
   =rrepo-toggle-show-installed=
   Toggle the display of installed repository configurations.
-  
+
 - =f c=
   =rrepo-set-category-filter=
   Unset the filter values for type and status to view the complete repository configuration list.
-  
+
 - =f h=
  =rrepo-set-hidden-category=
  Set the hidden category. This is normally set to Emacsn.
@@ -809,15 +860,15 @@ The keybindings for rrepo-mode.
 - =f C=
   =rrepo-clear-filters=
   Unset the filter values for category type and status to view the complete repository configuration list.
-  
+
 - =f t=
   =rrepo-set-type-filter=
   Set the filter for type to view a subset of the entire repository configuration list.
-  
+
 - =f s=
   =rrepo-set-status-filter=
   Set the filter for status to view a subset of the entire repository configuration list.
-  
+
 - =U a=
   =rrepo-update-clone-args=
   Update clone-args of current repository configuration.
@@ -833,7 +884,7 @@ The keybindings for rrepo-mode.
 - =U d=
   =rrepo-update-description=
   Update description of current repository configuration.
-  
+
 - =U i=
   =rrepo-update-install-cmd=
   Update install-cmd of current repository configuration.
@@ -849,7 +900,7 @@ The keybindings for rrepo-mode.
 - =U t=
   =rrepo-update-type=
   Update type of current repository configuration.
-  
+
 - =U U=
   =rrepo-update-update-cmd=
   Update updatel-cmd of current repository configuration.
@@ -891,7 +942,7 @@ The keybindings for =rrepo-emacsn-mode=.
 - =b=
   =rrepo-browse=
   Use url-browse to browse to the repository configuration's URL.
-  
+
 - =C=
   =rrepo-category-list=
   Switch to rrepo-category-mode to select a different or no, category.
@@ -903,22 +954,22 @@ The keybindings for =rrepo-emacsn-mode=.
 - =D=
   =rrepo-toggle-debug=
   Turn on --debug-init for all subsequent executions of Emacs.
-  
+
 - =e=
   =rrepo-eshell=
   Open an eshell in the current or some installation location.
-  
+
 - =E=
   =rrepo-list=
   Switch to the =rrepo-emacsn-mode= list.
-  
+
   - =i=
   =rrepo-info=
   Display the entire configuration record for the current repository configuration.
 
 - =I=
   =rrepo-install=
-  Install the current configuration.
+  Install the current repository configuration.
 
 - =k=
   =rrepo-remove=
@@ -961,7 +1012,7 @@ The keybindings for =rrepo-emacsn-mode=.
 - =V=
   =rrepo-toggle-show-installed=
   Toggle the display of installed repository configurations.
-  
+
 - =f C=
   =rrepo-clear-filters=
   Unset the filter values for type and status to view the complete repository configuration list.
@@ -969,11 +1020,11 @@ The keybindings for =rrepo-emacsn-mode=.
 - =f t=
   =rrepo-set-type-filter=
   Set the filter for type to view a subset of the entire repository configuration list.
-  
+
 - =f s=
   =rrepo-set-status-filter=
   Set the filter for status to view a subset of the entire repository configuration list.
-  
+
 - =U a=
   =rrepo-update-clone-args=
   Update clone-args of current repository configuration.
@@ -989,7 +1040,7 @@ The keybindings for =rrepo-emacsn-mode=.
 - =U d=
   =rrepo-update-description=
   Update description of current repository configuration.
-  
+
 - =U i=
   =rrepo-update-install-cmd=
   Update install-cmd of current repository configuration.
@@ -1062,7 +1113,7 @@ The keybindings for rrepo-installed-mode.
 - =D
   =rrepo-toggle-debug=
   Turn on --debug-init for all subsequent executions of Emacs.
-  
+
 - =e=
   =rrepo-eshell-this=
   Open an eshell in the current installation location.
@@ -1076,7 +1127,7 @@ The keybindings for rrepo-installed-mode.
 - =I=
   =rrepo-info-this=
   Display the entire configuration record for the current repository configuration.
-  
+
 - =n=
   =rrepo-add-new=
   Add a new repository configuration to the database.
@@ -1115,6 +1166,19 @@ The keybindings for rrepo-installed-mode.
 - =V=
   =rrepo-emacsn-list=
   Switch to the emacsn-mode buffer.
+
+- =P r=
+  =rrepo-create-recipe-for-this=
+  Create a package recipe for this repository.
+
+- =P b=
+  =rrepo-compile-check-this=
+   Compile and checkdoc the entire repository to check for warnings and errors.
+
+- =P t=
+  =rrepo-readme->pkg-texi-this=
+  Convert the README.org to <package-name>.texi
+
 - =f C=
   =rrepo-clear-filters=
   Unset the filter values for type and status to view the complete repository configuration list.
@@ -1215,7 +1279,7 @@ It should be available on Melpa soon.
 
 *** Configuration
 
-Here is a a basic configuration template. Remember there are already
+Here is a a basic Rrepo configuration template. Remember there are already
 *Emacsn* and *Emacs*, and *Elisp* categories.
 
 **** Categories
@@ -1246,30 +1310,30 @@ to have what you want.
            (:exec-command . nil)  ;; open-scad ???
            (:exec-format-args-fn . nil)
            (:description . "Open Scad projects."))
-          
+
           ((:name . Keebs)
            (:dir . "Keebs")
            (:description . "Keyboards, Qmk, Zmk, layouts, etc."))
-          
+
           ((:name . Circuits)
            (:dir . "Circuits")
            (:exec-command . nil)  ;; kicad ???
            (:exec-format-args-fn . nil)
            (:description . "Kicad circuits."))
-          
-          ((:name . System) 
+
+          ((:name . System)
            (:dir . "System")
            (:description . "My dot files and stuff."))
-          
-          ((:name . Play) 
+
+          ((:name . Play)
            (:dir . "Play")
            (:description . "My code for fun."))
-          
-          ((:name . Documents) 
+
+          ((:name . Documents)
            (:dir . "Documents")
            (:description . "My dossiers, writing and publishing stuff."))))
 
-;; Add in your own repos. 
+;; Add in your own repos.
 (setq emacsn-user-configurations
         '(((:name . xmonad-setup)
            (:url . "https://codeberg.org/ZeniesQis/xmonad-setup.git")
@@ -1281,7 +1345,7 @@ to have what you want.
            (:update-cmd . "make update-all")
            (:description . "Zenies Xmonad config")
            (:note . ""))
-          
+
           ((:name . SPR)
            (:url . "https://codeberg.org/ZeniesQis/SPR.git")
            (:type . personal)
@@ -1362,7 +1426,7 @@ To uninstall a repository use =u= to execute =rrepo-uninstall=.
 
 ** Epilogue
 
-This started as a way to explore, share and learn from the Emacs
+This project started as a way to explore, share and learn from the Emacs
 configuration repositories of others. Emacs configurations are certainly
 a difficult example of a repository. That stressful beginning has
 enabled Rrepo to become a very nice Repository management tool that
