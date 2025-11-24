@@ -697,7 +697,7 @@ Create a simple list of alists to reload again."
      (rrepo-format-setq-list "rrepo-configurations-list" #'rrepo-format-configurations)
 
      (format
-      "(provide \'%s)\n" (file-nam-base rrepo-data-file-name))
+      "(provide \'%s)\n" (file-name-base rrepo-data-file-name))
      (format
       ";;; %s ends here." rrepo-data-file-name))))
 
