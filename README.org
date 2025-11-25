@@ -537,30 +537,60 @@ repositories to act upon.
 ** Emacs Lisp Packages
 
 These functions address some small pain points when eliminating warnings
-and errors Emacs Lisp code, Keeping the readme and the texi file in sync,
+and errors in Emacs Lisp code, Keeping the readme and the texi file in sync,
 and finally, creating a recipe for submission to Melpa.
 
 These functions came about specifically in relation to getting an Emacs
-Lisp package ship shape for Melpa. Only one is limited to =elp= type
-repositories. The other two are most likely to be used there. All three
-functions are available under =P= in the =rrepo-installed-mode=. The best
-part is that it is no longer necessary to remember how to do each of
-these things.
+Lisp package ship shape for Melpa. Only one is limited to =elp=, Emacs
+Lisp Package, type repositories. The others are most likely to be
+used there. All of them are available under =P= in the
+=rrepo-installed-mode=. The best part is that it is no longer necessary to
+remember how to do each of these things.
 
 *** Byte-compile and checkdoc everything
 
-The first first function is =rrepo-compile-check-this= This will recursively
+The first first function is =rrepo-compile-checkdoc-this= This will recursively
 =bytecompile= and =checkdoc= every .el file in the repository. This
 is not special and it does it within the environment of your Emacs.
 But it is very convenient for checking doc and compiler warnings. A
 batch compile test will be more thorough.
 
+*** Byte-compile everything, in a pure Emacs.
+
+Byte compiling your code in a pure Emacs that has only the packages
+required by your code is something that is not so easy to do without
+some sort of build framework. At the minimum, a Makefile and some
+creative use of shell and Emacs lisp is required. This feature of Rrepo
+makes it easy for any Emacs Lisp Project. It uses the function
+=batch-byte-compile= running in a barebones standalone Emacs session
+to byte compile all the Emacs Lisp in your project.
+
+Just make sure you have the official package header with the
+=;; Package-Requires:= listed in the proper format, or it will surely fail.
+Rrepo will search all of your Emacs Lisp files for some clue about the
+packages needed.
+
+=Rrepo-batch-compile-this= creates a temporary Emacs environment with only
+the packages indicated in the package's =Package-Requires:= list of
+packages and their versions. It then uses that Emacs environment to
+=batch-compile= all of the Emacs Lisp files in the repository. If there is
+a forgotten dependency this will be immediately obvious. The batch job
+runs asynchronously with an output buffer so you can watch it go by if
+you wish. It will become apparent just how many package maintainers do
+not do this step.
+
+There is a temporary directory that will appear in the =rrepo-home= directory
+while using this function. It will have a minimal =init.el= file, and it will be
+deleted and recreated the next time you byte-compile something.
+By default the directory is called =emacs-batch-compile= and it is configurable
+in the variable =rrepo-test-directory=.
+
 *** Export the README.org to <package-name>.texi
 
-This second function was a small pain point for my workflow. The
-function =rrepo-readme->pkg-texi-this= is to convert the =README.org= of a
-project into a .texi file and rename it to the basename of the
-repository's URL. It's not a lot, but remembering and doing it
+This function is the solution to what was a small pain point for my
+workflow. The function =rrepo-readme->pkg-texi-this= is to convert the
+=README.org= of a project into a .texi file and rename it to the basename
+of the repository's URL. It's not a lot, but remembering and doing it
 manually after every doc update is tedious.
 
 *** Create a Package Build recipe.
@@ -569,15 +599,22 @@ The third function is =rrepo-create-recipe-for-this=. This function is
 modeled after =package-build-create-recipe= which is not particularly
 flexible or friendly in it's use or the parameters it has.
 =rrepo-create-recipe-for-this= will use all the information it has to
-create a fully formed recipe, usually, without prompting. You will
-still find yourself in Recipe mode where you can build your package
-by answerin yes or you can answer no and edit your recipe before
-continuing.
+create a fully formed recipe, usually, without prompting. If you are
+using a 'non-forge' repository like Mercurial you'll have a question to
+answer. You will still find yourself in =recipe-mode= where you can build
+your package by answering yes or you can answer no and edit your recipe
+before continuing with =C-c C-c=.
 
 In addition to doing the usual =recipe-mode= buffer
 =rrepo-create-recipe-for-this= will also write a recipe file to the
 repository named after the basename of the repository. This file can be
-easily copied to your Melpa fork for your pull-request.
+easily copied to your Melpa fork for your pull-request. The
+=package-build= system places all recipes in your =emacs-user-directory=
+=/elpa/recipes=. The =packag-build= system can reinstall them any time you
+ask, and if you try to create a new one of the same name it will
+complain and quit. If the same thing happens through Rrepo, It will just
+tell you that the recipe already exists and it will load it into
+=recipe-mode= where you can see it and re-install it if you like.
 
 ** Stable, dev and test
 
@@ -1173,6 +1210,11 @@ The keybindings for rrepo-installed-mode.
   Create a package recipe for this repository.
 
 - =P b=
+  =rrepo-batch-compile-this=
+   Byte compile an Emacs Lisp repository in batch using a pure Emacs
+   configuration with only the required packages installed,.
+
+- =P c=
   =rrepo-compile-check-this=
    Compile and checkdoc the entire repository to check for warnings and errors.
 

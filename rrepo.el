@@ -341,6 +341,25 @@
 To install and maintain Emacs configuration installations.
 Also the home of the configurations save file.")
 
+(defvar rrepo-test-directory "emacs-batch-compile"
+  "The test directory for running clean byte compiles on repositories.
+This directory will be placed under the `rrepo-home' directory.
+
+It will be created and destroyed as needed in order to create a clean
+Emacs environment with only the packages required by the Emacs Lisp
+repository. This will only exist to run a `batch-byte-compile' on the
+Emacs Lisp files in the repository.")
+
+(defvar rrepo-batch-test-command-format
+  "emacs --init-directory=%s -q --no-site-file -batch -l %s -f batch-byte-compile %s"
+  "An Emacs command to run to batch compile on the el files in a project.
+It requires three arguments, the init-directory, a file to load and a
+list of expanded file names. The `rrepo-test-directory' is created for a
+place where this command can be targeted.")
+
+(defvar rrepo-package-requirements-regex "^;;[ ]*Package-Requires:.*$"
+  "The regex used to find package requirements in Emacs Lisp files.")
+
 (defvar rrepo-data-file-name "rrepo-data.el"
   "The filename for saved data.
 To be stored in \='rrepo-home\=' which contains known configurations and
@@ -379,6 +398,10 @@ change conflicts, these always win as the list is deduped on load.")
 
 (defvar rrepo-buffer-name "*rrepo*"
   "The buffer name for shell commands.")
+
+(defvar rrepo-work-buffer "*rrepo-work*"
+  "A work buffer for working with files and whatnot.
+Specifically used for finding package requirements in Emacs Lisp files.")
 
 (defvar rrepo-emacsn-buffer-name "*rrepo-emacsn*"
   "The buffer name for shell commands.")
@@ -1282,8 +1305,9 @@ Should create or switch to a buffer, turn on the
   "V" #'rrepo-emacsn-list
   ;; leave 'p' for perspective on repo.
   "P r" #'rrepo-create-recipe-for-this
-  "P b" #'rrepo-compile-check-this
+  "P c" #'rrepo-compile-checkdoc-this
   "P t" #'rrepo-readme->pkg-texi-this
+  "P b" #'rrepo-batch-compile-this
   ;; filtering
   "f c" #'rrepo-set-category-filter
   "f C" #'rrepo-clear-filters
@@ -2761,38 +2785,23 @@ Asks to build the package at the end. If yes a build is started."
 
           (message "C-c C-c to build this package."))))))
 
+
+
 (defun rrepo-byte-compile-checkdoc (file)
   "Byte-compile and checkdoc a FILE."
   (byte-compile-file file)
   (checkdoc-file file))
 
-(defun rrepo-compile-check-dir (dir)
-  "Byte-compile and checkdoc the elisp files in DIR."
-  (interactive
-   (list (read-file-name "Directory: ")))
-  (mapc (lambda (file)
-          (rrepo-byte-compile-checkdoc (file-name-concat dir file)))
-        (directory-files dir nil ".+\.el$")))
-
-(defun rrepo-compile-check-tree (dir)
-  "Recursively search DIR for Emacs Lisp files to check.
-Byte compile and checkdoc them when found."
-  (mapc (lambda (d-entry)
-          (when (f-directory? d-entry)
-            (rrepo-compile-check-tree d-entry)))
-        (directory-files dir nil
-                         "^[^\.][a-zA-Z0-9-_][a-zA-Z0-9-_]")))
-
-(defun rrepo-compile-check-this (&optional install-id)
-  "Byte compile and checkdoc the repository recursively.
-Uses INSTALL-ID if given.
-Only applies to repositories with a type of `elpa'."
+(defun rrepo-compile-checkdoc-this (&optional install-id)
+  "Byte compile and checkdoc all Emacs Lisp files in the repository.
+Uses INSTALL-ID if given. Operates within the current Emacs session."
   (interactive)
   (let* ((install-id (rrepo-get-id install-id))
          (install-path (rrepo-installation-path install-id)))
     (message
-     "Rrepo: Compiling and checking doc on .el files at path: %s." install-path)
-    (rrepo-compile-check-tree install-path)))
+     "Rrepo: Compiling and checking doc on .el files for repo: %s at path: %s."
+     install-id install-path)
+    (mapc #'rrepo-byte-compile-checkdoc (rrepo-get-el-files-in-repo install-path))) )
 
 (defun rrepo-readme->pkg-texi-this (&optional install-id)
   "Create a texi file named after the package from the README.org file.
@@ -2812,6 +2821,125 @@ Uses INSTALL-ID to locate the repository if given."
           (kill-buffer)
           (rename-file readme-texi texi-name t))
       (message "Rrepo: Expecting to find a readme file. %s." readme))))
+
+(defun rrepo-get-package-requirements (el-file)
+  "Gather the package requirements into a list from an EL-FILE."
+  (with-current-buffer (get-buffer-create rrepo-work-buffer)
+    (erase-buffer)
+    (insert-file-contents el-file)
+
+    (let ((package-line
+           (thread-last (split-string
+                         (buffer-substring-no-properties
+                          (point-min) (point-max))
+                         "\n")
+
+                        (seq-filter
+                         (lambda (line)
+                           (string-match rrepo-package-requirements-regex
+                                         line)))
+                        car)))
+
+      (kill-buffer rrepo-work-buffer)
+      (if package-line
+          (read (cadr (string-split package-line ":")))
+        '()))))
+
+(defun rrepo-get-el-files-in-repo (repo-path)
+  "Return a list of expanded Emacs Lisp file names in repository.
+The repository should be located at the path indicated by REPO-PATH."
+  (mapcar #'expand-file-name
+          (directory-files-recursively repo-path "\.el$")))
+
+(defun rrepo-get-package-requirements-for-repo (repo-path)
+  "Get the packages required by the Emacs Lisp files in repository.
+Searches REPO-PATH for all .el files in the repostiory for required packages
+and returns unique list."
+  (seq-filter (lambda (pkg)  (not (equal (car pkg) 'emacs)))
+              (delete-dups (car (mapcar #'rrepo-get-package-requirements
+                                        (rrepo-get-el-files-in-repo repo-path))))))
+
+(defun rrepo-list-package-names (package-list)
+  "Turn the PACKAGE-LIST into a string of names."
+  (mapconcat (lambda (pkg)
+               (format "%s" (car pkg)))
+             package-list " "))
+
+(defun rrepo-make-pkg-init (package-list)
+  "Create package load code to go into an init.el file.
+Intended to be used for byte compiling an Emacs Lisp package
+in a clean environment. PACKAGE-LIST should be a list of cons
+like the package list found in the Requirements: section of
+a package header."
+  (concat
+   "(require 'package)
+   (setq package-archives
+         '((\"gnu-elpa\" . \"https://elpa.gnu.org/packages/\")
+           (\"gnu-elpa-devel\" . \"https://elpa.gnu.org/devel/\")
+           (\"nongnu\" . \"https://elpa.nongnu.org/nongnu/\")
+           (\"melpa\" . \"https://melpa.org/packages/\")))\n\n"
+
+   "(setq package-selected-packages '("
+   (rrepo-list-package-names package-list)
+   "))\n\n"
+   "(package-install-selected-packages t)\n"))
+
+(defun rrepo-batch-compile-path ()
+  "Runtime concatenation of rrepo-home and the rrepo-test-directory."
+  (expand-file-name rrepo-test-directory rrepo-home))
+
+(defun rrepo-make-test-init-el (package-list)
+  "Create an init.el file which will load the given packages.
+Intended to be used for byte compiling an Emacs Lisp package
+in a clean environment. PACKAGE-LIST should be a list of cons
+like the package list found in the Requirements: section of
+a package header."
+
+  (let ((full-path (rrepo-batch-compile-path)))
+    (when  (f-directory? full-path)
+      (delete-directory full-path t))
+
+    (make-directory full-path t)
+
+    (when package-list
+      (with-temp-file
+          (file-name-concat full-path "init.el")
+        (insert
+         (rrepo-make-pkg-init package-list))))))
+
+(defun rrepo-batch-compile-this (&optional install-id)
+  "Run a batch compile on the repository with INSTALL-ID.
+
+This should be a repository with Emacs Lisp code. An init file
+to load required packages is created based on any
+`Package Requires:' lines in the headers of the .el files.
+
+Creates a temporary test directory with an init.el to load
+the packages required by the repository. It then invokes a batch
+Emacs command with that directory as the `--init-directory'.
+The `batch-byte-compile' function is given the list of Emacs
+Lisp files in the repository."
+  (interactive)
+
+  (let* ((install-id (rrepo-get-id install-id))
+         (install-path (rrepo-installation-path install-id))
+         (init-file-path
+          (file-name-concat
+           (rrepo-batch-compile-path) "init.el")))
+
+    (rrepo-make-test-init-el
+     (rrepo-get-package-requirements-for-repo install-path))
+
+    ;; Run the batch command asynchronously with the temporary test
+    ;; directory, to compile all Emacs Lisp files in the repository.
+    (rrepo-command
+     (format rrepo-batch-test-command-format
+             (rrepo-batch-compile-path)
+             init-file-path
+             (mapconcat #'identity
+                        (rrepo-get-el-files-in-repo install-path))
+             " ")
+     t t)))
 
 (provide 'rrepo)
 ;;; rrepo.el ends here.
