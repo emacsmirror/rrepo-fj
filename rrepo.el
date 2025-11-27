@@ -371,20 +371,38 @@ place where this command can be targeted.")
   "This file template for the Readme initialization takes precedence.
 It should be a format string with a place for the name and description.")
 
-(defvar rrepo-git-repo-init-command
-  (concat
-   "git init;"
-   "git switch -c main;"
-   "git add *;"
-   "git commit -m \"Initial-commit\";"
-   "git remote add origin %s")
-  "The command to initialize a new repository for git.")
+(defvar rrepo-post-new-init-fn 'rrepo-browse-to-acct-of-url
+  "Function to call after a new repostory is initalized.
+Takes the url of the reository as it's only argument. The default
+function asks then browses to the Account extracted from the repository
+URL.")
+
+(defvar rrepo-init-repo-commands
+  (list (cons 'Git (concat
+                    "git init;"
+                    "git switch -c main;"
+                    "git add *;"
+                    "git commit -m \"Initial-commit\";"
+                    "git remote add origin %s"))
+        (cons 'Hg (concat
+                   "hg init;"
+                   "hg add *;"
+                   "hg commit -m \"Initial-commit\";"))
+        (cons 'RCS nil)
+        (cons 'CVS nil)
+        (cons 'SVN nil)
+        (cons 'SCCS nil)
+        (cons 'Bzr nil)
+        (cons 'Url nil))
+  
+  "A list of shell commands with values from `vc-handled-backends' as keys.
+Used by `rrepo-init-new-repo' to initalize a new repository.")
 
 (defvar rrepo-package-requirements-regex "^;;[ ]*Package-Requires:.*$"
   "The regex used to find package requirements in Emacs Lisp files.")
 
-(defvar rrepo-data-file-name "rrepo-data.el"
-  "The filename for saved data.
+                                        (defvar rrepo-data-file-name "rrepo-data.el"
+                                          "The filename for saved data.
 To be stored in \='rrepo-home\=' which contains known configurations and
 the current installed list.")
 
@@ -1999,7 +2017,6 @@ version control provider to create the remote repository."
   (let* ((name (rrepo-get-id name))
          (config (rrepo-get-config name))
          (url (alist-get :url config))
-         (url-to-browse (rrepo-fix-git-url-to-browse url))
          (clone-backend (alist-get :clone-backend config))
          (repo-name (if url (file-name-base url)
                       name))
@@ -2020,11 +2037,19 @@ version control provider to create the remote repository."
     (make-directory install-path)
     (rrepo-add-install name install-path)
     (rrepo-write-readme-template (file-name-base url) description install-path)
-    (rrepo-init-git-repo-command clone-backend url install-path)
+    (rrepo-init-repo-command clone-backend url install-path)
     (message (concat
               (format "Rrepo: Repository %s is ready to go " name)
               (format "with Remote set to %s\n" url)
               "Push it once you have created it."))
+    (funcall rrepo-post-new-init-fn url)))
+
+(defun rrepo-browse-to-account-of-url (url)
+  "Ask to open browser on URL, browse if yes.
+If the url is a Git url, convert it to https.
+URL is expected to be the URL of a repostory.
+Chop off the name to arrive at the user account on the host."
+  (let ((url-to-browse (rrepo-fix-git-url-to-browse url)))
     (when (yes-or-no-p
            "Would you like to open a browser to create your remote repository ? ")
       (message "Rrepo: Opening a browser to: %s"
@@ -2060,19 +2085,20 @@ Fills in NAME and DESCRIPTION as fields in the template."
     (with-temp-file readme-file
       (insert (rrepo-get-readme-text name description)))))
 
-(defun rrepo-init-git-repo-command (clone-backend url path)
+(defun rrepo-init-repo-command (clone-backend url path)
   "Create and execute an Initialize command for CLONE-BACKEND using URL.
-PATH is set as the `default-directory' for the shell command to execute in."
+PATH is set as the `default-directory' for the shell command to execute
+within."
   (let ((default-directory path)
         (command
-         (cond
-          ((not clone-backend) rrepo-git-repo-init-command)
-          ((equal clone-backend 'Git) rrepo-git-repo-init-command))))
+         (if (not clone-backend)
+             (alist-get 'Git rrepo-init-repo-commands)
+           (alist-get clone-backend rrepo-init-repo-commands))))
 
     (if command
         (rrepo-command (format command url) t t)
       (message
-       (format "Rrepo: Creating a new repository not available for %s."
+       (format "Rrepo: Initialize repository command is not defined for %s."
                clone-backend)))))
 
 ;;--------------------------------------------------------------------

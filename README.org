@@ -653,15 +653,43 @@ the new remote repostory. This is the easiest and fastest way ever to
 create a new project. This command is on =N= in =rrepo-mode= and
 =rrepo-emacsn-mode=.
 
-The readme is a template format string in =rrepo-readme-template=.
-Alternatively, there is =rrepo-readme-template-file= which will be used if
-set. Both should be format strings which will take a =name= and
-=description=. The shell commands to initialize the repository are in
-another variable =rrepo-git-repo-init-command=. They work very nicely, but
-if you need something custom, it is possible.
+=Rrepo-init-new-repo= does the following steps:
 
-This feature is currently only fully supported with Git repositories. Other
-types will still create the project, but do not do the initialization step.
+- Create the installation directory,
+- Create a Readme with a format string, or format string from a file.
+- Run a series of repository initialization commands
+- Run a post initialization function.
+
+The installation directory is determined the same way a when you create
+a clone. The name will default to the repository configuration name. If
+is made to be empty when prompted Rrepo will use the name from the URL
+for the installation path. The name and resulting path has no bearing on
+the actual repostory name which comes from the URL.
+
+The format string for the readme by default is a string defined in
+=rrepo-readme-template=. Alternatively, the template can be in a file
+which is given in the variable =rrepo-readme-template-file=. The file
+takes precedence. Both should be format strings which will take a
+=name= and =description=.
+
+The repository initialization command is found in an alist in the
+variable =rrepo-init-repo-commands=. This is an alist with the clone
+backends as keys, and the initialization commands as a string for their
+values. The keys can be found in the variable =vc-handled-backends= with
+the addition of =Url=. Most of these entries have no command strings. =Git=
+is well supported. =Hg= / Mercurial, gets as far as the commit.
+
+The post initialization function is set in the variable
+=rrepo-post-init-fn=.  It is set by default to =rrepo-browse-to-acct-of-url=
+This function takes the repository URL and changes it to an https URL
+pointing at the account from the repostory URL.
+
+Using this URL the function will take you to your account where you can
+create the new remote repository. If you have an emacs interface like
+=consult-gh= to github or =fj= to Forejo/Codeberg you could replace this
+function with another which would create your repository and push your first
+commit.  Your function should take the repository URL as a parameter.
+
 
 ** Stable, dev and test
 
@@ -1070,7 +1098,7 @@ The keybindings for =rrepo-emacsn-mode=.
 - =n=
   =rrepo-add-new=
   Add a new repository configuration to the database.
-  
+
 - =N=
   =rrepo-init-new-repo=
   Create a fresh new repository before it has a remote. Sets up the
@@ -1254,7 +1282,7 @@ The keybindings for rrepo-installed-mode.
   --debug-init.
 
 - =u
-  =rrepo-uninstall-this=
+  rrepo-uninstall-this=
   Un-install this repository installation.
 
 - =v=

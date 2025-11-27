@@ -919,15 +919,48 @@ the new remote repostory. This is the easiest and fastest way ever to
 create a new project. This command is on @samp{N} in @samp{rrepo-mode} and
 @samp{rrepo-emacsn-mode}.
 
-The readme is a template format string in @samp{rrepo-readme-template}.
-Alternatively, there is @samp{rrepo-readme-template-file} which will be used if
-set. Both should be format strings which will take a @samp{name} and
-@samp{description}. The shell commands to initialize the repository are in
-another variable @samp{rrepo-git-repo-init-command}. They work very nicely, but
-if you need something custom, it is possible.
+@samp{Rrepo-init-new-repo} does the following steps:
 
-This feature is currently only fully supported with Git repositories. Other
-types will still create the project, but do not do the initialization step.
+@itemize
+@item
+Create the installation directory,
+@item
+Create a Readme with a format string, or format string from a file.
+@item
+Run a series of repository initialization commands
+@item
+Run a post initialization function.
+@end itemize
+
+The installation directory is determined the same way a when you create
+a clone. The name will default to the repository configuration name. If
+is made to be empty when prompted Rrepo will use the name from the URL
+for the installation path. The name and resulting path has no bearing on
+the actual repostory name which comes from the URL@.
+
+The format string for the readme by default is a string defined in
+@samp{rrepo-readme-template}. Alternatively, the template can be in a file
+which is given in the variable @samp{rrepo-readme-template-file}. The file
+takes precedence. Both should be format strings which will take a
+@samp{name} and @samp{description}.
+
+The repository initialization command is found in an alist in the
+variable @samp{rrepo-init-repo-commands}. This is an alist with the clone
+backends as keys, and the initialization commands as a string for their
+values. The keys can be found in the variable @samp{vc-handled-backends} with
+the addition of @samp{Url}. Most of these entries have no command strings. @samp{Git}
+is well supported. @samp{Hg} / Mercurial, gets as far as the commit.
+
+The post initialization function is set in the variable
+@samp{rrepo-post-init-fn}.  It is set by default to @samp{rrepo-browse-to-acct-of-url}
+This function takes the repository URL and changes it to an https URL
+pointing at the account from the repostory URL@.
+
+Using this URL the function will take you to your account where you can
+create the new remote repository. If you have an emacs interface like
+@samp{consult-gh} to github or @samp{fj} to Forejo/Codeberg you could replace this
+function with another which would create your repository and push your first
+commit.  Your function should take the repository URL as a parameter.
 
 @node Stable dev and test
 @section Stable, dev and test
@@ -1652,7 +1685,7 @@ Emacsn only. Remove the test install, re-clone the default to test, and run it w
 
 @item
 @samp{u
-  =rrepo-uninstall-this}
+  rrepo-uninstall-this}
 Un-install this repository installation.
 
 @item
