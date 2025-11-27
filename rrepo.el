@@ -357,6 +357,29 @@ It requires three arguments, the init-directory, a file to load and a
 list of expanded file names. The `rrepo-test-directory' is created for a
 place where this command can be targeted.")
 
+(defvar rrepo-readme-template
+  (concat
+   "* %s\n%s\n"
+   "** Introduction\n"
+   "** Overview\n"
+   "** Configuration\n"
+   "** Modes\n"
+   "** Functions\n"
+   "** Summary\n"))
+
+(defvar rrepo-readme-template-file nil
+  "This file template for the Readme initialization takes precedence.
+It should be a format string with a place for the name and description.")
+
+(defvar rrepo-git-repo-init-command
+  (concat
+   "git init;"
+   "git switch -c main;"
+   "git add *;"
+   "git commit -m \"Initial-commit\";"
+   "git remote add origin %s")
+  "The command to initialize a new repository for git.")
+
 (defvar rrepo-package-requirements-regex "^;;[ ]*Package-Requires:.*$"
   "The regex used to find package requirements in Emacs Lisp files.")
 
@@ -539,7 +562,8 @@ Sorts in Alphabetical order by category and location name."
 (defun rrepo-refresh-and-save ()
   "Refresh the buffer and save the data."
   (interactive)
-  (when (string-match "rrepo-" (buffer-name (current-buffer)))
+  
+  (when (string-match "rrepo" (buffer-name (current-buffer)))
     (tabulated-list-print t))
   (rrepo-save-data))
 
@@ -1085,6 +1109,7 @@ Configurations exist."
   "k" #'rrepo-remove
   "u" #'rrepo-uninstall
   "n" #'rrepo-add-new
+  "N" #'rrepo-init-new-repo
   "r" #'rrepo-run
   "R" #'rrepo-run-installed
   "s" #'rrepo-vc-status
@@ -1187,6 +1212,7 @@ Should create or switch to a buffer, turn on the
   "k" #'rrepo-remove
   "u" #'rrepo-uninstall
   "n" #'rrepo-add-new
+  "N" #'rrepo-init-new-repo
   "r" #'rrepo-run
   "R" #'rrepo-run-installed
   "s" #'rrepo-vc-status
@@ -1928,6 +1954,126 @@ install script would be waiting for input forever."
                                    (rrepo-make-post-install-cmd-sentinel
                                     install-id))
       (rrepo-post-install-cmd-shell install-cmd))))
+
+;;-------------------------------------------------------------
+;; Initializing a repository that does not yet have a remote.
+;;-------------------------------------------------------------
+
+(defun rrepo-init-new-repo (&optional name destination)
+  "Create a new repository for configuration in Rrepo home.
+Its NAME will be used by default.
+This is currently only available for Git. It is easily
+extendable to other repository types if someone knows what
+is needed by them.
+
+It does all the initial steps towards creating a new repostory except
+the push. It creates a README.org from a format template which is set in
+the variable `rrepo-readme-template' or if a file is set in
+`rrepo-readme-template-file' it will use that that instead. The template
+should be a format string with places for name and description.
+
+It will be installed by using it's
+clone-backend. If not given, the Name will be retrieved with
+\"tabulated-list-get-id\". If DESTINATION is given it will be placed
+there. If no DESTINATION is given, it will be prompted for with the NAME
+as the default value.
+
+If NAME is not given, the current configuration will be used.
+If DESTINATION is not given, the configuration NAME will be used.
+
+The destination will be prompted for using the entry name. If an empty
+string is given, the actual base name of the url will be used.
+
+The installation name has no bearing on the README.org file or the
+remote repository. The base name name from the url is used where it is
+needed.
+
+Adds the DESTINATION and NAME entry to the rrepo-installations list.
+So that this is a workable repository even without an existing remote.
+It will have it's first commit and will be ready to push when the remote
+exists.
+
+At the end of the process there will be an option to browse to your
+version control provider to create the remote repository."
+  (interactive)
+  (let* ((name (rrepo-get-id name))
+         (config (rrepo-get-config name))
+         (url (alist-get :url config))
+         (url-to-browse (rrepo-fix-git-url-to-browse url))
+         (clone-backend (alist-get :clone-backend config))
+         (repo-name (if url (file-name-base url)
+                      name))
+         (description (alist-get :description config))
+         (category (rrepo-get-attr :category config))
+         (destination
+          (or destination
+              (read-no-blanks-input
+               "Installation directory: "
+               (format "%s" name))))
+         ;; get name from the url if we didn't get one.
+         (destination (or destination
+                          (if (> (length destination) 0)
+                              destination
+                            repo-name)))
+         (install-path (rrepo-make-install-path category destination)))
+
+    (make-directory install-path)
+    (rrepo-add-install name install-path)
+    (rrepo-write-readme-template (file-name-base url) description install-path)
+    (rrepo-init-git-repo-command clone-backend url install-path)
+    (message (concat
+              (format "Rrepo: Repository %s is ready to go " name)
+              (format "with Remote set to %s\n" url)
+              "Push it once you have created it."))
+    (when (yes-or-no-p
+           "Would you like to open a browser to create your remote repository ? ")
+      (message "Rrepo: Opening a browser to: %s"
+               (file-name-directory url-to-browse))
+      (browse-url (file-name-directory url-to-browse)))))
+
+(defun rrepo-fix-git-url-to-browse (url)
+  "Fix URL is in the alternative git@server:person/repo format.
+Create a browseable URL from a git URI."
+  (if (string-match "^git@" url)
+      (string-replace "git@" "https://"
+                      (string-replace ":" "/" url))
+    url))
+
+(defun rrepo-get-readme-text (name description)
+  "Get a reade me template and fill in the NAME and DESCRIPTION.
+Look for file in the variable `rrepo-readme-template-file' if not
+found use the value held in `rrepo-readme-template'.
+
+The template is a format string and should have a place for
+name and description."
+  (if (and rrepo-readme-template-file
+           (f-file? rrepo-readme-template-file))
+      (with-current-buffer (get-buffer-create rrepo-work-buffer)
+        (insert-file-contents rrepo-readme-template-file)
+        (format (buffer-string) name description))
+    (format rrepo-readme-template name description)))
+
+(defun rrepo-write-readme-template (name description path)
+  "Write a README.org file at PATH using a format template.
+Fills in NAME and DESCRIPTION as fields in the template."
+  (let ((readme-file (file-name-concat path "README.org")))
+    (with-temp-file readme-file
+      (insert (rrepo-get-readme-text name description)))))
+
+(defun rrepo-init-git-repo-command (clone-backend url path)
+  "Create and execute an Initialize command for CLONE-BACKEND using URL.
+PATH is set as the `default-directory' for the shell command to execute in."
+  (let ((default-directory path)
+        (command
+         (cond
+          ((not clone-backend) rrepo-git-repo-init-command)
+          ((equal clone-backend 'Git) rrepo-git-repo-init-command))))
+
+    (if command
+        (rrepo-command (format command url) t t)
+      (message
+       (format "Rrepo: Creating a new repository not available for %s."
+               clone-backend)))))
 
 ;;--------------------------------------------------------------------
 ;;  Installing / cloning.

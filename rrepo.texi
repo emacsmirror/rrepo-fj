@@ -37,6 +37,7 @@ Rrepo:  A repository manager.
 * Access methods, installation and status: Access methods installation and status. 
 * Useful interactive functions::
 * Emacs Lisp Packages::
+* Creating a Fresh New Repository::
 * Stable, dev and test: Stable dev and test. 
 * The modes::
 * Quick start::
@@ -64,6 +65,7 @@ Overview
 Access methods, installation and status
 
 * Clone back-ends::
+* Fresh new Git projects::
 * The install command::
 * The update command.: The update command. 
 * Version control Status::
@@ -114,16 +116,25 @@ It allows for easy organization, cloning, naming, and deleting of
 repositories. A repository can be browsed, installed, searched,
 examined, used, version controlled, or even executed in the case of
 Emacs configurations, OpenSCAD projects or Kicad projects.
+It is the easiest way that I have ever created a fresh new Git
+repository from nothing.
 
 Rrepo allows you to forget about the details of the repositories you
 work with and gives you direct access to them in various ways in the
 same way that @samp{Magit} allows you to forget the details of Git. It is like
 a library for your repositories.
 
+For Emacs Lisp projects Rrepo can byte-compile and checkdoc your entire
+repository. It can even batch-byte-compile your project in a minimal
+pure Emacs instance. It can convert your README.org to <project>.texi,
+and if you want to publish to Melpa it will create a fully formed recipe
+that you can build, install and copy to your fork of Melpa. As long as
+you have a simple project the recipe will be just what you need.
+
 It can automatically run a script after clone, there can be an update
 command that can be run at any time. Provide it with a category function
 to invoke on a repository and you can then run that command on any
-repository in that category whenever you wish. 
+repository in that category whenever you wish.
 
 Rrepo keeps repositories organized on disk by category so you always
 know where they are if you really need to. Search with @samp{ag}, Open @samp{magit},
@@ -140,6 +151,7 @@ Packages when preparing to submit to Melpa.
 * Access methods, installation and status: Access methods installation and status. 
 * Useful interactive functions::
 * Emacs Lisp Packages::
+* Creating a Fresh New Repository::
 * Stable, dev and test: Stable dev and test. 
 * The modes::
 * Quick start::
@@ -269,7 +281,7 @@ configuration repositories.
 
 This is the basic mode of Rrepo. It shows a listing of all repositories that
 Rrepo knows except for the Emacs configurations.  This is the place to
-go for browsing and installing the repositories you have.  By default
+go for browsing, installing or creating the repositories you have.  By default
 it shows only un-installed repositories but that view can be toggled with
 @samp{V}.  To see the un-installed Emacs configuration repositories go to the
 the @samp{rrepo-emacsn-mode} with @samp{E}.
@@ -331,10 +343,11 @@ Rrepo configuration item to do.
 @node Dependencies
 @subsection Dependencies
 
-Rrepo uses @samp{Magit}, @samp{f}, and @samp{Ag} packages. Everything else is an internal Emacs
-package. The only external application needed is @samp{Ag}, aka. @samp{The silver
-searcher}. If you want @samp{ripgrep} copy the @samp{ag} function and make a @samp{ripgrep}
-function. The framework is there, the functions are simple.
+Rrepo uses @samp{Magit}, @samp{f}, @samp{Ag} and package-build packages. Everything else is
+an internal Emacs package. The only external application needed is @samp{Ag},
+aka. @samp{The silver searcher}. If you want @samp{ripgrep} copy the @samp{ag} function and
+make a @samp{ripgrep} function. The framework is there, the functions are
+simple.
 
 @node What is a repository configuration
 @subsection What is a repository configuration
@@ -575,6 +588,7 @@ which you could probably accomplish by now if you tried it.
 
 @menu
 * Clone back-ends::
+* Fresh new Git projects::
 * The install command::
 * The update command.: The update command. 
 * Version control Status::
@@ -602,6 +616,17 @@ Most repositories seem to be in Git, with a few still specified as
 individual files at a URL@. @samp{Magit-clone} is the only method which
 runs asyncronously. Both @samp{vc-clone} and @samp{url-retrieve} run
 synchronously.
+
+@node Fresh new Git projects
+@subsection Fresh new Git projects
+
+Before there is even a remote repostory it is possible to make
+repository configuration in Rrepo and work with that Repository locally.
+Instead of cloning, there is an @samp{rrepo-init-new-repo} command which
+creates a fully configured Git repository. The only thing missing is
+the remote, which the local repostory already knows. Rrepo will
+create this fresh new repository and then ask if you would like
+to browse to your Git host to create the remote.
 
 @node The install command
 @subsection The install command
@@ -768,6 +793,8 @@ repositories to act upon.
 @item
 @samp{rrepo-add-new}             - Add a new repo with a name, url, and description.
 @item
+@samp{repo-init-new-repo}      - Create and initialize a new repository from nothing.
+@item
 @samp{rrepo-vc-status-this-?} - Open magit-status, vc-dir or Dired.
 @item
 @samp{rrepo-dired-this-?}        - Open Dired
@@ -790,10 +817,10 @@ and finally, creating a recipe for submission to Melpa.
 
 These functions came about specifically in relation to getting an Emacs
 Lisp package ship shape for Melpa. Only one is limited to @samp{elp}, Emacs
-Lisp Package, type repositories. The others are most likely to be
-used there. All of them are available under @samp{P} in the
-@samp{rrepo-installed-mode}. The best part is that it is no longer necessary to
-remember how to do each of these things.
+Lisp Package, type repositories. The other functions apply to any Emacs.
+All of them are available under @samp{P} in the @samp{rrepo-installed-mode}.
+The best part is that it is no longer necessary to remember how to do
+each of these things.
 
 @menu
 * Byte-compile and checkdoc everything::
@@ -874,6 +901,33 @@ ask, and if you try to create a new one of the same name it will
 complain and quit. If the same thing happens through Rrepo, It will just
 tell you that the recipe already exists and it will load it into
 @samp{recipe-mode} where you can see it and re-install it if you like.
+
+@node Creating a Fresh New Repository
+@section Creating a Fresh New Repository
+
+Besides cloning, sometimes there is the need to start a fresh project.
+Rrepo is the easiest way to get setup and going with a new repository.
+
+If you are starting a new project, a good way to start is to make a new
+repository configuration for it. Once in Rrepo there is a command,
+@samp{rrepo-init-new-repo} which will create a new working repository, create a
+README.org file, and do all the git initialization including commit the
+readme and setting the remote.
+
+It will then take you to your git host if you wish, so you can create
+the new remote repostory. This is the easiest and fastest way ever to
+create a new project. This command is on @samp{N} in @samp{rrepo-mode} and
+@samp{rrepo-emacsn-mode}.
+
+The readme is a template format string in @samp{rrepo-readme-template}.
+Alternatively, there is @samp{rrepo-readme-template-file} which will be used if
+set. Both should be format strings which will take a @samp{name} and
+@samp{description}. The shell commands to initialize the repository are in
+another variable @samp{rrepo-git-repo-init-command}. They work very nicely, but
+if you need something custom, it is possible.
+
+This feature is currently only fully supported with Git repositories. Other
+types will still create the project, but do not do the initialization step.
 
 @node Stable dev and test
 @section Stable, dev and test
@@ -1174,6 +1228,13 @@ Kill (remove) the repository configuration from the list.
 Add a new repository configuration to the database.
 
 @item
+@samp{N}
+@samp{rrepo-init-new-repo}
+Create a fresh new repository before it has a remote. Sets up the
+repostory with a README its first commit and it remote. Optionally
+takes you to your Git host to create the new remote.
+
+@item
 @samp{r}
 @samp{rrepo-run}
 Run the exec command of the category of the current installation.
@@ -1365,6 +1426,13 @@ Kill (remove) the repository configuration from the list.
 @samp{n}
 @samp{rrepo-add-new}
 Add a new repository configuration to the database.
+
+@item
+@samp{N}
+@samp{rrepo-init-new-repo}
+Create a fresh new repository before it has a remote. Sets up the
+repostory with a README its first commit and it remote. Optionally
+takes you to your Git host to create the new remote.
 
 @item
 @samp{r}
@@ -1887,7 +1955,29 @@ readme, use @samp{b} for @samp{rrepo-browse}. This will use @samp{browse-url}
 to open a browser to that repository's url where you can read about
 it.
 
+@enumerate
+@item
+@anchor{Cloning a repo}Cloning a repo.
+
+
 If you want to install it invoke @samp{rrepo-install} with @samp{I}.
+
+@item
+@anchor{Creating a fresh new project}Creating a fresh new project.
+
+
+If you want to start a fresh new project, add it to Rrepo first. Give it's future
+remote URL, description and name. Then invoke @samp{rrepo-init-new-repo} with @samp{N}.
+
+This will create the working directory, create a README.org, initialize
+the repository to the point of being ready to push it's first commit.
+It will then ask to take you to git host to create the remote. It is super!
+This repository is ready to go and will be in the installed repositories list
+just like all the clones you've made.
+
+@item
+@anchor{The installed repos}The installed repos.
+
 
 Toggle over to the @samp{rrepo-installed-list} with @samp{v}, or toggle the
 View with @samp{V}. These all work in both modes, but
@@ -1901,6 +1991,7 @@ When you are ready to run it use @samp{rrepo-run} with @samp{r}. Cross your fing
 and wait. Mostly they work. Sometimes you need to Read The Manual.
 
 To uninstall a repository use @samp{u} to execute @samp{rrepo-uninstall}.
+@end enumerate
 
 @node Epilogue
 @section Epilogue
