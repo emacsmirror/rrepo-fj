@@ -546,14 +546,27 @@ with no =?=. They have nice behavior when invoked interactively from =M-x=
 or a keybinding. If needed they will present a list of installed
 repositories to act upon.
 
-- =rrepo-add-new=             - Add a new repo with a name, url, and description.
+Interactive functions which require selection from the entire list of
+uninstalled repos have been avoided. Still, this function deserves
+special mention for the ease that it brings to creating new projects.
+
 - =repo-init-new-repo=      - Create and initialize a new repository from nothing.
+
+All of these functions are interactive and work well from keybinds.
+
+- =rrepo-add-new=             - Add a new repo with a name, url, and description.
 - =rrepo-vc-status-this-?= - Open magit-status, vc-dir or Dired.
 - =rrepo-dired-this-?=        - Open Dired
 - =rrepo-eshell-this-?=       - Open an eshell
 - =rrepo-ag-this-?=             - Search a repository with Ag.
-- =rrepo-run-emacsn=        - Run Emacs on a configuration repository with debug.
+- =rrepo-run-emacs=          - Run Emacs on a Emacs configuration repository with debug.
 - =rrepo-update-this-?=     - Run the repository's update command.
+- =rrepo-readme->pkg-texi-this-?= - Convert the Readme.org in the current
+  default directory into a texi file named after the repository.
+
+  A keymap, =rrepo-map=, is available with keybindings to these functions.
+  By default it is bound to =C-c C-r= but can be changed or removed by setting or
+  unsetting =rrepo-prefix-key=.
 
 ** Emacs Lisp Packages
 
@@ -840,14 +853,15 @@ clone for the 'dev' and 'test' installations.
 
 ** The modes
 
-There are four modes in Rrepo, =rrepo-mode= and =rrepo-installed-mode= and
-=rrepo-emacsn-mode= for the emacs configurations, and lastly a
-rrepo-category mode for a more verbose category listing. All modes are
-derived from the =tabulated-list-mode= and share it's keybindings. Rrepo
-mode uses the repository configuration name as the ID while Rrepo install
-mode uses the installation sub-directory as the ID. The functionality is nearly
-the same between the modes, although more prompting may be required
-depending upon the mode and the action.
+There is a keymap and four modes in Rrepo, =rrepo-mode= and
+ =rrepo-installed-mode= and =rrepo-emacsn-mode= for the emacs
+ configurations, and lastly a rrepo-category mode for a more verbose
+ category listing. All modes are derived from the =tabulated-list-mode=
+ and share it's keybindings. Rrepo mode uses the repository
+ configuration name as the ID while Rrepo install mode uses the
+ installation sub-directory as the ID. The functionality is nearly the
+ same between the modes, although more prompting may be required
+ depending upon the mode and the action.
 
 For instance running =ag= on a repository configuration that has multiple
 installs will require a prompt in =rrepo-mode= but in =rrepo-installed-mode=
@@ -855,6 +869,53 @@ there is clearly only the current choice.
 
 Switching between the three main modes is done with =v= and =E= to get to
 =rrepo-emacsn-mode=.
+
+*** The interactive map
+
+The keymap of interactive functions is set to the prefix defined in
+=rrepo-prefix-key=. Each of these functions will present a list of
+installed repos to select from as needed. Here are the keybindings.
+
+ - =n=
+    =rrepo-add-new=
+    Add a new repository configuration.
+
+ - =s=
+     =rrepo-vc-status-this-?=
+     Open Version control status, magit, or Dired
+
+ - =d=
+    =rrepo-dired-this-?=
+    Open Dired on the chosen repository.
+
+ - =e=
+    =rrepo-eshell-this-?=
+    Open an Eshell session in the chosen repository.
+
+ - =a=
+     =rrepo-ag-this-?=
+     Search the chosen repository
+
+ - =r=
+    =rrepo-run-emacs=
+    Run Emacs on the current repostory if it is an Emacs configuration.
+
+ - =R=
+    =rrepo-readme->pkg-texi-this-?=
+    Convert the Readme.org into a texi file named after the repository.
+
+ - =u=
+    =rrepo-update-this-?=
+    Run the repositories update configuration.
+
+ - =D=
+    =rrepo-update-dev=
+    Run the dev installation update.
+
+ - =S=
+    =rrepo-update-stable=
+    Run the stable installation update.
+
 
 *** The rrepo-mode
 

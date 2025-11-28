@@ -211,7 +211,7 @@
 ;; - `rrepo-dired-this-?'     - Open Dired
 ;; - `rrepo-eshell-this-?'    - Open an eshell
 ;; - `rrepo-ag-this-?'        - Search a repository with Ag.
-;; - `rrepo-run-emacsn'       - Run Emacs on an Emacs configuration repository.
+;; - `rrepo-run-emacs'        - Run Emacs on an Emacs configuration repository.
 ;; - `rrepo-update-this-?'    - Run the repository's update command.
 
 ;; Emacs Lisp Packages
@@ -546,6 +546,27 @@ Has no affect on rrepo-emacsn mode.")
 (require 'package-build)
 (require 'package-recipe-mode)
 (require 'ox-texinfo)
+
+(defvar rrepo-prefix-key "C-c C-r"
+  "Prefix key for a rrepo keymap.")
+
+(defvar-keymap rrepo-map
+  :doc "A keymap of Rrepo actions."
+  :name "Rrepo"
+  "n" #'rrepo-add-new
+  "i" #'rrepo-init-new-repo
+  "s" #'rrepo-vc-status-this-?
+  "d" #'rrepo-dired-this-?
+  "e" #'rrepo-eshell-this-?
+  "a" #'rrepo-ag-this-?
+  "r" #'rrepo-run-emacs
+  "u" #'rrepo-update-this-?
+  "D" #'rrepo-update-dev
+  "S" #'rrepo-update-stable)
+
+(when rrepo-prefix-key
+  (global-set-key (kbd rrepo-prefix-key) rrepo-map))
+
 
 ;;--------------------------------------------------------------------
 ;; Saving and loading the local data.
@@ -1484,6 +1505,17 @@ Will use INSTALL-ID instead if given."
    (list
     (completing-read "Repo to Update: " (rrepo-install-ids) nil t)))
   (rrepo-update-this install-id))
+
+(defun rrepo-update-stable ()
+  "Run the update command on the stable Emacs install."
+  (interactive)
+  (rrepo-update-this-? "stable"))
+
+(defun rrepo-update-dev ()
+  "Run the update command on the dev Emacs install."
+  (interactive)
+  (rrepo-update-this-? "dev"))
+
 
 (defun rrepo-update-this (&optional install-id)
   "Execute the update command for this configuration with INSTALL-ID."
@@ -2957,8 +2989,6 @@ Asks to build the package at the end. If yes a build is started."
 
           (message "C-c C-c to build this package."))))))
 
-
-
 (defun rrepo-byte-compile-checkdoc (file)
   "Byte-compile and checkdoc a FILE."
   (byte-compile-file file)
@@ -2975,6 +3005,11 @@ Uses INSTALL-ID if given. Operates within the current Emacs session."
      install-id install-path)
     (mapc #'rrepo-byte-compile-checkdoc (rrepo-get-el-files-in-repo install-path))) )
 
+(defun rrepo-readme->pkg-texi-this-? ()
+  "Convert Readme.org to texi in the current buffer's directory."
+  (interactive)
+  (rrepo-readme->pkg-texi-this (file-name-base default-directory)))
+
 (defun rrepo-readme->pkg-texi-this (&optional install-id)
   "Create a texi file named after the package from the README.org file.
 Uses INSTALL-ID to locate the repository if given."
@@ -2983,14 +3018,19 @@ Uses INSTALL-ID to locate the repository if given."
          (install-path (rrepo-installation-path install-id))
          (readme (file-name-concat install-path "README.org"))
          (readme-texi (file-name-concat install-path "README.texi"))
+         (readme-buffer (get-buffer readme))
          (texi-name (file-name-concat
                      install-path
                      (concat (file-name-base install-path) ".texi"))))
+
     (if (f-file? readme)
         (with-current-buffer (find-file readme)
+          (when readme-buffer
+            (if (yes-or-no-p "README.org is not saved. Save it ? ")
+                (save-buffer)))
           (message "Rrepo: Converting %s to texi" readme)
           (org-texinfo-export-to-texinfo)
-          (kill-buffer)
+          (when (not readme-buffer) (kill-buffer))
           (rename-file readme-texi texi-name t))
       (message "Rrepo: Expecting to find a readme file. %s." readme))))
 
@@ -3057,7 +3097,7 @@ a package header."
    "(package-install-selected-packages t)\n"))
 
 (defun rrepo-batch-compile-path ()
-  "Runtime concatenation of rrepo-home and the rrepo-test-directory."
+  "Runtime concatenation of `rrepo-home' and the `rrepo-test-directory'."
   (expand-file-name rrepo-test-directory rrepo-home))
 
 (defun rrepo-make-test-init-el (package-list)

@@ -90,6 +90,7 @@ Stable, dev and test
 
 The modes
 
+* The interactive map::
 * The rrepo-mode::
 * The rrepo-mode commands::
 * The rrepo-emacsn-mode::
@@ -789,11 +790,20 @@ with no @samp{?}. They have nice behavior when invoked interactively from @samp{
 or a keybinding. If needed they will present a list of installed
 repositories to act upon.
 
+Interactive functions which require selection from the entire list of
+uninstalled repos have been avoided. Still, this function deserves
+special mention for the ease that it brings to creating new projects.
+
+@itemize
+@item
+@samp{repo-init-new-repo}      - Create and initialize a new repository from nothing.
+@end itemize
+
+All of these functions are interactive and work well from keybinds.
+
 @itemize
 @item
 @samp{rrepo-add-new}             - Add a new repo with a name, url, and description.
-@item
-@samp{repo-init-new-repo}      - Create and initialize a new repository from nothing.
 @item
 @samp{rrepo-vc-status-this-?} - Open magit-status, vc-dir or Dired.
 @item
@@ -803,9 +813,16 @@ repositories to act upon.
 @item
 @samp{rrepo-ag-this-?}             - Search a repository with Ag.
 @item
-@samp{rrepo-run-emacsn}        - Run Emacs on a configuration repository with debug.
+@samp{rrepo-run-emacs}          - Run Emacs on a Emacs configuration repository with debug.
 @item
 @samp{rrepo-update-this-?}     - Run the repository's update command.
+@item
+@samp{rrepo-readme->pkg-texi-this-?} - Convert the Readme.org in the current
+default directory into a texi file named after the repository.
+
+A keymap, @samp{rrepo-map}, is available with keybindings to these functions.
+By default it is bound to @samp{C-c C-r} but can be changed or removed by setting or
+unsetting @samp{rrepo-prefix-key}.
 @end itemize
 
 @node Emacs Lisp Packages
@@ -1135,14 +1152,15 @@ clone for the 'dev' and 'test' installations.
 @node The modes
 @section The modes
 
-There are four modes in Rrepo, @samp{rrepo-mode} and @samp{rrepo-installed-mode} and
-@samp{rrepo-emacsn-mode} for the emacs configurations, and lastly a
-rrepo-category mode for a more verbose category listing. All modes are
-derived from the @samp{tabulated-list-mode} and share it's keybindings. Rrepo
-mode uses the repository configuration name as the ID while Rrepo install
-mode uses the installation sub-directory as the ID@. The functionality is nearly
-the same between the modes, although more prompting may be required
-depending upon the mode and the action.
+There is a keymap and four modes in Rrepo, @samp{rrepo-mode} and
+ @samp{rrepo-installed-mode} and @samp{rrepo-emacsn-mode} for the emacs
+ configurations, and lastly a rrepo-category mode for a more verbose
+ category listing. All modes are derived from the @samp{tabulated-list-mode}
+ and share it's keybindings. Rrepo mode uses the repository
+ configuration name as the ID while Rrepo install mode uses the
+ installation sub-directory as the ID@. The functionality is nearly the
+ same between the modes, although more prompting may be required
+ depending upon the mode and the action.
 
 For instance running @samp{ag} on a repository configuration that has multiple
 installs will require a prompt in @samp{rrepo-mode} but in @samp{rrepo-installed-mode}
@@ -1152,6 +1170,7 @@ Switching between the three main modes is done with @samp{v} and @samp{E} to get
 @samp{rrepo-emacsn-mode}.
 
 @menu
+* The interactive map::
 * The rrepo-mode::
 * The rrepo-mode commands::
 * The rrepo-emacsn-mode::
@@ -1161,6 +1180,65 @@ Switching between the three main modes is done with @samp{v} and @samp{E} to get
 * The rrepo-category-mode::
 * The rrepo-category-mode commands::
 @end menu
+
+@node The interactive map
+@subsection The interactive map
+
+The keymap of interactive functions is set to the prefix defined in
+@samp{rrepo-prefix-key}. Each of these functions will present a list of
+installed repos to select from as needed. Here are the keybindings.
+
+@itemize
+@item
+@samp{n}
+@samp{rrepo-add-new}
+Add a new repository configuration.
+
+@item
+@samp{s}
+@samp{rrepo-vc-status-this-?}
+Open Version control status, magit, or Dired
+
+@item
+@samp{d}
+@samp{rrepo-dired-this-?}
+Open Dired on the chosen repository.
+
+@item
+@samp{e}
+@samp{rrepo-eshell-this-?}
+Open an Eshell session in the chosen repository.
+
+@item
+@samp{a}
+@samp{rrepo-ag-this-?}
+Search the chosen repository
+
+@item
+@samp{r}
+@samp{rrepo-run-emacs}
+Run Emacs on the current repostory if it is an Emacs configuration.
+
+@item
+@samp{R}
+@samp{rrepo-readme->pkg-texi-this-?}
+Convert the Readme.org into a texi file named after the repository.
+
+@item
+@samp{u}
+@samp{rrepo-update-this-?}
+Run the repositories update configuration.
+
+@item
+@samp{D}
+@samp{rrepo-update-dev}
+Run the dev installation update.
+
+@item
+@samp{S}
+@samp{rrepo-update-stable}
+Run the stable installation update.
+@end itemize
 
 @node The rrepo-mode
 @subsection The rrepo-mode
