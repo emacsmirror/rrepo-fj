@@ -3070,6 +3070,7 @@ from the repository's URL."
         (with-current-buffer (find-file readme)
           (org-texinfo-export-to-texinfo)
           (rename-file readme-texi texi-name t)
+          (message "Rrepo: Created file: %s" texi-name)
           (if (not readme-buffer)
               (kill-buffer)
             (when (not (equal readme-buffer current-buffer))
