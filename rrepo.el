@@ -3028,21 +3028,24 @@ Uses INSTALL-ID to locate the repository if given."
          (readme (file-name-concat install-path "README.org"))
          (readme-texi (file-name-concat install-path "README.texi"))
          (readme-buffer (find-buffer-visiting readme))
+         (current-buffer (current-buffer))
          (texi-name (file-name-concat
                      install-path
                      (concat (file-name-base install-path) ".texi"))))
-    
+
     (when (and readme-buffer
-               (buffer-modified-p readme-buffer)
-               (if (yes-or-no-p "README.org is not saved. Save it ? ")
-                   (save-buffer))))
-    
+               (buffer-modified-p readme-buffer))
+      (if (yes-or-no-p "README.org is not saved. Save it ? ")
+          (save-buffer)))
+
     (if (f-file? readme)
         (with-current-buffer (find-file readme)
           (org-texinfo-export-to-texinfo)
           (rename-file readme-texi texi-name t)
-          (if (not readme-buffer) (kill-buffer)
-            (previous-buffer)))
+          (if (not readme-buffer)
+              (kill-buffer)
+            (when (not (equal readme-buffer current-buffer))
+              (previous-buffer))))
       (message "Rrepo: Expecting to find a readme file. %s." readme))))
 
 (defun rrepo-get-package-requirements (el-file)
