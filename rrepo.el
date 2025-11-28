@@ -571,10 +571,10 @@ Has no affect on rrepo-emacsn mode.")
   "r" #'rrepo-readme->pkg-texi-here
   "s" #'rrepo-vc-status-this-?
   "u" #'rrepo-update-this-?
-  "e d" #'rrepo-update-dev
-  "e r" #'rrepo-run-emacs
-  "e s" #'rrepo-update-stable
-  "e t" #'rrepo-run-fresh-test)
+  "E d" #'rrepo-update-dev
+  "E r" #'rrepo-run-emacs
+  "E s" #'rrepo-update-stable
+  "E t" #'rrepo-run-fresh-test)
 
 (when rrepo-prefix-key
   (global-set-key (kbd rrepo-prefix-key) rrepo-map))
@@ -2718,13 +2718,13 @@ Uses the repo at the current position if NAME is not given."
   (interactive)
   (let* ((name (rrepo-get-id name))
          (category (rrepo-get-attr-from-named name :category)))
-    
+
     (if (equal category 'Emacsn)
         (when (yes-or-no-p
                (format
                 "Do you really want to create fresh stable,
 dev installations using %s ?" name))
-          
+
           (rrepo-set-default name)
           (rrepo-replace-defaults))
       (message "Setting Defaults is only valid for Emacs configuration repos."))))

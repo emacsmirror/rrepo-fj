@@ -36,7 +36,7 @@ Rrepo:  A repository manager.
 * Overview::
 * Access methods, installation and status: Access methods installation and status. 
 * Useful interactive functions::
-* Emacs Lisp Packages::
+* Emacs Lisp Package::
 * Creating a Fresh New Repository::
 * Stable, dev and test: Stable dev and test. 
 * The modes::
@@ -73,7 +73,7 @@ Access methods, installation and status
 * Your personal data file.: Your personal data file. 
 * Rrepo variables to care about::
 
-Emacs Lisp Packages
+Emacs Lisp Package
 
 * Byte-compile and checkdoc everything::
 * Byte-compile everything, in a pure Emacs.: Byte-compile everything in a pure Emacs. 
@@ -151,7 +151,7 @@ Packages when preparing to submit to Melpa.
 * Overview::
 * Access methods, installation and status: Access methods installation and status. 
 * Useful interactive functions::
-* Emacs Lisp Packages::
+* Emacs Lisp Package::
 * Creating a Fresh New Repository::
 * Stable, dev and test: Stable dev and test. 
 * The modes::
@@ -813,20 +813,40 @@ All of these functions are interactive and work well from keybinds.
 @item
 @samp{rrepo-ag-this-?}             - Search a repository with Ag.
 @item
-@samp{rrepo-run-emacs}          - Run Emacs on a Emacs configuration repository with debug.
+@samp{rrepo-run-emacs}          - Run Emacs on a Emacs configuration repository
+with debug.
 @item
-@samp{rrepo-update-this-?}     - Run the repository's update command.
+@samp{rrepo-update-this-?}      - Run the repository's update command.
 @item
-@samp{rrepo-readme->pkg-texi-this-?} - Convert the Readme.org in the current
-default directory into a texi file named after the repository.
+@samp{rrepo-run-fresh-test}     - Run a fresh clone and test of the default
+emacs config.
+@item
+@samp{rrepo-update-dev}         - Run the update on the dev install  of the
+default emacs config.
+@item
+@samp{rrepo-update-stable}     - Run the update on the stable install  of the
+default emacs config.
+@item
+@samp{rrepo-readme->pkg-texi-here} - Convert the README.org in the current
+@samp{default-directory} into a texi file named after the repository.
+@end itemize
+
+In the case of @samp{rrepo-readme-pkg-texi-here}, I found that I was working in
+the project, perhaps on the README file, but possibly somewhere else
+within the project, probably in the @samp{magit} buffer when I realized that I
+needed to run the conversion. This function will work from there, or
+anywhere else within the root @samp{default-directory} of the project.
+
+The function uses the base name of the @samp{default-directory} to identify the
+repository installation record, then the repository configuration to get
+the repository URL to find the name it should use for the texi file.
 
 A keymap, @samp{rrepo-map}, is available with keybindings to these functions.
 By default it is bound to @samp{C-c C-r} but can be changed or removed by setting or
 unsetting @samp{rrepo-prefix-key}.
-@end itemize
 
-@node Emacs Lisp Packages
-@section Emacs Lisp Packages
+@node Emacs Lisp Package
+@section Emacs Lisp Package
 
 These functions address some small pain points when eliminating warnings
 and errors in Emacs Lisp code, Keeping the readme and the texi file in sync,
@@ -1187,17 +1207,13 @@ Switching between the three main modes is done with @samp{v} and @samp{E} to get
 The keymap of interactive functions is set to the prefix defined in
 @samp{rrepo-prefix-key}. Each of these functions will present a list of
 installed repos to select from as needed. Here are the keybindings.
+In case of mnemonic conflicts the least common action is Capitalized.
 
 @itemize
 @item
-@samp{n}
-@samp{rrepo-add-new}
-Add a new repository configuration.
-
-@item
-@samp{s}
-@samp{rrepo-vc-status-this-?}
-Open Version control status, magit, or Dired
+@samp{a}
+@samp{rrepo-ag-this-?}
+Search the chosen repository
 
 @item
 @samp{d}
@@ -1210,19 +1226,20 @@ Open Dired on the chosen repository.
 Open an Eshell session in the chosen repository.
 
 @item
-@samp{a}
-@samp{rrepo-ag-this-?}
-Search the chosen repository
+@samp{n}
+@samp{rrepo-add-new}
+Add a new repository configuration.
 
 @item
 @samp{r}
-@samp{rrepo-run-emacs}
-Run Emacs on the current repostory if it is an Emacs configuration.
+@samp{rrepo-readme->pkg-texi-here}
+Convert the Readme.org into a texi file named after the repository works in
+the current default directory.
 
 @item
-@samp{R}
-@samp{rrepo-readme->pkg-texi-this-?}
-Convert the Readme.org into a texi file named after the repository.
+@samp{s}
+@samp{rrepo-vc-status-this-?}
+Open Version control status, magit, or Dired
 
 @item
 @samp{u}
@@ -1230,14 +1247,24 @@ Convert the Readme.org into a texi file named after the repository.
 Run the repositories update configuration.
 
 @item
-@samp{D}
+@samp{E d}
 @samp{rrepo-update-dev}
 Run the dev installation update.
 
 @item
-@samp{S}
+@samp{E r}
+@samp{rrepo-run-emacs}
+Run Emacs on the current repostory if it is an Emacs configuration.
+
+@item
+@samp{E s}
 @samp{rrepo-update-stable}
 Run the stable installation update.
+
+@item
+@samp{E t}
+@samp{rrepo-run-fresh-test}
+Clone a fresh default Emacs repository and run a smoke test.
 @end itemize
 
 @node The rrepo-mode

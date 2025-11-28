@@ -923,19 +923,19 @@ In case of mnemonic conflicts the least common action is Capitalized.
     =rrepo-update-this-?=
     Run the repositories update configuration.
 
- - =e d=
+ - =E d=
     =rrepo-update-dev=
     Run the dev installation update.
 
- - =e r=
+ - =E r=
     =rrepo-run-emacs=
     Run Emacs on the current repostory if it is an Emacs configuration.
 
- - =e s=
+ - =E s=
     =rrepo-update-stable=
     Run the stable installation update.
 
- - =e t=
+ - =E t=
     =rrepo-run-fresh-test=
     Clone a fresh default Emacs repository and run a smoke test.
 
