@@ -3005,10 +3005,19 @@ Uses INSTALL-ID if given. Operates within the current Emacs session."
      install-id install-path)
     (mapc #'rrepo-byte-compile-checkdoc (rrepo-get-el-files-in-repo install-path))) )
 
+(defun rrepo-real-file-name-base (path)
+  "Return the filename base of PATH even if it ends with /."
+  (file-name-base
+   (if (equal "/"
+              (substring path (1-(length path)) (length path) ))
+       (substring path 0 (1- (length path)))
+     path)))
+
 (defun rrepo-readme->pkg-texi-this-? ()
   "Convert Readme.org to texi in the current buffer's directory."
   (interactive)
-  (rrepo-readme->pkg-texi-this (file-name-base default-directory)))
+  (rrepo-readme->pkg-texi-this
+   (rrepo-real-file-name-base default-directory)))
 
 (defun rrepo-readme->pkg-texi-this (&optional install-id)
   "Create a texi file named after the package from the README.org file.
@@ -3018,20 +3027,22 @@ Uses INSTALL-ID to locate the repository if given."
          (install-path (rrepo-installation-path install-id))
          (readme (file-name-concat install-path "README.org"))
          (readme-texi (file-name-concat install-path "README.texi"))
-         (readme-buffer (get-buffer readme))
+         (readme-buffer (find-buffer-visiting readme))
          (texi-name (file-name-concat
                      install-path
                      (concat (file-name-base install-path) ".texi"))))
-
+    
+    (when (and readme-buffer
+               (buffer-modified-p readme-buffer)
+               (if (yes-or-no-p "README.org is not saved. Save it ? ")
+                   (save-buffer))))
+    
     (if (f-file? readme)
         (with-current-buffer (find-file readme)
-          (when readme-buffer
-            (if (yes-or-no-p "README.org is not saved. Save it ? ")
-                (save-buffer)))
-          (message "Rrepo: Converting %s to texi" readme)
           (org-texinfo-export-to-texinfo)
-          (when (not readme-buffer) (kill-buffer))
-          (rename-file readme-texi texi-name t))
+          (rename-file readme-texi texi-name t)
+          (if (not readme-buffer) (kill-buffer)
+            (previous-buffer)))
       (message "Rrepo: Expecting to find a readme file. %s." readme))))
 
 (defun rrepo-get-package-requirements (el-file)
