@@ -327,6 +327,16 @@
   (:update-cmd . "make update-all")
   (:description . "Zenies Evil Meow, Persp, Topics, Popper.")
   (:note . "Lots of display-buffer-alist. Grid select, gs-buf."))
+ ((:name . Zis-macs)
+  (:url . "https://codeberg.org/ZeniesQis/Zis-macs.git")
+  (:type . personal)
+  (:status . works)
+  (:category . Emacsn)
+  (:clone-backend . Git)
+  (:install-cmd . "make install")
+  (:update-cmd . "make update-all")
+  (:description . "Zenies Configurable Emacs")
+  (:note . "Lots of display-buffer-alist. Evil-Meow, Perspective Topic, Grid select, gs-buf."))
  
  ;; From Emacs Wiki could be very old.
  ;; I didn't add any of them older than 4 years old. - 01/09/2025

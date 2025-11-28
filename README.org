@@ -559,16 +559,33 @@ All of these functions are interactive and work well from keybinds.
 - =rrepo-dired-this-?=        - Open Dired
 - =rrepo-eshell-this-?=       - Open an eshell
 - =rrepo-ag-this-?=             - Search a repository with Ag.
-- =rrepo-run-emacs=          - Run Emacs on a Emacs configuration repository with debug.
-- =rrepo-update-this-?=     - Run the repository's update command.
-- =rrepo-readme->pkg-texi-this-?= - Convert the Readme.org in the current
-  default directory into a texi file named after the repository.
+- =rrepo-run-emacs=          - Run Emacs on a Emacs configuration repository
+  with debug.
+- =rrepo-update-this-?=      - Run the repository's update command.
+- =rrepo-run-fresh-test=     - Run a fresh clone and test of the default
+  emacs config.
+- =rrepo-update-dev=         - Run the update on the dev install  of the
+  default emacs config.
+- =rrepo-update-stable=     - Run the update on the stable install  of the
+  default emacs config.
+- =rrepo-readme->pkg-texi-here= - Convert the README.org in the current
+  =default-directory= into a texi file named after the repository.
 
-  A keymap, =rrepo-map=, is available with keybindings to these functions.
-  By default it is bound to =C-c C-r= but can be changed or removed by setting or
-  unsetting =rrepo-prefix-key=.
+In the case of =rrepo-readme-pkg-texi-here=, I found that I was working in
+the project, perhaps on the README file, but possibly somewhere else
+within the project, probably in the =magit= buffer when I realized that I
+needed to run the conversion. This function will work from there, or
+anywhere else within the root =default-directory= of the project.
 
-** Emacs Lisp Packages
+The function uses the base name of the =default-directory= to identify the
+repository installation record, then the repository configuration to get
+the repository URL to find the name it should use for the texi file.
+
+A keymap, =rrepo-map=, is available with keybindings to these functions.
+By default it is bound to =C-c C-r= but can be changed or removed by setting or
+unsetting =rrepo-prefix-key=.
+
+** Emacs Lisp Package
 
 These functions address some small pain points when eliminating warnings
 and errors in Emacs Lisp code, Keeping the readme and the texi file in sync,
@@ -875,14 +892,11 @@ Switching between the three main modes is done with =v= and =E= to get to
 The keymap of interactive functions is set to the prefix defined in
 =rrepo-prefix-key=. Each of these functions will present a list of
 installed repos to select from as needed. Here are the keybindings.
+In case of mnemonic conflicts the least common action is Capitalized.
 
- - =n=
-    =rrepo-add-new=
-    Add a new repository configuration.
-
- - =s=
-     =rrepo-vc-status-this-?=
-     Open Version control status, magit, or Dired
+ - =a=
+     =rrepo-ag-this-?=
+     Search the chosen repository
 
  - =d=
     =rrepo-dired-this-?=
@@ -892,29 +906,38 @@ installed repos to select from as needed. Here are the keybindings.
     =rrepo-eshell-this-?=
     Open an Eshell session in the chosen repository.
 
- - =a=
-     =rrepo-ag-this-?=
-     Search the chosen repository
+ - =n=
+    =rrepo-add-new=
+    Add a new repository configuration.
 
  - =r=
-    =rrepo-run-emacs=
-    Run Emacs on the current repostory if it is an Emacs configuration.
-
- - =R=
-    =rrepo-readme->pkg-texi-this-?=
-    Convert the Readme.org into a texi file named after the repository.
+    =rrepo-readme->pkg-texi-here=
+    Convert the Readme.org into a texi file named after the repository works in
+    the current default directory.
+    
+ - =s=
+     =rrepo-vc-status-this-?=
+     Open Version control status, magit, or Dired
 
  - =u=
     =rrepo-update-this-?=
     Run the repositories update configuration.
 
- - =D=
+ - =e d=
     =rrepo-update-dev=
     Run the dev installation update.
 
- - =S=
+ - =e r=
+    =rrepo-run-emacs=
+    Run Emacs on the current repostory if it is an Emacs configuration.
+
+ - =e s=
     =rrepo-update-stable=
     Run the stable installation update.
+
+ - =e t=
+    =rrepo-run-fresh-test=
+    Clone a fresh default Emacs repository and run a smoke test.
 
 
 *** The rrepo-mode

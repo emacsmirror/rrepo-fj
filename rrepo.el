@@ -207,12 +207,23 @@
 ;; name, will present a list of installed repositories to act upon.
 
 ;; - `rrepo-add-new'          - Add a new repository configuration.
-;; - `rrepo-vc-status-this-?' - Open magit-status, vc-dir or Dired.
+;; - `rrepo-ag-this-?'        - Search a repository with Ag.
 ;; - `rrepo-dired-this-?'     - Open Dired
 ;; - `rrepo-eshell-this-?'    - Open an eshell
-;; - `rrepo-ag-this-?'        - Search a repository with Ag.
-;; - `rrepo-run-emacs'        - Run Emacs on an Emacs configuration repository.
+;; - `rrepo-vc-status-this-?' - Open magit-status, vc-dir or Dired.
 ;; - `rrepo-update-this-?'    - Run the repository's update command.
+;; - `rrepo-run-emacs'        - Run Emacs on an Emacs configuration repository.
+;; - `rrepo-readme-pkg-texi-here' - Convert the README.org into
+;;                             <package-name>.texi.
+;; - `rrepo-run-fresh-test'       - Get a fresh clone of the default Emacs
+;;                             configuration and run a smoke test.
+;; - `rrepo-update-dev'     - Run the update command on the default
+;;                       dev installation..
+;; - `rrepo-update-stable'  - Run the update command on the default
+;;                       stable installation.
+
+;; These are all in the keymap `rrepo-map'. The prefix key for the map is defined
+;; in the variable `rrepo-prefix-key'
 
 ;; Emacs Lisp Packages
 ;;
@@ -535,6 +546,9 @@ Has no affect on rrepo-emacsn mode.")
   "The category of repositories to not show.
 Has no affect on rrepo-emacsn mode.")
 
+(defvar rrepo-prefix-key "C-c C-r"
+  "Prefix key for a rrepo keymap.")
+
 (require 'tabulated-list)
 (require 'map)
 (require 'f)
@@ -547,22 +561,20 @@ Has no affect on rrepo-emacsn mode.")
 (require 'package-recipe-mode)
 (require 'ox-texinfo)
 
-(defvar rrepo-prefix-key "C-c C-r"
-  "Prefix key for a rrepo keymap.")
-
 (defvar-keymap rrepo-map
   :doc "A keymap of Rrepo actions."
   :name "Rrepo"
-  "n" #'rrepo-add-new
-  "i" #'rrepo-init-new-repo
-  "s" #'rrepo-vc-status-this-?
+  "a" #'rrepo-ag-this-?
   "d" #'rrepo-dired-this-?
   "e" #'rrepo-eshell-this-?
-  "a" #'rrepo-ag-this-?
-  "r" #'rrepo-run-emacs
+  "n" #'rrepo-add-new
+  "r" #'rrepo-readme->pkg-texi-here
+  "s" #'rrepo-vc-status-this-?
   "u" #'rrepo-update-this-?
-  "D" #'rrepo-update-dev
-  "S" #'rrepo-update-stable)
+  "e d" #'rrepo-update-dev
+  "e r" #'rrepo-run-emacs
+  "e s" #'rrepo-update-stable
+  "e t" #'rrepo-run-fresh-test)
 
 (when rrepo-prefix-key
   (global-set-key (kbd rrepo-prefix-key) rrepo-map))
@@ -1128,6 +1140,17 @@ Configurations exist."
     (progn
       (message "No configurations are installed.")
       nil)))
+
+(defun rrepo-categories-of-installations ()
+  "Return a list of installed categories."
+  (delete-dups (mapcar 'caddr rrepo-installations)))
+
+(defun rrepo-installations-in-category (category)
+  "Return a list of rrepo installation names in CATEGORY."
+  (mapcar 'car
+          (seq-filter (lambda (installation)
+                        (equal category (caddr installation)))
+                      rrepo-installations)))
 
 ;;--------------------------------------------------------------------
 ;; The Rrepo Buffer and mode
@@ -3013,15 +3036,20 @@ Uses INSTALL-ID if given. Operates within the current Emacs session."
        (substring path 0 (1- (length path)))
      path)))
 
-(defun rrepo-readme->pkg-texi-this-? ()
-  "Convert Readme.org to texi in the current buffer's directory."
+(defun rrepo-readme->pkg-texi-here ()
+  "Convert Readme.org to texi in the current buffer's directory.
+It is only necessary to be in the working default directory where the
+README.org file can be found. The result will be a .texi file named
+after the base-name in the url from the repository's configuration."
   (interactive)
   (rrepo-readme->pkg-texi-this
    (rrepo-real-file-name-base default-directory)))
 
 (defun rrepo-readme->pkg-texi-this (&optional install-id)
   "Create a texi file named after the package from the README.org file.
-Uses INSTALL-ID to locate the repository if given."
+Uses INSTALL-ID to locate the repository if given. The README.org file
+for the project will be converted to a texi file named after the base-name
+from the repository's URL."
   (interactive)
   (let* ((install-id (rrepo-get-id install-id))
          (install-path (rrepo-installation-path install-id))
