@@ -89,6 +89,22 @@
 elpa/recipes is the usual place, so that packages are installed
 into your elpa directory. Expanded from `emacs-user-directory'")
 
+(defvar rrepo-test-directory "emacs-batch-compile"
+  "The test directory for running clean byte compiles on repositories.
+This directory will be placed under the `rrepo-home' directory.
+
+It will be created and destroyed as needed in order to create a clean
+Emacs environment with only the packages required by the Emacs Lisp
+repository. This will only exist to run a `batch-byte-compile' on the
+Emacs Lisp files in the repository.")
+
+(defvar rrepo-batch-test-command-format
+  "emacs --init-directory=%s -q --no-site-file -batch -l %s -f batch-byte-compile %s"
+  "An Emacs command to run to batch compile on the el files in a project.
+It requires three arguments, the init-directory, a file to load and a
+list of expanded file names. The `rrepo-test-directory' is created for a
+place where this command can be targeted.")
+
 (require 'rrepo)
 (require 'package-build)
 (require 'elpa-deploy)
