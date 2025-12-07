@@ -252,22 +252,24 @@ file for the build process."
 
         (message "C-c C-c to build this package.")))))
 
-
-;; Package build is particular. We write our recipe file
-;; without extension to the package-build-recipes-dir. which
-;; is usually emacs-user-directory/elpa/recipes. The recipe name becomes
-;; the package name. We then switch to that file in the buffer and let
-;; package-build have it's way. 
-
 ;;;###autoload
 (defun rrepo-elpa-package-build-current-recipe ()
   "Build archive for the recipe defined in the current buffer.
 
-Package build is particular. We write our recipe file
-without extension to the package-build-recipes-dir which
-is usually emacs-user-directory/elpa/recipes. The recipe name becomes
-the package name. We then switch to that file in the buffer and let
-package-build have it's way.
+This exists to improve the process of creating a recipe and
+building and installing a package. It keeps your recipe local
+to your package only copying it to the `package-build-recipes-dir'
+when building. Once there it can be rebuilt as desired.
+
+Come back here with `rrepo-elpa-package-recipe-mode' if changes are needed to
+keep everything in sync and up to date. Recalling this function does
+no harm,and will bring you to where you want to be.
+
+Package build is particular. We write our recipe file without extension
+to the package-build-recipes-dir which is usually
+`emacs-user-directory'/elpa/recipes. The recipe name becomes the package
+name. We then switch to that file in the buffer and let package-build
+have it's way.
 
 The original recipe file stays as package-name.recipe in the package.
 You can invoke rrepo-elpa-create-recipe again to visit it, and rebuild in the
@@ -275,7 +277,7 @@ case you need to make changes.
 
 There are of course, the usual package-build functions which act upon
 the recipes already saved in the recipes directory."
-  
+
   (interactive)
   (let* ((recipe-name (file-name-base
                        (file-name-sans-extension
