@@ -9,16 +9,31 @@ and even converting the Readme.org to <package-name>.texi.
 
 ** Introduction
 
-These are just functionalities that may or may not exist elsewhere.  But
-are not easy to use. The only existing tools that will byte compile an
-Elisp project in a pure emacs, with only requirements installed exist
-in CI tools outside of Emacs.  The Melpa recipe creator in =package-build=
-is not friendly nor flexible enough to be used in a nice way. It is increasingly
-common to see big mainstream packages that simply convert the package
-README.org to <package-name>.texi.
+These are just functionalities that may or may not exist elsewhere. If
+they are elsewhere, they are often obscure and not easy to use. The only
+existing tools that will byte compile an Elisp project in a pure emacs,
+with only requirements installed exist in CI tools outside of Emacs.
 
-Finally, if you only wish to deploy your package to your own elpa, that is
-easy to do. To make it public, simply put it on your static website.
+=Eask= and =Eldev= are probably the best known of these.
+
+The Melpa recipe creator in =package-build= is not friendly nor flexible
+enough to be used in a nice way. Rrepo knows everything needed to
+create a basic recipe. It knows the URL, so it knows where it is. It knows
+the URL so it knows the User and the name of the repo. Rrepo also
+knows what kind of repository it is.  If it is Git, Mercurial, or something
+else.  These are all the things a basic elpa recipe needs.
+
+It is increasingly common to see big
+mainstream packages that simply convert the package README.org to
+<package-name>.texi.  This package has a function that will find your
+Readme, and do that conversion for you.
+
+Hosting your own elpa is something that is increasingly appealing to
+many. It is a very easy thing to do once you read the massive amount of
+labyrinthian documentation on the subject, you might know what to do.
+The ironic thing is that it is incredibly easy. Here, it is a keystroke
+away.  You can easily have your own private elpa or make it public
+by putting a link to it on your static website, 
 
 These things are much easier to do within Rrepo because Rrepo knows
 the URL of your repository and it's installation directory. It knows the name
@@ -30,11 +45,10 @@ Rrepo does. Which is manage your repositories.
 
 These functions address some small pain points when eliminating warnings
 and errors in Emacs Lisp code, Keeping the readme and the texi file in sync,
-and finally, creating a recipe for submission to Melpa.
+and finally, creating a recipe for submission to nongnu elpa, elpa or Melpa.
 
 These functions came about specifically in relation to getting an Emacs
-Lisp package ship shape for Melpa. Only one is limited to =elp=, Emacs
-Lisp Package, type repositories. The other functions apply to any Emacs.
+Lisp package ship shape for Melpa.
 All of them are available under =P= in the =rrepo-installed-mode=.
 The best part is that it is no longer necessary to remember how to do
 each of these things.
@@ -91,9 +105,8 @@ The third function is =rrepo-create-recipe-for-this=. This function is
 modeled after =package-build-create-recipe= which is not particularly
 flexible or friendly in it's use or the parameters it provides.
 =rrepo-create-recipe-for-this= will use all the information it has to
-create a fully formed recipe, usually, without prompting. If you are
-using a 'non-forge' repository like Mercurial you'll have a question to
-answer. You will still find yourself in =recipe-mode= where you can build
+create a fully formed recipe  without prompting.
+You will find yourself in =recipe-mode= where you can build
 your package by answering yes or you can answer no and edit your recipe
 before continuing with =C-c C-c=.
 

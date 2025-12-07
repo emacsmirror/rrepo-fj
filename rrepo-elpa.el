@@ -3,7 +3,7 @@
 ;; Author: Erica Lina Qi (Zenie) <EricaLinaQi@posteo.com>
 ;; Copyright (C) 2025 Erica Lina Qi <EricaLinaQi@posteo.com>
 ;;
-;; Package-Requires: ((emacs "29.1") (f "0.0") (deploy-elpa "0.0")(package-build "4.0.0"))
+;; Package-Requires: ((emacs "29.1")(f "0.0")(elpa-deploy "0.0")(package-build "4.0.0"))
 ;; Keywords: git tools vc
 ;; URL: https://codeberg.org/ZeniesQis/rrepo-elpa.git
 ;; Version: 0.1
@@ -32,93 +32,161 @@
 ;;
 ;; Introduction:
 ;;
-;; There are three functions specifically related to `elp' type repositories.
-;; These are common actions if you are creating Emacs packages for Melpa/Elpa.
-;; Two of the functions are not limited to `elp' repositories, but are most
+;; There are a few functions specifically related to `elp' type repositories.
+;; These are common actions if you are creating Emacs packages for an ELPA.
+;; Some of the functions are not limited to `elp' repositories, but are most
 ;; likely to be used there.  All three functions are available under 'P' in
 ;; the rrepo-installed-mode. The best part is that it is no longer necessary
 ;; to remember how to do each of these things, or doing the little steps
 ;; necessary to do them.
 
-;; The first is `rrepo-compile-check-this' This will recursively
+;; The first is `rrepo-elpa-compile-checkdoc-this' This will recursively
 ;; `bytecompile' and `checkdoc' every .el file in the repository. This
 ;; is not special and it does it within the environment of your Emacs.
 ;; But it is very convenient for checking doc and compiler warnings. A
 ;; batch compile test will be more thorough.
 
-;; The second function was a small pain point for my workflow. The
-;; function `rrepo-readme->pkg-texi-this' is to convert the README.org of a
+;; The `rrepo-elpa-batch-compile' function searches all the el files in the repository
+;; to accumulate a Packages-required list. It then uses that list to create
+;; and invoke an Emacs instance with just those packages installed where it
+;; can then compile your entire package. This is an extreme way of checking
+;; that you have not missed a required package or that your programming
+;; environment is not fulfilling some need in your package.
+
+;; This function was a small pain point for my workflow. The
+;; function `rrepo-elpa-readme->pkg-texi-this' is to convert the README.org of a
 ;; project into a .texi file and rename it to the basename of the
 ;; repository's URL. It's not a lot, but remembering and doing it
-;; manually after every doc update is tedious.
+;; manually after every doc update is tedious. This is an easy way
+;; to provide an Emacs info manual for your package which seems to
+;; be increasing in popularity.
 ;;
-;; The third function is `rrepo-create-recipe-for-this'. This function is
-;; modeled after `package-build-create-recipe' which is not particularly
-;; flexible or friendly in it's use or the parameters it has.
+;; If you want to apply to Melpa the function you will need is
+;; `rrepo-elpa-create-recipe-for-this'. This function is modeled after
+;; `package-build-create-recipe' which is not particularly flexible or
+;; friendly in it's use or the parameters it has.
 ;; `rrepo-create-recipe-for-this' will use all the information it has to
 ;; create a fully formed recipe which in addition to doing the usual
 ;; recipe-mode buffer will write file to the repository named after the
 ;; basename of the repository. This file can be easily copied to your
 ;; Melpa fork for your pull-request.
 
+;; If you would like to deploy your package in your own ELPA, then all you
+;; need is `rrepo-elpa-deploy.' There is a variable, `rrepo-elpa-path' which should
+;; be set to where your archive is. Rrepo takes care of the rest.
+
 ;;; Code:
+
+(defvar rrepo-elpa-path "~/play/local-elpa"
+  "The path to your local Emacs Lisp Package Archive.")
 
 (require 'rrepo)
 (require 'package-build)
-(require 'package-recipe-mode)
+(require 'elpa-deploy)
 (require 'ox-texinfo)
 
-(bind-keys rrepo-map
-           :doc "A keymap of Rrepo actions."
-           :name "Rrepo"
-           "r" #'rrepo-readme->pkg-texi-here)
+;; Add to the Rrepo interactive function map.
+(bind-keys :map rrepo-map
+  "r" #'rrepo-readme->pkg-texi-here)
+
+;; Add to the Rrepo installed mode map.
+(bind-keys :map rrepo-installed-mode-map
+  "P r" #'rrepo-create-recipe-for-this
+  "P c" #'rrepo-compile-checkdoc-this
+  "P t" #'rrepo-readme->pkg-texi-this
+  "P b" #'rrepo-batch-compile-this)
 
 ;;----------------------------------------------------------------------
 ;; Package actions for ELP type repos.
 ;;----------------------------------------------------------------------
 
-;; Use lib-require to fill in the requirements.
+;; Use lib-require to fill in the requirements.  ???? Maybe ?
 
-;; FIXME We know if its mercurial. the clone backend will be hg.
-;; That leaves no choices that must be guessed about the fetcher.
+;; ---------------------------- A replacement for Package-build Recipe mode.
 
+;; Beyond Github, Gitlab, Codeberg and Sourcehut, only git and hg are
+;; supported. We have all of those answers. Git and Hg require a full
+;; repository URL, the others require a user-name/repo-name. PIA.
+;; package build should take the url and figure it out. Tempted to put
+;; git or hg and the url for everything. Something to test. what a waste
+;; of code.
 
-;; -----------------------------------------------------Recipe
+;; Test this. If it works, do it and forget that fetcher BS.
 
-(defun rrepo-elpa-diviner-fetcher (url)
-  "Figure out the package forge fetcher from the URL.
-Only looks at forge fetchers. If it is anything else
-the url is used and someone will need to edit their recipe
-to choose the fetcher."
+;; All a bit of extra work for nothing. They should do the
+;; extra work and let us give the full URL n'importe quoi.
+;; bad programming of package-build.
+;;
+;; Doing it here, for us.
+
+;;;###autoload
+(defvar rrepo-elpa-package-recipe-mode-map
+  (let ((map (make-sparse-keymap)))
+    (define-key map (kbd "C-c C-c") 'rrepo-elpa-package-build-current-recipe)
+    (define-key map (kbd "C-c C-n") 'rrepo-elpa-package-build-create-recipe)
+    map)
+  "Keymap for `rrepo-elpa-package-recipe-mode'.")
+
+;;;###autoload
+(if (fboundp 'lisp-data-mode) ; Since Emacs 28.1.
+    (define-derived-mode rrepo-elpa-package-recipe-mode lisp-data-mode "Melpa-Recipe"
+      "Major mode for buffers holding Melpa package recipes."
+      :group 'rrepo
+      (rrepo-elpa-package-recipe-mode--enable))
+  (define-derived-mode rrepo-elpa-package-recipe-mode emacs-lisp-mode "Melpa-Recipe"
+    "Major mode for buffers holding Melpa package recipes."
+    :group 'rrepo
+    (rrepo-elpa-package-recipe-mode--enable)))
+
+(defun rrepo-elpa-package-recipe-mode--enable ()
+  (setq-local package-build-recipes-dir default-directory)
+  (setq-local package-build-working-dir (expand-file-name "../working/"))
+  (setq-local package-build-archive-dir (expand-file-name "../packages/"))
+  (setq-local flycheck-checkers nil)
+  (setq-local indent-tabs-mode nil)
+  (setq-local require-final-newline t)
+  (add-hook 'before-save-hook #'whitespace-cleanup nil t)
+  (message "%s" (substitute-command-keys "\
+Use \\[rrepo-elpa-package-build-current-recipe] to build this recipe, \
+\\[rrepo-elpa-package-build-create-recipe] to create a new recipe")))
+
+(defun rrepo-elpa-diviner-fetcher (url clone-backend)
+  "Figure out the package forge fetcher.
+Use the URL,and the CLONE-BACKEND. A lot of work to makeup for a bad
+interface. Really only supports Git or Hg/Mercurial. The `forges' are
+Github, Gitlab, Codeberg and Sourcehut. For them, supply the name, if
+not, use clone-backend to determine if it is Git or Hg, nothing else is
+supported."
+
+  ;; Look for forge fetchers first. PIA.
+  ;; github, gitlab, codeberg, sourcehut.
   (let ((fetcher
          (car (seq-filter (lambda (fetcher)
                             (string-match (format "%s" fetcher) (downcase url)))
                           package-recipe--forge-fetchers))))
     (if fetcher
         fetcher
-      (intern (completing-read
-               "Fetcher: "
-               package-recipe--fetchers
-               nil t nil nil "github")))))
+      ;; Git ou HG est toute qui rest.
+      (cond
+       ((not clone-backend) 'git)
+       ((eq clone-backend 'Git) 'git)
+       ((eq clone-backend 'Hg) 'hg)
+       (t  "Invalid Repo type, only git or hg supported.")))))
 
-(defun rrepo-elpa-non-forge-fetchers ()
-  "Return a list of the non-forge package fetchers."
-  (seq-difference package-recipe--fetchers
-                  package-recipe--forge-fetchers))
-
-(defun rrepo-format-user-repo (url)
-  "From URL format a string with user/repo."
+(defun rrepo-elpa-format-user-repo (url)
+  "From URL format a string with user/repo.
+This exists solely for the `forge' fetchers. supply
+only the end of the URL."
   (let* ((parts (reverse (file-name-split
                           (cadr (string-split url ":")))))
          (repo (car parts))
          (user (cadr parts)))
     (format "%s/%s" user repo)))
 
-
-(defun rrepo-elpa-format-recipe (name  url)
+(defun rrepo-elpa-format-recipe (name  url clone-backend)
   "Format a package-build recipe.
-Uses the NAME and URL to format a recipe."
-  (let ((fetcher (rrepo-diviner-fetcher url)))
+Uses the NAME and URL and CLONE-BACKEND to format a recipe."
+  (let ((fetcher (rrepo-diviner-fetcher url clone-backend)))
     (concat
      (format "(%s\n" name)
      (format " :fetcher %s\n" fetcher)
@@ -126,6 +194,7 @@ Uses the NAME and URL to format a recipe."
          (format " :repo \"%s\")\n" (rrepo-elpa-format-user-repo url))
        (format " :url \"%s\")\n" url)))))
 
+;;;###autoload
 (defun rrepo-elpa-create-recipe-for-this (&optional install-id)
   "Make a package recipe for a repo.
 Use INSTALL-ID if given. Otherwise use the current install.
@@ -134,51 +203,115 @@ has no need to prompt for information. Creates a fully
 formed package recipe. Also saves the recipe in the current
 repository so that it may be used later for a pull request.
 
-Does no fail if the recipe already exists. It simply loads
-it rather than loading then writing it.
+The recipe buffer will be in rrepo-elpa-recipe-mode which is a very
+simple mode based on the package-build-recipe-mode. You can
+create a new recipe or build and maybe install the current one.
 
-Asks to build the package at the end. If yes a build is started."
+Does no fail if the recipe already exists. It simply loads
+it rather than over-writing it.
+
+Asks to build the package at the end. If yes a build is started.
+
+Otherwise, C-c C-c to build later. Invoking build writes the recipe
+to the the recipes directory without extension and switches to that
+file for the build process."
   (interactive)
   (let* ((install-id (rrepo-get-id install-id))
          (install-path (rrepo-installation-path install-id))
          (config (rrepo-install->config))
          (url (alist-get :url config))
+         (clone-backend (alist-get :clone-backend config))
          (type (alist-get :type config))
          (name (file-name-base url))
          (recipe-file (expand-file-name
                        name
                        package-build-recipes-dir))
 
-         (rrepo-recipe-file (file-name-concat install-path name))
-         (recipe (rrepo-elpa-format-recipe name url)))
+         (repo-recipe-file (file-name-concat
+                            install-path
+                            (concat name ".recipe")))
+
+         (recipe (rrepo-elpa-format-recipe name url clone-backend)))
 
     (if (not (equal type 'elp))
         (message
-         "Rrepo: Compile-check is only available for `elp' type repositories.")
+         "Rrepo-elpa: Recipe creation only available for `elp' type repositories.")
 
-      (progn
-        (with-temp-file rrepo-recipe-file
-          (insert recipe))
+      ;; don't fail, just reopen.
+      (with-current-buffer (find-file rrepo-recipe-file)
+        (if (file-exists-p recipe-file)
+            (message "Recipe already exists. Reopening")
+          (save-excursion
+            (insert recipe))))
 
-        ;; don't fail, just reopen.
-        (with-current-buffer (find-file recipe-file)
-          (if (file-exists-p recipe-file)
-              (message "Recipe already exists. Reopening")
-            (save-excursion
-              (insert recipe))))
+      ;; not sure I need to explicitly state this. TEST IT.
+      (rrepo-elpa-package-recipe-mode)
 
-        (if (y-or-n-p "Build this package ? ")
-            (package-build-current-recipe)
+      (if (y-or-n-p "Build this package ? ")
+          (rrepo-elpa-package-build-current-recipe)
 
-          (message "C-c C-c to build this package."))))))
+        (message "C-c C-c to build this package.")))))
+
+
+;; Package build is particular. We write our recipe file
+;; without extension to the package-build-recipes-dir. which
+;; is usually emacs-user-directory/elpa/recipes. The recipe name becomes
+;; the package name. We then switch to that file in the buffer and let
+;; package-build have it's way. 
+
+;;;###autoload
+(defun rrepo-elpa-package-build-current-recipe ()
+  "Build archive for the recipe defined in the current buffer.
+
+Package build is particular. We write our recipe file
+without extension to the package-build-recipes-dir which
+is usually emacs-user-directory/elpa/recipes. The recipe name becomes
+the package name. We then switch to that file in the buffer and let
+package-build have it's way.
+
+The original recipe file stays as package-name.recipe in the package.
+You can invoke rrepo-elpa-create-recipe again to visit it, and rebuild in the
+case you need to make changes.
+
+There are of course, the usual package-build functions which act upon
+the recipes already saved in the recipes directory."
+  
+  (interactive)
+  (let* ((recipe-name (file-name-base
+                       (file-name-sans-extension
+                        (buffer-file-name))))
+         (recipe-path (expand-file-name recipe-name
+                                        package-build-recipes-dir)))
+
+    (message "Writing Recipe to %s for package-build" recipe-path)
+    (write-region (point-min) (point-max) recipe-path))
+
+  (with-current-buffer (find-file recipe-path)
+    (check-parens)
+    (let ((name (file-name-nondirectory (buffer-file-name))))
+      (package-build-archive name t)
+      (let ((entry (assq (intern name) (package-build-archive-alist)))
+            (output-buffer-name "*package-build-archive-entry*"))
+        (with-output-to-temp-buffer output-buffer-name
+          (princ ";; Please check the following package descriptor.\n")
+          (princ ";; If the correct package description or dependencies are missing,\n")
+          (princ ";; then the source .el file is likely malformed, and should be fixed.\n")
+          (pp entry))
+        (with-current-buffer output-buffer-name
+          (if (fboundp 'lisp-data-mode) (lisp-data-mode) (emacs-lisp-mode))
+          (view-mode))
+        (when (y-or-n-p "Install new package? ")
+          (package-install-file (package-build--artifact-file entry)))))))
+
 
 ;;----------------------------------------------------Compile-checkdoc
 
-(defun rrepo-elpa-byte-compile-checkdoc (file)
+(defun rrepo-elpa-compile-checkdoc (file)
   "Byte-compile and checkdoc a FILE."
   (byte-compile-file file)
   (checkdoc-file file))
 
+;;;###autoload
 (defun rrepo-elpa-compile-checkdoc-this (&optional install-id)
   "Byte compile and checkdoc all Emacs Lisp files in the repository.
 Uses INSTALL-ID if given. Operates within the current Emacs session."
@@ -190,6 +323,9 @@ Uses INSTALL-ID if given. Operates within the current Emacs session."
      install-id install-path)
     (mapc #'rrepo-elpa-byte-compile-checkdoc (rrepo-get-el-files-in-repo install-path))) )
 
+
+;;----------------------------------------------------------Readme->Texi
+
 (defun rrepo-elpa-real-file-name-base (path)
   "Return the filename base of PATH even if it ends with /."
   (file-name-base
@@ -198,8 +334,7 @@ Uses INSTALL-ID if given. Operates within the current Emacs session."
        (substring path 0 (1- (length path)))
      path)))
 
-;;----------------------------------------------------------Readme->Texi
-
+;;;###autoload
 (defun rrepo-elpa-readme->pkg-texi-here ()
   "Convert Readme.org to texi in the current buffer's directory.
 It is only necessary to be in the working default directory where the
@@ -329,6 +464,7 @@ a package header."
         (insert
          (rrepo-elpa-make-pkg-init package-list))))))
 
+;;;###autoload
 (defun rrepo-elpa-batch-compile-this (&optional install-id)
   "Run a batch compile on the repository with INSTALL-ID.
 
