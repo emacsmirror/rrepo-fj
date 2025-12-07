@@ -83,6 +83,12 @@
 (defvar rrepo-elpa-pre-deploy-hook nil
   "Hooks to run before executing a deployment.")
 
+(defvar rrepo-elpa-recipe-path (expand-file-name "elpa/recipes"
+                                       user-emacs-directory)
+  "The path to where elpa recipes will be built and installed from.
+elpa/recipes is the usual place, so that packages are installed
+into your elpa directory. Expanded from `emacs-user-directory'")
+
 (require 'rrepo)
 (require 'package-build)
 (require 'elpa-deploy)
@@ -162,10 +168,7 @@ explicitly set to emacs-user-directory/elpa/recipes/.
 
 See, doc strings are good things. Why was this code allowed?"
 
-  (setq-local package-build-recipes-dir
-              (expand-file-name
-               (filename-concat elpa recipes)
-               user-emacs-directory))
+  (setq-local package-build-recipes-dir rrepo-elpa-recipe-path)
   (setq-local package-build-working-dir (expand-file-name "../working/"))
   (setq-local package-build-archive-dir (expand-file-name "../packages/"))
   (setq-local flycheck-checkers nil)

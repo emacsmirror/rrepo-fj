@@ -16,30 +16,102 @@ with only requirements installed exist in CI tools outside of Emacs.
 
 =Eask= and =Eldev= are probably the best known of these.
 
-The Melpa recipe creator in =package-build= is not friendly nor flexible
-enough to be used in a nice way. Rrepo knows everything needed to
-create a basic recipe. It knows the URL, so it knows where it is. It knows
-the URL so it knows the User and the name of the repo. Rrepo also
-knows what kind of repository it is.  If it is Git, Mercurial, or something
-else.  These are all the things a basic elpa recipe needs.
+*** Clean code.
 
-It is increasingly common to see big
-mainstream packages that simply convert the package README.org to
-<package-name>.texi.  This package has a function that will find your
-Readme, and do that conversion for you.
+It is desirable to have clean code. To enable this Rrepo-elpa provides
+two mechanisims. One is a simple checkdoc and byte-compile of
+all the =.el= files in the repository. The other is a byte-compile of
+the entire repository in a pure minimum Emacs instance.
 
-Hosting your own elpa is something that is increasingly appealing to
+**** Checkdoc & Byte compile
+
+Running =rrepo-elpa-compile-checkdoc-this= puts a batch of warnings and Errors
+where you can see them. Hopefully not too many.
+
+**** Batch byte-compile in a pure/minimal Emacs.
+
+Rrepo-elpa also provides a =batch-byte-compile= in a pure emacs instance.
+The function =rrepo-elpa-batch-compile-this= searches your repository for
+required packages and then builds an Emacs configuration with just those
+packages. It then does a =batch-byte-compile= of your repository with that Emacs
+instance. This may help find additional and unexpected dependency
+errors.
+
+**** Additional steps
+
+It is a good idea to run =checkdoc-current-buffer= and =whitespace-cleanup=
+as you work. Perhaps as a hook when you save. Check doc might be
+annoying. When done often, it never finds much or anything.
+
+#+begin_src emacs-lisp
+(add-hook 'after-save-hook #'whitespace-cleanup)
+(add-hook 'after-save-hook #'checkdoc-current-buffer)
+#+end_src
+
+=Checkdoc-current-buffer= is an easy way to keep your doc-strings in order.
+Byte-compile is where the warnings about their length come about.
+
+Problems with line length can be averted by using =auto-fill-mode= and
+also =M-q= which is usually a function that will reformat the current text
+block to fit. In =emacs-lisp-mode= it is usually =prog-fill-reindent-defun=.
+
+Another thing to do is turn on the whitespace line length indication. It
+might be annoying to some people. Things like =Nameless= can make lines
+seem shorter than they actually are. This will show when they really are
+longer despite appearances.
+
+#+begin-src emacs-lisp
+;;; highlight text beyond 80.
+(require 'whitespace)
+(setq whitespace-style '(face empty tabs lines-tail trailing))
+(setq whitespace-line-column 80) ;; Or whatever other column number.
+(global-whitespace-mode t)
+#+end-src
+
+*** Documentation
+
+It is important to have a manual of some sort with your package. Often
+this is a hand written .texi file named after the package. Texi is not
+hard to learn or write. But it is much easier to write in the comfort of Org.
+
+It is increasingly common to see big mainstream packages that simply
+convert the package's README.org to <package-name>.texi. This package has
+a function that will find your Readme, and do that conversion for you.
+
+*** Self Hosting
+
+Hosting your own ELPA is something that is increasingly appealing to
 many. It is a very easy thing to do once you read the massive amount of
 labyrinthian documentation on the subject, you might know what to do.
 The ironic thing is that it is incredibly easy. Here, it is a keystroke
 away.  You can easily have your own private elpa or make it public
-by putting a link to it on your static website, 
+by putting a link to it on your static website,
 
 These things are much easier to do within Rrepo because Rrepo knows
 the URL of your repository and it's installation directory. It knows the name
 of your actual repository regardless of it's installation directory. This all
 valuable information, easily known because of the context of what
-Rrepo does. Which is manage your repositories. 
+Rrepo does. Which is manage your repositories.
+
+*** Melpa Recipes
+
+Should you wish to apply to add your package to Melpa you will need
+to fork the Melpa repository on Github and do a pull request adding your
+package's recipe to to their repository. Rrepo-elpa will help you create
+your recipe and test it. It keeps it in your repository where it is easy to
+find so you can copy it.
+
+The Melpa recipe creator in =package-build= is not friendly nor flexible
+enough to be used in a nice way. Rrepo knows everything needed to
+create a basic recipe. It knows the URL, so it knows where it is. It knows
+the URL so it knows the account and the name of the repo. Rrepo also
+knows what kind of repository it is.  If it is Git, Mercurial, or something
+else.  These are all the things a basic elpa recipe needs. Melpa recipes
+only support Git and Mercurial.
+
+Rrepo-elpa has a replacement =rrepo-elpa-recipe-mode= which works much
+more nicley than =package-recipe-mode= that comes with =package-build=.
+
 
 ** Emacs Lisp Package
 
@@ -110,24 +182,37 @@ It then builds as normal. If you happen to create the recipe again, your
 current recipe will simply be opened. It is a super simple mode. This is
 a huge improvement to the the package-build version.
 
-The third function is =rrepo-create-recipe-for-this=. This function is
+The first function is =rrepo-create-recipe-for-this=. This function is
 modeled after =package-build-create-recipe= which is not particularly
 flexible or friendly in it's use or the parameters it provides.
 =rrepo-create-recipe-for-this= will use all the information it has to
-create a fully formed recipe without prompting. You will find yourself
-in =recipe-mode= where you can build your package by answering yes or you
-can answer no and edit your recipe before continuing with =C-c C-c=.
+create a fully formed recipe without prompting. The recipe file will
+be named after the base name of the repository.
 
-In addition to doing the usual =recipe-mode= buffer
-=rrepo-create-recipe-for-this= will also write a recipe file to the
-repository named after the basename of the repository. This file can be
-easily copied to your Melpa fork for your pull-request. The
-=package-build= system places all recipes in your =emacs-user-directory=
-=/elpa/recipes=. The =packag-build= system can reinstall them any time you
-ask, and if you try to create a new one of the same name it will
-complain and quit. If the same thing happens through Rrepo, It will just
-tell you that the recipe already exists and it will load it into
-=recipe-mode= where you can see it and re-install it if you like.
+You will find yourself in =recipe-mode= where you can save and build your
+package by answering yes or you can answer no and edit your recipe
+before continuing with =C-c C-c=. This will invoke
+=rrepo-elpa-build-current-recipe=.
+
+The build will cause your recipe to be saved, and also written to
+the =rrepo-elpa-recipe-path= without an extension.
+This is where it will be built from. The master copy of your recipe
+remains in your package with a =.recipe= extension.
+
+Recipe files do not have extensions because they become the name
+of the package. Be sure to remove the extension when you copy it
+to Melpa in preparation for your pull request.
+
+Rrepo-elpa has a setting which tells the package-build system where to
+build and install your recipes from. =rrepo-elpa-recipe-path= defaults
+to an expansion which puts it in in your =emacs-user-directory= =/elpa/recipes=.
+This is where  =package-build= puts recipes when they are created with
+package-build directly.
+
+The =package-build= system can reinstall your recipes any time you ask.
+if you recreate a recipe with Rrepo, It will just tell you that the recipe
+already exists and it will load it into =recipe-mode= where you can see it,
+edit it, and re-install it if you like.
 
 *** Deploy a package locally.
 
@@ -145,32 +230,32 @@ directory.
 
 The following commands are added to the =Rrepo-installed-mode= keymap.
 
-- =P r=
-  =rrepo-create-recipe-for-this=
-  Create a package recipe for this repository.
-
 - =P b=
-  =rrepo-batch-compile-this=
+  =rrepo-elpa-batch-compile-this=
    Byte compile an Emacs Lisp repository in batch using a pure Emacs
    configuration with only the required packages installed,.
 
 - =P c=
-  =rrepo-compile-check-this=
-   Compile and checkdoc the entire repository to check for warnings and errors.
+  =rrepo-elpa-compile-check-this=
+   Compile and checkdoc the entire repository to check for warnings and
+  errors.
+
+- =P d=
+  =rrepo-elpa-deploy-this=
+  Deploy an installed repository as an Emacs Lisp Package Archive locally.
+
+- =P r=
+  =rrepo-elpa-create-recipe-for-this=
+  Create a package recipe for this repository as used by Melpa.
 
 - =P t=
-  =rrepo-readme->pkg-texi-this=
+  =rrepo-elpa-readme->pkg-texi-this=
   Convert the README.org to <package-name>.texi
 
-- =f C=
-  =rrepo-clear-filters=
-  Unset the filter values for type and status to view the complete repository configuration list.
-
-o uninstall a repository use =u= to execute =rrepo-uninstall=.
 
 ** Epilogue
 
 These functions may or may not be useful to you. If you wish to create your own
 local Elpa from the code you write, this will certainly make that process easy.
 If you plan on submitting a package to Melpa these functions can help you with
-the technical aspects of dealing with Melpa. 
+the technical aspects of dealing with Melpa.
