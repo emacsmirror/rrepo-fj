@@ -132,7 +132,7 @@ tell you that the recipe already exists and it will load it into
 *** Deploy a package locally.
 
 Deploying a package is easy to do. This is simply an interface to
-the =deploy-elpa= package. It is very easy. Rrepo-elpa has a variable
+the =elpa-deploy= package. It is very easy. Rrepo-elpa has a variable
 =rrepo-elpa-path= which is where you would like your ELPA to be.
 Rrepo has the installation path to the repo, so that's about it.
 
