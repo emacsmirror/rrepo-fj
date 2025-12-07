@@ -80,6 +80,9 @@
 (defvar rrepo-elpa-path "~/play/local-elpa"
   "The path to your local Emacs Lisp Package Archive.")
 
+(defvar rrepo-elpa-pre-deploy-hook nil
+  "Hooks to run before executing a deployment.")
+
 (require 'rrepo)
 (require 'package-build)
 (require 'elpa-deploy)
@@ -139,7 +142,30 @@
     (rrepo-elpa-package-recipe-mode--enable)))
 
 (defun rrepo-elpa-package-recipe-mode--enable ()
-  (setq-local package-build-recipes-dir default-directory)
+  "I didn't write this, what it does should be obvious I guess.
+
+Its for setting up the recipe mode.
+
+The author certainly thought it was obvious. Sets a bunch of
+local variables for package-build. Adds a hook for whitespace
+cleanup and writes a message about building or creating a
+recipe. I suppose it's clear enough.
+
+Sets the package build working and archive directories, and
+the build recipies dir, which is clearly not correct to just
+be set to to the `default-directory', unless the `default-directory'
+was set correctly beforehand.
+
+Fixed from original package-build code:
+The build-recipes-dir is now
+explicitly set to emacs-user-directory/elpa/recipes/.
+
+See, doc strings are good things. Why was this code allowed?"
+
+  (setq-local package-build-recipes-dir
+              (expand-file-name
+               (filename-concat elpa recipes)
+               user-emacs-directory))
   (setq-local package-build-working-dir (expand-file-name "../working/"))
   (setq-local package-build-archive-dir (expand-file-name "../packages/"))
   (setq-local flycheck-checkers nil)
@@ -212,7 +238,7 @@ it rather than over-writing it.
 
 Asks to build the package at the end. If yes a build is started.
 
-Otherwise, C-c C-c to build later. Invoking build writes the recipe
+Otherwise it be built later. Invoking build writes the recipe
 to the the recipes directory without extension and switches to that
 file for the build process."
   (interactive)
@@ -266,7 +292,7 @@ keep everything in sync and up to date. Recalling this function does
 no harm,and will bring you to where you want to be.
 
 Package build is particular. We write our recipe file without extension
-to the package-build-recipes-dir which is usually
+to the `package-build-recipes-dir' which is usually
 `emacs-user-directory'/elpa/recipes. The recipe name becomes the package
 name. We then switch to that file in the buffer and let package-build
 have it's way.
@@ -284,6 +310,10 @@ the recipes already saved in the recipes directory."
                         (buffer-file-name))))
          (recipe-path (expand-file-name recipe-name
                                         package-build-recipes-dir)))
+
+    (when (buffer-modified-p)
+      (message "Saving buffer before copy to recipes directory.")
+      (save-buffer))
 
     (message "Writing Recipe to %s for package-build" recipe-path)
     (write-region (point-min) (point-max) recipe-path))
@@ -304,7 +334,6 @@ the recipes already saved in the recipes directory."
           (view-mode))
         (when (y-or-n-p "Install new package? ")
           (package-install-file (package-build--artifact-file entry)))))))
-
 
 ;;----------------------------------------------------Compile-checkdoc
 
@@ -500,6 +529,25 @@ Lisp files in the repository."
                         (rrepo-elpa-get-el-files-in-repo install-path))
              " ")
      t t)))
+
+;;-------------------------------------------------------Deploy
+
+;; This is so easy it feels ridiculous.
+
+(defun rrepo-deploy-this (&optional install-id)
+  "Deploy this installation as a package to the archive at `rrepo-elpa-path'.
+Uses INSTALL-ID if given.
+
+Sets the default directory to the repostory directory before running the
+pre-deploy-hook."
+  
+  (let* ((install-id (rrepo-get-id install-id))
+         (install-path (rrepo-installation-path install-id))
+         (default-directory install-path))
+    
+    (run-hooks rrepo-elpa-pre-deploy-hook)
+    
+    (elpa-deploy install-path rrepo-elpa-path)))
 
 (provide 'rrepo-elpa)
 ;;; rrepo-elpa.el ends here.

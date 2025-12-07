@@ -101,14 +101,22 @@ manually after every doc update is tedious.
 
 *** Create a Package Build recipe.
 
+This is actually a replacement mode for the very lame
+=package-build-recipe-mode=. It is a clone of the functionality but with
+many improvements. The recipe file is kept in your package with a
+=.recipe= extension. When content, and you wish to build. It is written to
+=package-build-recipes-dir= sans extension and the buffer is moved there.
+It then builds as normal. If you happen to create the recipe again, your
+current recipe will simply be opened. It is a super simple mode. This is
+a huge improvement to the the package-build version.
+
 The third function is =rrepo-create-recipe-for-this=. This function is
 modeled after =package-build-create-recipe= which is not particularly
 flexible or friendly in it's use or the parameters it provides.
 =rrepo-create-recipe-for-this= will use all the information it has to
-create a fully formed recipe  without prompting.
-You will find yourself in =recipe-mode= where you can build
-your package by answering yes or you can answer no and edit your recipe
-before continuing with =C-c C-c=.
+create a fully formed recipe without prompting. You will find yourself
+in =recipe-mode= where you can build your package by answering yes or you
+can answer no and edit your recipe before continuing with =C-c C-c=.
 
 In addition to doing the usual =recipe-mode= buffer
 =rrepo-create-recipe-for-this= will also write a recipe file to the
@@ -124,7 +132,13 @@ tell you that the recipe already exists and it will load it into
 *** Deploy a package locally.
 
 Deploying a package is easy to do. This is simply an interface to
-the =deploy-elpa= package.
+the =deploy-elpa= package. It is very easy. Rrepo-elpa has a variable
+=rrepo-elpa-path= which is where you would like your ELPA to be.
+Rrepo has the installation path to the repo, so that's about it.
+
+There is a hook =rrepo-elpa-pre-deploy-hook= where where you can put
+things you'd like. They will run in the repository's installation
+directory.
 
 
 ** Rrepo Package commands
