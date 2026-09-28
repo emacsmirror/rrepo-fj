@@ -2,10 +2,12 @@
 
 Rrepo integrations to working with Emacs Lisp Package Archives.
 
-This package adds functionality to Rrepo required when working with
-or creating Emacs Lisp Package Archives. Creating package archives
-and Recipes, Deploying an installed repository directly to a local archive,
-and even converting the Readme.org to <package-name>.texi.
+This package adds functionality to Rrepo required when working with or
+creating Emacs Lisp Package Archives. Checkdoc, Linting and batch
+compiling in a pure minimized environment for dependency checking.
+Creating package archives and Recipes, Deploying an installed repository
+directly to a local archive, and even converting the Readme.org to
+<package-name>.texi.
 
 ** Introduction
 
