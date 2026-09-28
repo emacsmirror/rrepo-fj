@@ -103,16 +103,9 @@ package's recipe to to their repository. Rrepo-elp will help you create
 your recipe and test it. It keeps it in your repository where it is easy to
 find so you can copy it.
 
-The Melpa recipe creator in =package-build= is not friendly nor flexible
-enough to be used in a nice way. Rrepo knows everything needed to
-create a basic recipe. It knows the URL, so it knows where it is. It knows
-the URL so it knows the account and the name of the repo. Rrepo also
-knows what kind of repository it is.  If it is Git, Mercurial, or something
-else.  These are all the things a basic elpa recipe needs. Melpa recipes
-only support Git and Mercurial.
-
-Rrepo-elp has a replacement =rrepo-elp-recipe-mode= which works much
-more nicley than =package-recipe-mode= that comes with =package-build=.
+Rrepo-elp replaces Package-build's create-recipe and recipe-mode
+functionalities with better, easier, and friendlier versions. With Rrepo-elp
+recipes are easier create, and easier to track and edit. 
 
 
 ** Emacs Lisp Package
@@ -175,14 +168,24 @@ manually after every doc update is tedious.
 
 *** Create a Package Build recipe.
 
-This is actually a replacement mode for the very lame
+This functionality is based on Package build's create-recipe and
 =package-build-recipe-mode=. It is a clone of the functionality but with
 many improvements. The recipe file is kept in your package with a
-=.recipe= extension. When content, and you wish to build. It is written to
-=package-build-recipes-dir= sans extension and the buffer is moved there.
-It then builds as normal. If you happen to create the recipe again, your
-current recipe will simply be opened. It is a super simple mode. This is
-a huge improvement to the the package-build version.
+=.recipe= extension. When content, and you wish to build. The
+=rrepo-elp-recipe-mode will write it =package-build-recipes-dir= sans
+extension and the buffer is moved there. It then builds as normal. If
+you happen to create the recipe again, your current recipe will simply
+be opened. It is a super simple mode. This is a huge improvement to the
+the package-build version which just put it in *user-emacs-directory/elpa-recipes*.
+without bothering to tell you.
+
+The Melpa recipe creator in =package-build= is not friendly nor flexible
+enough to be used in a nice way. Rrepo knows everything needed to create
+a basic recipe. It knows the URL, so it knows where it is, the
+account and the name of the repo. Rrepo also knows what kind of
+repository it is. If it is Git, Mercurial, or something else. These are
+all the things a basic elpa recipe needs. Melpa recipes only support Git
+and Mercurial in reality.
 
 The first function is =rrepo-create-recipe-for-this=. This function is
 modeled after =package-build-create-recipe= which is not particularly
@@ -196,10 +199,10 @@ package by answering yes or you can answer no and edit your recipe
 before continuing with =C-c C-c=. This will invoke
 =rrepo-elp-build-current-recipe=.
 
-The build will cause your recipe to be saved, and also written to
-the =rrepo-elp-recipe-path= without an extension.
-This is where it will be built from. The master copy of your recipe
-remains in your package with a =.recipe= extension.
+The build will cause your recipe to be saved, and to also be written to
+the =rrepo-elp-recipe-path= without an extension. This is where it will be
+built from. The master copy of your recipe remains in your package with
+a =.recipe= extension.
 
 Recipe files do not have extensions because they become the name
 of the package. Be sure to remove the extension when you copy it
@@ -216,10 +219,22 @@ if you recreate a recipe with Rrepo, It will just tell you that the recipe
 already exists and it will load it into =recipe-mode= where you can see it,
 edit it, and re-install it if you like.
 
+
+With all of that, =rrepo-elp-create-recipe= is much nicer to use than the
+version in Package-build. That is just at creation time. The actual
+recipe is actually written to the root of your project. If you already
+have a recipe calling =rrepo-elp-create-recipe= will simply load it and invoke
+=rrepo-elp-recipe-mode= so that you may edit it as needed.
+
+Creating a recipe and building a package from it should be fairly simple.
+Any exceptions to the simple recipe are all up to you to figure out.
+Rrepo-elp will at least get you started and make it easy to keep track
+and continue as you progress in creating your packages.
+
 *** Deploy a package locally.
 
-Deploying a package is easy to do. This is simply an interface to
-the =elpa-deploy= package. It is very easy. Rrepo-elp has a variable
+Deploying a package locally is easy to do. This is simply an interface to
+the =elpa-deploy= package. Rrepo-elp has a variable
 =rrepo-elp-path= which is where you would like your ELPA to be.
 Rrepo has the installation path to the repo, so that's about it.
 
@@ -230,34 +245,101 @@ directory.
 
 ** Rrepo Package commands
 
-The following commands are added to the =Rrepo-installed-mode= keymap.
+The following commands are added to the =Rrepo-installed-mode= keymap
+for the =Elisp= category of repositories.
+
+Rrepo-elp only creates 3 new Rrepo command lookup functions.
+
+These first two use the =:readme-texi= keyword, the last adds a =:recipe= keyword..
+
+- =rrepo-elp-readme->texi-this=
+- =rrepo-elp-readme->texi-this-?=
+- =rrepo-elp-recipe-this=
+
+The other functions use command keywords that already exist in Rrepo.
+=:deploy=, =:lint=, and =:batch-compile=. 
+
+All of these functions are added to the =Elisp= category of commands in Rrepo
+using =rrepo-update-cat-commands=.
+
+#+begin_src elisp
+;; Assign commands to the Elisp category commands list.
+(rrepo-update-cat-commands 'Elisp '(:readme-texi . rrepo-elp-readme->texi-cmd))
+(rrepo-update-cat-commands 'Elisp '(:lint . rrepo-elp-batch-lint-cmd))
+(rrepo-update-cat-commands 'Elisp
+                           '(:batch-compile . rrepo-elp-batch-pure-compile-cmd))
+(rrepo-update-cat-commands 'Elisp '(:deploy . rrepo-elp-deploy-cmd))
+(rrepo-update-cat-commands 'Elisp
+                           '(:recipe . rrepo-elp-package-build-create-recipe-cmd))
+#+end_src
+
+**** Additions to the Rrepo-installed-mode keymap
+
+Rrepo-elp adds the following to the =rrepo-installed-mode= keymap. 
 
 - =P b=
-  =rrepo-elp-batch-compile-this=
+  =rrepo-batch-compile-this=
    Byte compile an Emacs Lisp repository in batch using a pure Emacs
    configuration with only the required packages installed,.
 
 - =P c=
-  =rrepo-elp-compile-check-this=
+  =rrepo-lint-this=
    Compile and checkdoc the entire repository to check for warnings and
   errors.
 
 - =P d=
-  =rrepo-elp-deploy-this=
+  =rrepo-deploy-this=
   Deploy an installed repository as an Emacs Lisp Package Archive locally.
 
 - =P r=
-  =rrepo-elp-create-recipe-for-this=
+  =rrepo-elp-recipe-this=
   Create a package recipe for this repository as used by Melpa.
 
 - =P t=
-  =rrepo-elp-readme->pkg-texi-this=
+  =rrepo-elp-readme-texi-this=
   Convert the README.org to <package-name>.texi
 
+**** Additions to the Rrepo keymap
+
+Rrepo's =rrepo-map= is only for *-?* functions. These functions know how to
+ask for what they need in order to call a command. The intention is that
+you can add this keymap to a keybinding and get some of the Rrepo
+functionality outside of Rrepo.
+
+The command functions are the same, they just use a different function
+to build the command lookup function that will ultimately find the
+command assoctiated with the keyword.
+
+#+begin_src elisp
+(rrepo-make-cmd-this-?-func 'rrepo-elp-readme->texi-this-? :readme-texi)
+#+end_src
+
+For me it always happens that I remember that I didn't rebuild the texi
+from the readme.org when I'm already in =Magit=. For that reason I added
+=rrepo-readme-texi-this-?= to the rrepo-map. This allows for calling into
+Rrepo from outside of Rrepo. It will ask more questions but I don't have
+to leave Magit and go to Rrepo to do it.
+
+- =P d=
+  =rrepo-readme->texi-this-?=
+  Convert the readme.org in an Elisp project to a texi document.
 
 ** Epilogue
 
-These functions may or may not be useful to you. If you wish to create your own
-local Elpa from the code you write, this will certainly make that process easy.
-If you plan on submitting a package to Melpa these functions can help you with
-the technical aspects of dealing with Melpa.
+These functions make life coding conformant Elisp just a little easier.
+Even if you don't wish to create Emacs Lisp Packages, they might be
+useful for checking and linting your Elisp projects.
+
+You can create your own local Elpa if you wish, that is easy to do here thanks
+to the Elpa-deploy package.
+
+If you plan on submitting a package to Melpa these functions can help
+you with the technical aspects of dealing with Melpa. You will have to
+checkdoc everything, batch compile everything in a pure environment, and
+make sure that there are no warnings or errors and that your docstrings
+are compliant. Make a nice readme.org for your project and convert it to
+a texi. I've seen a number very popular packages that are doing this.
+
+If all of that goes well then your are well on your way.
+Then you can make a recipe, build your package, test your package and
+submit your recipe.
