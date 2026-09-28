@@ -1,4 +1,4 @@
-* Rrepo-elpa
+* Rrepo-elp
 
 Rrepo integrations to working with Emacs Lisp Package Archives.
 
@@ -18,20 +18,20 @@ with only requirements installed exist in CI tools outside of Emacs.
 
 *** Clean code.
 
-It is desirable to have clean code. To enable this Rrepo-elpa provides
+It is desirable to have clean code. To enable this Rrepo-elp provides
 two mechanisims. One is a simple checkdoc and byte-compile of
 all the =.el= files in the repository. The other is a byte-compile of
 the entire repository in a pure minimum Emacs instance.
 
 **** Checkdoc & Byte compile
 
-Running =rrepo-elpa-compile-checkdoc-this= puts a batch of warnings and Errors
+Running =rrepo-elp-compile-checkdoc-this= puts a batch of warnings and Errors
 where you can see them. Hopefully not too many.
 
 **** Batch byte-compile in a pure/minimal Emacs.
 
-Rrepo-elpa also provides a =batch-byte-compile= in a pure emacs instance.
-The function =rrepo-elpa-batch-compile-this= searches your repository for
+Rrepo-elp also provides a =batch-byte-compile= in a pure emacs instance.
+The function =rrepo-elp-batch-compile-this= searches your repository for
 required packages and then builds an Emacs configuration with just those
 packages. It then does a =batch-byte-compile= of your repository with that Emacs
 instance. This may help find additional and unexpected dependency
@@ -97,7 +97,7 @@ Rrepo does. Which is manage your repositories.
 
 Should you wish to apply to add your package to Melpa you will need
 to fork the Melpa repository on Github and do a pull request adding your
-package's recipe to to their repository. Rrepo-elpa will help you create
+package's recipe to to their repository. Rrepo-elp will help you create
 your recipe and test it. It keeps it in your repository where it is easy to
 find so you can copy it.
 
@@ -109,7 +109,7 @@ knows what kind of repository it is.  If it is Git, Mercurial, or something
 else.  These are all the things a basic elpa recipe needs. Melpa recipes
 only support Git and Mercurial.
 
-Rrepo-elpa has a replacement =rrepo-elpa-recipe-mode= which works much
+Rrepo-elp has a replacement =rrepo-elp-recipe-mode= which works much
 more nicley than =package-recipe-mode= that comes with =package-build=.
 
 
@@ -192,10 +192,10 @@ be named after the base name of the repository.
 You will find yourself in =recipe-mode= where you can save and build your
 package by answering yes or you can answer no and edit your recipe
 before continuing with =C-c C-c=. This will invoke
-=rrepo-elpa-build-current-recipe=.
+=rrepo-elp-build-current-recipe=.
 
 The build will cause your recipe to be saved, and also written to
-the =rrepo-elpa-recipe-path= without an extension.
+the =rrepo-elp-recipe-path= without an extension.
 This is where it will be built from. The master copy of your recipe
 remains in your package with a =.recipe= extension.
 
@@ -203,8 +203,8 @@ Recipe files do not have extensions because they become the name
 of the package. Be sure to remove the extension when you copy it
 to Melpa in preparation for your pull request.
 
-Rrepo-elpa has a setting which tells the package-build system where to
-build and install your recipes from. =rrepo-elpa-recipe-path= defaults
+Rrepo-elp has a setting which tells the package-build system where to
+build and install your recipes from. =rrepo-elp-recipe-path= defaults
 to an expansion which puts it in in your =emacs-user-directory= =/elpa/recipes=.
 This is where  =package-build= puts recipes when they are created with
 package-build directly.
@@ -217,11 +217,11 @@ edit it, and re-install it if you like.
 *** Deploy a package locally.
 
 Deploying a package is easy to do. This is simply an interface to
-the =elpa-deploy= package. It is very easy. Rrepo-elpa has a variable
-=rrepo-elpa-path= which is where you would like your ELPA to be.
+the =elpa-deploy= package. It is very easy. Rrepo-elp has a variable
+=rrepo-elp-path= which is where you would like your ELPA to be.
 Rrepo has the installation path to the repo, so that's about it.
 
-There is a hook =rrepo-elpa-pre-deploy-hook= where where you can put
+There is a hook =rrepo-elp-pre-deploy-hook= where where you can put
 things you'd like. They will run in the repository's installation
 directory.
 
@@ -231,25 +231,25 @@ directory.
 The following commands are added to the =Rrepo-installed-mode= keymap.
 
 - =P b=
-  =rrepo-elpa-batch-compile-this=
+  =rrepo-elp-batch-compile-this=
    Byte compile an Emacs Lisp repository in batch using a pure Emacs
    configuration with only the required packages installed,.
 
 - =P c=
-  =rrepo-elpa-compile-check-this=
+  =rrepo-elp-compile-check-this=
    Compile and checkdoc the entire repository to check for warnings and
   errors.
 
 - =P d=
-  =rrepo-elpa-deploy-this=
+  =rrepo-elp-deploy-this=
   Deploy an installed repository as an Emacs Lisp Package Archive locally.
 
 - =P r=
-  =rrepo-elpa-create-recipe-for-this=
+  =rrepo-elp-create-recipe-for-this=
   Create a package recipe for this repository as used by Melpa.
 
 - =P t=
-  =rrepo-elpa-readme->pkg-texi-this=
+  =rrepo-elp-readme->pkg-texi-this=
   Convert the README.org to <package-name>.texi
 
 
