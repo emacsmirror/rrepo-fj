@@ -1,11 +1,11 @@
-;;; rrepo-elpa.el --- Rrepo functions to make elpas.  -*- lexical-binding: t  -*-
+;;; rrepo-elp.el --- Rrepo functions to make elps.  -*- lexical-binding: t  -*-
 
 ;; Author: Erica Lina Qi (Zenie) <EricaLinaQi@posteo.com>
 ;; Copyright (C) 2025 Erica Lina Qi <EricaLinaQi@posteo.com>
 ;;
-;; Package-Requires: ((emacs "29.1")(f "0.0")(elpa-deploy "0.0")(package-build "4.0.0"))
+;; Package-Requires: ((emacs "29.1")(f "0.0")(elpa-deploy "0.0")(org "0.0")(elisp-lint "0.0")(package-lint "0.0")(package-build "4.0.0"))
 ;; Keywords: git tools vc
-;; URL: https://codeberg.org/ZeniesQis/rrepo-elpa.git
+;; URL: https://codeberg.org/ZeniesQis/rrepo-elp.git
 ;; Version: 0.1
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Separator: -
@@ -26,7 +26,7 @@
 ;;; Commentary:
 
 ;; Provides a way to prepare and deploy your repo to an Emacs Lisp
-;; Package Archive. Checkdoc and byte-compile your entire project
+;; Package Archive. Lint and byte-compile your entire project
 ;; in a pure Emacs environment. Make a .texi doc file, a Melpa recipe, or deploy
 ;; directly to a local elpa that you keep publicly or privately.
 ;;
@@ -40,13 +40,7 @@
 ;; to remember how to do each of these things, or doing the little steps
 ;; necessary to do them.
 
-;; The first is `rrepo-elpa-compile-checkdoc-this' This will recursively
-;; `bytecompile' and `checkdoc' every .el file in the repository. This
-;; is not special and it does it within the environment of your Emacs.
-;; But it is very convenient for checking doc and compiler warnings. A
-;; batch compile test will be more thorough.
-
-;; The `rrepo-elpa-batch-compile' function searches all the el files in the repository
+;; The `rrepo-elp-batch-compile' function searches all the el files in the repository
 ;; to accumulate a Packages-required list. It then uses that list to create
 ;; and invoke an Emacs instance with just those packages installed where it
 ;; can then compile your entire package. This is an extreme way of checking
@@ -54,7 +48,7 @@
 ;; environment is not fulfilling some need in your package.
 
 ;; This function was a small pain point for my workflow. The
-;; function `rrepo-elpa-readme->pkg-texi-this' is to convert the README.org of a
+;; function `rrepo-elp-readme->pkg-texi-cmd' is to convert the README.org of a
 ;; project into a .texi file and rename it to the basename of the
 ;; repository's URL. It's not a lot, but remembering and doing it
 ;; manually after every doc update is tedious. This is an easy way
@@ -62,64 +56,111 @@
 ;; be increasing in popularity.
 ;;
 ;; If you want to apply to Melpa the function you will need is
-;; `rrepo-elpa-create-recipe-for-this'. This function is modeled after
+;; `rrepo-elp-create-recipe-cmd'. This function is modeled after
 ;; `package-build-create-recipe' which is not particularly flexible or
 ;; friendly in it's use or the parameters it has.
-;; `rrepo-create-recipe-for-this' will use all the information it has to
+;; `rrepo-elp-create-recipe-cmd' will use all the information it has to
 ;; create a fully formed recipe which in addition to doing the usual
-;; recipe-mode buffer will write file to the repository named after the
-;; basename of the repository. This file can be easily copied to your
-;; Melpa fork for your pull-request.
+;; recipe-mode buffer will write a .recipe file to the repository named
+;; after the basename of the repository. This file can be easily copied
+;; to your Melpa fork for your pull-request.
 
 ;; If you would like to deploy your package in your own ELPA, then all you
-;; need is `rrepo-elpa-deploy.' There is a variable, `rrepo-elpa-path' which should
+;; need is the `rrepo-elp-deploy' function. This is provided by the elpa-deploy
+;; package. There is a variable, `rrepo-elp-path' which should
 ;; be set to where your archive is. Rrepo takes care of the rest.
 
 ;;; Code:
 
-(defvar rrepo-elpa-path "~/play/local-elpa"
+(defvar rrepo-elp-path "~/play/local-elpa"
   "The path to your local Emacs Lisp Package Archive.")
 
-(defvar rrepo-elpa-pre-deploy-hook nil
+(defvar rrepo-elp-pre-deploy-hook nil
   "Hooks to run before executing a deployment.")
 
-(defvar rrepo-elpa-recipe-path (expand-file-name "elpa/recipes"
-                                       user-emacs-directory)
+(defvar rrepo-elp-recipe-path (expand-file-name "elpa/recipes"
+                                                user-emacs-directory)
   "The path to where elpa recipes will be built and installed from.
 elpa/recipes is the usual place, so that packages are installed
 into your elpa directory. Expanded from `emacs-user-directory'")
 
-(defvar rrepo-test-directory "emacs-batch-compile"
+(defvar rrepo-elp-test-directory "emacs-batch-compile"
   "The test directory for running clean byte compiles on repositories.
 This directory will be placed under the `rrepo-home' directory.
 
 It will be created and destroyed as needed in order to create a clean
 Emacs environment with only the packages required by the Emacs Lisp
-repository. This will only exist to run a `batch-byte-compile' on the
+repository. This will only exis/dept to run a `batch-byte-compile' on the
 Emacs Lisp files in the repository.")
 
-(defvar rrepo-batch-test-command-format
-  "emacs --init-directory=%s -q --no-site-file -batch -l %s -f batch-byte-compile %s"
+(defvar rrepo-elp-batch-test-command-format
+  "emacs --init-directory=%s -q --no-site-file -batch\
+ -l %s -f batch-byte-compile %s"
   "An Emacs command to run to batch compile on the el files in a project.
 It requires three arguments, the init-directory, a file to load and a
-list of expanded file names. The `rrepo-test-directory' is created for a
+list of expanded file names. The `rrepo-elp-test-directory' is created for a
 place where this command can be targeted.")
+
+(defvar rrepo-elp-batch-elisp-lint-command-format
+  "emacs --init-directory=%s -q --no-site-file -batch\
+ -l %s -f elisp-lint-files-batch %s"
+  "An Emacs command to run elisp-lint-files in batch on the el files in a project.
+It requires three arguments, the init-directory, a file to load and a
+list of expanded file names. The `rrepo-elp-test-directory' is created for a
+place where this command can be targeted.")
+
+(defvar rrepo-elp-batch-test-package-lint-command-format
+  "emacs --init-directory=%s -q --no-site-file -batch\
+ -l %s -f package-batch-lint-and-exit %s"
+  "An Emacs command to run to batch lint on the el files in a project.
+It requires three arguments, the init-directory, a file to load and a
+list of expanded file names. The `rrepo-elp-test-directory' is created for a
+place where this command can be targeted.")
+
+(defvar rrepo-elp-package-requirements-regex "^;;[ ]*Package-Requires:.*$"
+  "The regex used to find package requirements in Emacs Lisp files.")
 
 (require 'rrepo)
 (require 'package-build)
+(require 'elisp-lint)
 (require 'elpa-deploy)
 (require 'ox-texinfo)
 
-;; Add to the Rrepo interactive function map.
-(bind-keys :map rrepo-map
-  "r" #'rrepo-readme->pkg-texi-here)
+
+;; These are lookup functions for the keybinds. When called they
+;; look at the repo, and find the functions with these keywords
+;; which can apply to that repo, it's category or library.
+;; They create a function with name, that can bee looked up
+;; with keyword. We connect the keyword lookup with the actual
+;; function to be used at the bottom.
+;;
+;; Once a function and keyword can be looked up through on of these,
+;; anyone can associate a function with that keyword for a repo,
+;; category or library.
+;;
+;; Functions for rrepo-installed-mode, or calling from code with
+;; an install-id.
+
+;; Rrepo has :lint, :compile, batch-compile and deploy commands already.
+
+(rrepo-make-cmd-this-func 'rrepo-elp-readme->texi-this :readme-texi)
+(rrepo-make-cmd-this-func 'rrepo-elp-recipe-this :recipe)
+
+;; Functions for outside of Rrepo with prompting.
+;; I keep wanting to do this when I'm not in rrepo.
+;; I'm in magit and realize I forgot...
+(rrepo-make-cmd-this-?-func 'rrepo-elp-readme->texi-this-? :readme-texi)
 
 ;; Add to the Rrepo installed mode map.
 (bind-keys :map rrepo-installed-mode-map
-  "P r" #'rrepo-create-recipe-for-this
-  "P c" #'rrepo-compile-checkdoc-this
-  "P t" #'rrepo-readme->pkg-texi-this
-  "P b" #'rrepo-batch-compile-this)
+  "P d" #'rrepo-deploy-this
+  "P l" #'rrepo-lint-this
+  "P c" #'rrepo-batch-compile-this
+  "P R" #'rrepo-elp-recipe-this
+  "P t" #'rrepo-elp-readme->texi-this)
+
+(bind-keys :map rrepo-map
+  "P d" #'rrepo-elp-readme->texi-this-?)
 
 ;;----------------------------------------------------------------------
 ;; Package actions for ELP type repos.
@@ -145,25 +186,25 @@ place where this command can be targeted.")
 ;; Doing it here, for us.
 
 ;;;###autoload
-(defvar rrepo-elpa-package-recipe-mode-map
+(defvar rrepo-elp-package-recipe-mode-map
   (let ((map (make-sparse-keymap)))
-    (define-key map (kbd "C-c C-c") 'rrepo-elpa-package-build-current-recipe)
-    (define-key map (kbd "C-c C-n") 'rrepo-elpa-package-build-create-recipe)
+    (define-key map (kbd "C-c C-c") 'rrepo-elp-package-build-current-recipe)
+    (define-key map (kbd "C-c C-n") 'rrepo-elp-package-build-create-recipe)
     map)
-  "Keymap for `rrepo-elpa-package-recipe-mode'.")
+  "Keymap for `rrepo-elp-package-recipe-mode'.")
 
 ;;;###autoload
 (if (fboundp 'lisp-data-mode) ; Since Emacs 28.1.
-    (define-derived-mode rrepo-elpa-package-recipe-mode lisp-data-mode "Melpa-Recipe"
+    (define-derived-mode rrepo-elp-package-recipe-mode lisp-data-mode "Melpa-Recipe"
       "Major mode for buffers holding Melpa package recipes."
       :group 'rrepo
-      (rrepo-elpa-package-recipe-mode--enable))
-  (define-derived-mode rrepo-elpa-package-recipe-mode emacs-lisp-mode "Melpa-Recipe"
+      (rrepo-elp-package-recipe-mode--enable))
+  (define-derived-mode rrepo-elp-package-recipe-mode emacs-lisp-mode "Melpa-Recipe"
     "Major mode for buffers holding Melpa package recipes."
     :group 'rrepo
-    (rrepo-elpa-package-recipe-mode--enable)))
+    (rrepo-elp-package-recipe-mode--enable)))
 
-(defun rrepo-elpa-package-recipe-mode--enable ()
+(defun rrepo-elp-package-recipe-mode--enable ()
   "I didn't write this, what it does should be obvious I guess.
 
 Its for setting up the recipe mode.
@@ -184,7 +225,7 @@ explicitly set to emacs-user-directory/elpa/recipes/.
 
 See, doc strings are good things. Why was this code allowed?"
 
-  (setq-local package-build-recipes-dir rrepo-elpa-recipe-path)
+  (setq-local package-build-recipes-dir rrepo-elp-recipe-path)
   (setq-local package-build-working-dir (expand-file-name "../working/"))
   (setq-local package-build-archive-dir (expand-file-name "../packages/"))
   (setq-local flycheck-checkers nil)
@@ -192,10 +233,10 @@ See, doc strings are good things. Why was this code allowed?"
   (setq-local require-final-newline t)
   (add-hook 'before-save-hook #'whitespace-cleanup nil t)
   (message "%s" (substitute-command-keys "\
-Use \\[rrepo-elpa-package-build-current-recipe] to build this recipe, \
-\\[rrepo-elpa-package-build-create-recipe] to create a new recipe")))
+Use \\[rrepo-elp-package-build-current-recipe] to build this recipe, \
+\\[rrepo-elp-package-build-create-recipe] to create a new recipe")))
 
-(defun rrepo-elpa-diviner-fetcher (url clone-backend)
+(defun rrepo-elp-diviner-fetcher (url clone-backend)
   "Figure out the package forge fetcher.
 Use the URL,and the CLONE-BACKEND. A lot of work to makeup for a bad
 interface. Really only supports Git or Hg/Mercurial. The `forges' are
@@ -218,7 +259,7 @@ supported."
        ((eq clone-backend 'Hg) 'hg)
        (t  "Invalid Repo type, only git or hg supported.")))))
 
-(defun rrepo-elpa-format-user-repo (url)
+(defun rrepo-elp-format-user-repo (url)
   "From URL format a string with user/repo.
 This exists solely for the `forge' fetchers. supply
 only the end of the URL."
@@ -228,7 +269,7 @@ only the end of the URL."
          (user (cadr parts)))
     (format "%s/%s" user repo)))
 
-(defun rrepo-elpa-format-recipe (name  url clone-backend)
+(defun rrepo-elp-format-recipe (name  url clone-backend)
   "Format a package-build recipe.
 Uses the NAME and URL and CLONE-BACKEND to format a recipe."
   (let ((fetcher (rrepo-diviner-fetcher url clone-backend)))
@@ -236,19 +277,19 @@ Uses the NAME and URL and CLONE-BACKEND to format a recipe."
      (format "(%s\n" name)
      (format " :fetcher %s\n" fetcher)
      (if (memq fetcher package-recipe--forge-fetchers)
-         (format " :repo \"%s\")\n" (rrepo-elpa-format-user-repo url))
+         (format " :repo \"%s\")\n" (rrepo-elp-format-user-repo url))
        (format " :url \"%s\")\n" url)))))
 
 ;;;###autoload
-(defun rrepo-elpa-create-recipe-for-this (&optional install-id)
+(defun rrepo-elp-create-recipe-cmd (path _)
   "Make a package recipe for a repo.
-Use INSTALL-ID if given. Otherwise use the current install.
+Use PATH and DEBUG as needed.
 Does the same thing as `package-build-create-recipe' but
 has no need to prompt for information. Creates a fully
 formed package recipe. Also saves the recipe in the current
 repository so that it may be used later for a pull request.
 
-The recipe buffer will be in rrepo-elpa-recipe-mode which is a very
+The recipe buffer will be in rrepo-elp-recipe-mode which is a very
 simple mode based on the package-build-recipe-mode. You can
 create a new recipe or build and maybe install the current one.
 
@@ -261,9 +302,8 @@ Otherwise it be built later. Invoking build writes the recipe
 to the the recipes directory without extension and switches to that
 file for the build process."
   (interactive)
-  (let* ((install-id (rrepo-get-id install-id))
-         (install-path (rrepo-installation-path install-id))
-         (config (rrepo-install->config))
+  (let* ((install (rrepo-get-install-from-path path))
+         (config (rrepo-install->config (car install)))
          (url (alist-get :url config))
          (clone-backend (alist-get :clone-backend config))
          (type (alist-get :type config))
@@ -273,32 +313,29 @@ file for the build process."
                        package-build-recipes-dir))
 
          (repo-recipe-file (file-name-concat
-                            install-path
+                            path
                             (concat name ".recipe")))
 
-         (recipe (rrepo-elpa-format-recipe name url clone-backend)))
+         (recipe (rrepo-elp-format-recipe name url clone-backend)))
 
-    (if (not (equal type 'elp))
-        (message
-         "Rrepo-elpa: Recipe creation only available for `elp' type repositories.")
+    ;; don't fail, just reopen.
+    (with-current-buffer (find-file rrepo-recipe-file)
+      (if (file-exists-p recipe-file)
+          (message "Recipe already exists. Reopening")
+        (save-excursion
+          (insert recipe))))
 
-      ;; don't fail, just reopen.
-      (with-current-buffer (find-file rrepo-recipe-file)
-        (if (file-exists-p recipe-file)
-            (message "Recipe already exists. Reopening")
-          (save-excursion
-            (insert recipe))))
+    ;; not sure I need to explicitly state this. TEST IT.
+    (rrepo-elp-package-recipe-mode)
 
-      ;; not sure I need to explicitly state this. TEST IT.
-      (rrepo-elpa-package-recipe-mode)
+    (if (y-or-n-p "Build this package ? ")
+        (rrepo-elp-package-build-current-recipe)
 
-      (if (y-or-n-p "Build this package ? ")
-          (rrepo-elpa-package-build-current-recipe)
-
-        (message "C-c C-c to build this package.")))))
+      (message "C-c C-c to build this package.")))
+  nil)
 
 ;;;###autoload
-(defun rrepo-elpa-package-build-current-recipe ()
+(defun rrepo-elp-package-build-current-recipe ()
   "Build archive for the recipe defined in the current buffer.
 
 This exists to improve the process of creating a recipe and
@@ -306,7 +343,7 @@ building and installing a package. It keeps your recipe local
 to your package only copying it to the `package-build-recipes-dir'
 when building. Once there it can be rebuilt as desired.
 
-Come back here with `rrepo-elpa-package-recipe-mode' if changes are needed to
+Come back here with `rrepo-elp-package-recipe-mode' if changes are needed to
 keep everything in sync and up to date. Recalling this function does
 no harm,and will bring you to where you want to be.
 
@@ -317,7 +354,7 @@ name. We then switch to that file in the buffer and let package-build
 have it's way.
 
 The original recipe file stays as package-name.recipe in the package.
-You can invoke rrepo-elpa-create-recipe again to visit it, and rebuild in the
+You can invoke rrepo-elp-create-recipe again to visit it, and rebuild in the
 case you need to make changes.
 
 There are of course, the usual package-build functions which act upon
@@ -354,29 +391,9 @@ the recipes already saved in the recipes directory."
         (when (y-or-n-p "Install new package? ")
           (package-install-file (package-build--artifact-file entry)))))))
 
-;;----------------------------------------------------Compile-checkdoc
-
-(defun rrepo-elpa-compile-checkdoc (file)
-  "Byte-compile and checkdoc a FILE."
-  (byte-compile-file file)
-  (checkdoc-file file))
-
-;;;###autoload
-(defun rrepo-elpa-compile-checkdoc-this (&optional install-id)
-  "Byte compile and checkdoc all Emacs Lisp files in the repository.
-Uses INSTALL-ID if given. Operates within the current Emacs session."
-  (interactive)
-  (let* ((install-id (rrepo-get-id install-id))
-         (install-path (rrepo-installation-path install-id)))
-    (message
-     "Rrepo: Compiling and checking doc on .el files for repo: %s at path: %s."
-     install-id install-path)
-    (mapc #'rrepo-elpa-byte-compile-checkdoc (rrepo-get-el-files-in-repo install-path))) )
-
-
 ;;----------------------------------------------------------Readme->Texi
 
-(defun rrepo-elpa-real-file-name-base (path)
+(defun rrepo-elp-real-file-name-base (path)
   "Return the filename base of PATH even if it ends with /."
   (file-name-base
    (if (equal "/"
@@ -385,30 +402,29 @@ Uses INSTALL-ID if given. Operates within the current Emacs session."
      path)))
 
 ;;;###autoload
-(defun rrepo-elpa-readme->pkg-texi-here ()
+(defun rrepo-elp-readme->texi-here ()
   "Convert Readme.org to texi in the current buffer's directory.
 It is only necessary to be in the working default directory where the
 README.org file can be found. The result will be a .texi file named
 after the base-name in the url from the repository's configuration."
   (interactive)
-  (rrepo-readme->pkg-texi-this
-   (rrepo-elpa-real-file-name-base default-directory)))
+  (rrepo-readme->texi-cmd
+   (rrepo-elp-real-file-name-base default-directory)))
 
-(defun rrepo-elpa-readme->pkg-texi-this (&optional install-id)
+(defun rrepo-elp-readme->texi-cmd (path _)
   "Create a texi file named after the package from the README.org file.
-Uses INSTALL-ID to locate the repository if given. The README.org file
-for the project will be converted to a texi file named after the base-name
-from the repository's URL."
+Uses PATH to locate the repository. The DEBUG toggle value can be used
+as desired. The README.org file for the project will be converted to a
+texi file named after the base-name from the repository's URL.
+DEBUG is unused."
   (interactive)
-  (let* ((install-id (rrepo-get-id install-id))
-         (install-path (rrepo-installation-path install-id))
-         (readme (file-name-concat install-path "README.org"))
-         (readme-texi (file-name-concat install-path "README.texi"))
+  (let* ((readme (file-name-concat path "README.org"))
+         (readme-texi (file-name-concat path "README.texi"))
          (readme-buffer (find-buffer-visiting readme))
          (current-buffer (current-buffer))
          (texi-name (file-name-concat
-                     install-path
-                     (concat (file-name-base install-path) ".texi"))))
+                     path
+                     (concat (file-name-base path) ".texi"))))
 
     (when (and readme-buffer
                (buffer-modified-p readme-buffer))
@@ -424,12 +440,12 @@ from the repository's URL."
               (kill-buffer)
             (when (not (equal readme-buffer current-buffer))
               (previous-buffer))))
-      (message "Rrepo: Expecting to find a readme file. %s." readme))))
-
+      (message "Rrepo: Expecting to find a readme file. %s." readme)))
+  nil)
 
 ;;-------------------------------------------- Compile in Pure Emacs install
 
-(defun rrepo-elpa-get-package-requirements (el-file)
+(defun rrepo-elp-get-package-requirements (el-file)
   "Gather the package requirements into a list from an EL-FILE."
   (with-current-buffer (get-buffer-create rrepo-work-buffer)
     (erase-buffer)
@@ -443,7 +459,7 @@ from the repository's URL."
 
                         (seq-filter
                          (lambda (line)
-                           (string-match rrepo-package-requirements-regex
+                           (string-match rrepo-elp-package-requirements-regex
                                          line)))
                         car)))
 
@@ -452,7 +468,7 @@ from the repository's URL."
           (read (cadr (string-split package-line ":")))
         '()))))
 
-(defun rrepo-elpa-get-el-files-in-repo (repo-path)
+(defun rrepo-elp-get-el-files-in-repo (repo-path)
   "Return a list of expanded Emacs Lisp file names in repository.
 The repository should be located at the path indicated by REPO-PATH."
   (mapcar #'expand-file-name
@@ -463,16 +479,16 @@ The repository should be located at the path indicated by REPO-PATH."
 Searches REPO-PATH for all .el files in the repostiory for required packages
 and returns unique list."
   (seq-filter (lambda (pkg)  (not (equal (car pkg) 'emacs)))
-              (delete-dups (car (mapcar #'rrepo-elpa-get-package-requirements
-                                        (rrepo-elpa-get-el-files-in-repo repo-path))))))
+              (delete-dups (car (mapcar #'rrepo-elp-get-package-requirements
+                                        (rrepo-elp-get-el-files-in-repo repo-path))))))
 
-(defun rrepo-elpa-list-package-names (package-list)
+(defun rrepo-elp-list-package-names (package-list)
   "Turn the PACKAGE-LIST into a string of names."
   (mapconcat (lambda (pkg)
                (format "%s" (car pkg)))
              package-list " "))
 
-(defun rrepo-elpa-make-pkg-init (package-list)
+(defun rrepo-elp-make-pkg-init (package-list)
   "Create package load code to go into an init.el file.
 Intended to be used for byte compiling an Emacs Lisp package
 in a clean environment. PACKAGE-LIST should be a list of cons
@@ -487,22 +503,24 @@ a package header."
            (\"melpa\" . \"https://melpa.org/packages/\")))\n\n"
 
    "(setq package-selected-packages '("
-   (rrepo-elpa-list-package-names package-list)
+   (append '(elisp-lint package-lint) (rrepo-elp-list-package-names package-list))
    "))\n\n"
-   "(package-install-selected-packages t)\n"))
+   "(package-install-selected-packages t)\\n"
+   "(load \"elisp-lint\")"
+   "(load \"package-lint\")"))
 
-(defun rrepo-elpa-batch-compile-path ()
-  "Runtime concatenation of `rrepo-home' and the `rrepo-test-directory'."
-  (expand-file-name rrepo-test-directory rrepo-home))
+(defun rrepo-elp-batch-compile-path ()
+  "Runtime concatenation of `rrepo-home' and the `rrepo-elp-test-directory'."
+  (expand-file-name rrepo-elp-test-directory rrepo-home))
 
-(defun rrepo-elpa-make-test-init-el (package-list)
+(defun rrepo-elp-make-test-init-el (package-list)
   "Create an init.el file which will load the given packages.
 Intended to be used for byte compiling an Emacs Lisp package
 in a clean environment. PACKAGE-LIST should be a list of cons
 like the package list found in the Requirements: section of
 a package header."
 
-  (let ((full-path (rrepo-elpa-batch-compile-path)))
+  (let ((full-path (rrepo-elp-batch-compile-path)))
     (when  (f-directory? full-path)
       (delete-directory full-path t))
 
@@ -512,11 +530,13 @@ a package header."
       (with-temp-file
           (file-name-concat full-path "init.el")
         (insert
-         (rrepo-elpa-make-pkg-init package-list))))))
+         (rrepo-elp-make-pkg-init package-list))))))
 
 ;;;###autoload
-(defun rrepo-elpa-batch-compile-this (&optional install-id)
-  "Run a batch compile on the repository with INSTALL-ID.
+(defun rrepo-elp-batch-pure-compile-cmd (path _)
+  "Run a batch compile on the repository at PATH.
+
+DEBUG is unused.
 
 This should be a repository with Emacs Lisp code. An init file
 to load required packages is created based on any
@@ -529,44 +549,70 @@ The `batch-byte-compile' function is given the list of Emacs
 Lisp files in the repository."
   (interactive)
 
-  (let* ((install-id (rrepo-get-id install-id))
-         (install-path (rrepo-installation-path install-id))
-         (init-file-path
+  (let* ((init-file-path
           (file-name-concat
-           (rrepo-elpa-batch-compile-path) "init.el")))
+           (rrepo-elp-batch-compile-path) "init.el")))
 
-    (rrepo-elpa-make-test-init-el
-     (rrepo-elpa-get-package-requirements-for-repo install-path))
+    (rrepo-elp-make-test-init-el
+     (rrepo-elp-get-package-requirements-for-repo path))
 
-    ;; Run the batch command asynchronously with the temporary test
-    ;; directory, to compile all Emacs Lisp files in the repository.
-    (rrepo-command
-     (format rrepo-batch-test-command-format
-             (rrepo-elpa-batch-compile-path)
-             init-file-path
-             (mapconcat #'identity
-                        (rrepo-elpa-get-el-files-in-repo install-path))
-             " ")
-     t t)))
+    (format rrepo-elp-batch-test-command-format
+            (rrepo-elp-batch-compile-path)
+            init-file-path
+            (mapconcat #'identity
+                       (rrepo-elp-get-el-files-in-repo path)))))
+
+;;----------------------------------------------------Elisp-lint
+
+(defun rrepo-elp-batch-lint-cmd (path _)
+  "Run a batch compile on the repository at PATH.
+
+DEBUG, the second argument, is unused.
+
+This should be a repository with Emacs Lisp code. An init file
+to load required packages is created based on any
+`Package Requires:' lines in the headers of the .el files.
+
+Creates a temporary test directory with an init.el to load
+the packages required by the repository. It then invokes a batch
+Emacs command with that directory as the `--init-directory'.
+The `batch-byte-compile' function is given the list of Emacs
+Lisp files in the repository."
+  (interactive)
+
+  (let* ((init-file-path
+          (file-name-concat
+           (rrepo-elp-batch-compile-path) "init.el")))
+
+    (rrepo-elp-make-test-init-el
+     (rrepo-elp-get-package-requirements-for-repo path))
+
+    (format rrepo-elp-batch-elisp-lint-command-format
+            (rrepo-elp-batch-compile-path)
+            init-file-path
+            (mapconcat #'identity
+                       (rrepo-elp-get-el-files-in-repo path)))))
 
 ;;-------------------------------------------------------Deploy
 
 ;; This is so easy it feels ridiculous.
 
-(defun rrepo-deploy-this (&optional install-id)
-  "Deploy this installation as a package to the archive at `rrepo-elpa-path'.
-Uses INSTALL-ID if given.
+(defun rrepo-elp-deploy-cmd (path _)
+  "Deploy repository at PATH as a package.
+Put it in the archive at `rrepo-local-elpa-path'."
+  (run-hooks rrepo-elp-pre-deploy-hook)
+  (elpa-deploy path rrepo-elp-path)
+  nil)
 
-Sets the default directory to the repostory directory before running the
-pre-deploy-hook."
-  
-  (let* ((install-id (rrepo-get-id install-id))
-         (install-path (rrepo-installation-path install-id))
-         (default-directory install-path))
-    
-    (run-hooks rrepo-elpa-pre-deploy-hook)
-    
-    (elpa-deploy install-path rrepo-elpa-path)))
+;; Assign commands to the Elisp category commands list.
+(rrepo-update-cat-commands 'Elisp '(:readme-texi . rrepo-elp-readme->texi-cmd))
+(rrepo-update-cat-commands 'Elisp '(:lint . rrepo-elp-batch-lint-cmd))
+(rrepo-update-cat-commands 'Elisp
+                           '(:batch-compile . rrepo-elp-batch-pure-compile-cmd))
+(rrepo-update-cat-commands 'Elisp '(:deploy . rrepo-elp-deploy-cmd))
+(rrepo-update-cat-commands 'Elisp
+                           '(:recipe . rrepo-elp-package-build-create-recipe-cmd))
 
-(provide 'rrepo-elpa)
-;;; rrepo-elpa.el ends here.
+
+(provide 'rrepo-elp)
+;;; rrepo-elp.el ends here.
