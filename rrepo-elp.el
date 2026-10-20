@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1")(f "0.0")(elpa-deploy "0.0")(org "0.0")(elisp-lint "0.0")(package-lint "0.0")(package-build "4.0.0"))
 ;; Keywords: git tools vc
 ;; URL: https://codeberg.org/ZeniesQis/rrepo-elp.git
-;; Version: 0.7
+;; Version: 0.8
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Separator: -
 
@@ -127,7 +127,6 @@ place where this command can be targeted.")
 (require 'elpa-deploy)
 (require 'ox-texinfo)
 
-
 ;; These are lookup functions for the keybinds. When called they
 ;; look at the repo, and find the functions with these keywords
 ;; which can apply to that repo, it's category or library.
@@ -158,22 +157,23 @@ place where this command can be targeted.")
 ;; I'm in magit and realize I forgot...
 (rrepo-make-cmd-this-?-func 'rrepo-elp-readme->texi-this-? :readme-texi)
 
-;; Add to the Rrepo installed mode map.
-(bind-keys :map rrepo-installed-mode-map
-  ("p d" . rrepo-deploy-this)
-  ("p i" . rrepo-elp-vc-install-this)
-  ("p l" . rrepo-lint-this)
-  ("p c" . rrepo-batch-compile-this)
-  ("p R" . rrepo-elp-recipe-this)
-  ("p t" . rrepo-elp-readme->texi-this)
-  ("p u" . rrepo-elp-vc-upgrade-this))
+(eval-after-load 'rrepo
+  ;; Add to the Rrepo installed mode map.
+  (bind-keys :map rrepo-installed-mode-map
+    ("p d" . rrepo-deploy-this)
+    ("p i" . rrepo-elp-vc-install-this)
+    ("p l" . rrepo-lint-this)
+    ("p c" . rrepo-batch-compile-this)
+    ("p R" . rrepo-elp-recipe-this)
+    ("p t" . rrepo-elp-readme->texi-this)
+    ("p u" . rrepo-elp-vc-upgrade-this))
 
-(bind-keys :map rrepo-mode-map
-  ("P i" . rrepo-elp-vc-install)
-  ("P u" . rrepo-elp-vc-upgrade))
+  (bind-keys :map rrepo-mode-map
+    ("P i" . rrepo-elp-vc-install)
+    ("P u" . rrepo-elp-vc-upgrade))
 
-(bind-keys :map rrepo-map
-  ("P d" . rrepo-elp-readme->texi-this-?t))
+  (bind-keys :map rrepo-map
+    ("P d" . rrepo-elp-readme->texi-this-?t)))
 
 ;;----------------------------------------------------------------------
 ;; Package actions for ELP type repos.
