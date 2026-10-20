@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1")(f "0.0")(elpa-deploy "0.0")(org "0.0")(elisp-lint "0.0")(package-lint "0.0")(package-build "4.0.0"))
 ;; Keywords: git tools vc
 ;; URL: https://codeberg.org/ZeniesQis/rrepo-elp.git
-;; Version: 0.8
+;; Version: 0.9
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Separator: -
 
@@ -157,7 +157,8 @@ place where this command can be targeted.")
 ;; I'm in magit and realize I forgot...
 (rrepo-make-cmd-this-?-func 'rrepo-elp-readme->texi-this-? :readme-texi)
 
-(eval-after-load 'rrepo
+(defun rrepo-elp-map-keybinds ()
+  "Add the Elisp package keybinds into the Rrepo maps."
   ;; Add to the Rrepo installed mode map.
   (bind-keys :map rrepo-installed-mode-map
     ("p d" . rrepo-deploy-this)
