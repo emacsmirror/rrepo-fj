@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1")(f "0.0")(elpa-deploy "0.0")(org "0.0")(elisp-lint "0.0")(package-lint "0.0")(package-build "4.0.0"))
 ;; Keywords: git tools vc
 ;; URL: https://codeberg.org/ZeniesQis/rrepo-elp.git
-;; Version: 0.2
+;; Version: 0.4
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Separator: -
 
@@ -122,6 +122,7 @@ place where this command can be targeted.")
 
 (require 'rrepo)
 (require 'package-build)
+(require 'package-vc)
 (require 'elisp-lint)
 (require 'elpa-deploy)
 (require 'ox-texinfo)
@@ -146,6 +147,12 @@ place where this command can be targeted.")
 (rrepo-make-cmd-this-func 'rrepo-elp-readme->texi-this :readme-texi)
 (rrepo-make-cmd-this-func 'rrepo-elp-recipe-this :recipe)
 
+(rrepo-make-cmd-with-config-this-func 'rrepo-elp-vc-install-this :vc-install)
+(rrepo-make-cmd-with-config-this-func 'rrepo-elp-vc-upgrade-this :vc-upgrade)
+
+(rrepo-make-cmd-with-config-func 'rrepo-elp-vc-install :vc-install)
+(rrepo-make-cmd-with-config-func 'rrepo-elp-vc-upgrade :vc-upgrade)
+
 ;; Functions for outside of Rrepo with prompting.
 ;; I keep wanting to do this when I'm not in rrepo.
 ;; I'm in magit and realize I forgot...
@@ -153,14 +160,20 @@ place where this command can be targeted.")
 
 ;; Add to the Rrepo installed mode map.
 (bind-keys :map rrepo-installed-mode-map
-  "P d" #'rrepo-deploy-this
-  "P l" #'rrepo-lint-this
-  "P c" #'rrepo-batch-compile-this
-  "P R" #'rrepo-elp-recipe-this
-  "P t" #'rrepo-elp-readme->texi-this)
+  "p d" #'rrepo-deploy-this
+  "p i" #'rrepo-elp-vc-install-this
+  "p l" #'rrepo-lint-this
+  "p c" #'rrepo-batch-compile-this
+  "p R" #'rrepo-elp-recipe-this
+  "p t" #'rrepo-elp-readme->texi-this
+  "p u" #'rrepo-elp-vc-upgrade-this)
+
+(bind-keys :map rrepo-mode-map
+  "P i" #'rrepo-elp-vc-install
+  "P u" #'rrepo-elp-vc-upgrade)
 
 (bind-keys :map rrepo-map
-  "P d" #'rrepo-elp-readme->texi-this-?)
+  "P d" #'rrepo-elp-readme->texi-this-?t)
 
 ;;----------------------------------------------------------------------
 ;; Package actions for ELP type repos.
@@ -604,8 +617,30 @@ Put it in the archive at `rrepo-local-elpa-path'."
   (elpa-deploy path rrepo-elp-path)
   nil)
 
+;;------------------------------------------------------package-vc
+
+(defun rrepo-elp-vc-install (config)
+  "Run `package-vc-install' using the information from CONFIG."
+  (let-alist config
+    (package-vc-install .:url :last-release .:backend .:name)
+
+(defun rrepo-elp-vc-upgrade (config)
+  "Run `package-vc-install' using the information from CONFIG."
+  (let-alist config
+    (package-vc-upgrade .:name)
+
+;;----------------------------------------------------Assign functions.
+
+;; The made commands we put in our keybinds will use their command key
+;; to look up those assigned here to find the function to call. They
+;; will pass the path or the configuration depending upon the type of
+;; function they are.
+
 ;; Assign commands to the Elisp category commands list.
-(rrepo-update-cat-commands 'Elisp '(:readme-texi . rrepo-elp-readme->texi-cmd))
+(rrepo-update-cat-commands 'Elisp '(:readme-texi . rrepo-elp-readme->texi-cmd))))
+
+;; Assign commands to the Elisp category commands list.
+(rrepo-update-cat-commands 'Elisp '(:readme-texi . rrepo-elp-readme->texi-cmd))))
 (rrepo-update-cat-commands 'Elisp '(:lint . rrepo-elp-batch-lint-cmd))
 (rrepo-update-cat-commands 'Elisp
                            '(:batch-compile . rrepo-elp-batch-pure-compile-cmd))
@@ -613,6 +648,21 @@ Put it in the archive at `rrepo-local-elpa-path'."
 (rrepo-update-cat-commands 'Elisp
                            '(:recipe . rrepo-elp-package-build-create-recipe-cmd))
 
+(rrepo-update-cat-commands 'Elisp '(:vc-install . rrepo-elp-vc-install-cmd))
+(rrepo-update-cat-commands 'Elisp '(:vc-upgrade . rrepo-elp-vc-upgrade-cmd))
+
+;; assign them to the elp category also.
+(rrepo-update-cat-commands 'elp '(:readme-texi . rrepo-elp-readme->texi-cmd))
+(rrepo-update-cat-commands 'elp '(:lint . rrepo-elp-batch-lint-cmd))
+(rrepo-update-cat-commands 'elp
+                           '(:batch-compile . rrepo-elp-batch-pure-compile-cmd))
+(rrepo-update-cat-commands 'elp '(:deploy . rrepo-elp-deploy-cmd))
+(rrepo-update-cat-commands 'elp
+                           '(:recipe . rrepo-elp-package-build-create-recipe-cmd))
+
+
+(rrepo-update-cat-commands 'elp '(:vc-install . rrepo-elp-vc-install-cmd))
+(rrepo-update-cat-commands 'elp '(:vc-upgrade . rrepo-elp-vc-upgrade-cmd))
 
 (provide 'rrepo-elp)
 ;;; rrepo-elp.el ends here.
