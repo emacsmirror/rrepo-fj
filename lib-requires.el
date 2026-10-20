@@ -1,4 +1,4 @@
-;;; lib-requires.el --- Commands to list Emacs Lisp library dependencies.
+;;; lib-requires.el --- Commands to list Emacs Lisp library dependencies. -*- lexical-binding: t  -*-
 ;;
 ;; Filename: lib-requires.el
 ;; Description: Commands to list Emacs Lisp library dependencies.
