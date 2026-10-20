@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1")(f "0.0")(elpa-deploy "0.0")(org "0.0")(elisp-lint "0.0")(package-lint "0.0")(package-build "4.0.0"))
 ;; Keywords: git tools vc
 ;; URL: https://codeberg.org/ZeniesQis/rrepo-elp.git
-;; Version: 0.6
+;; Version: 0.7
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Separator: -
 
@@ -650,19 +650,6 @@ Put it in the archive at `rrepo-local-elpa-path'."
 
 (rrepo-update-cat-commands 'Elisp '(:vc-install . rrepo-elp-vc-install-cmd))
 (rrepo-update-cat-commands 'Elisp '(:vc-upgrade . rrepo-elp-vc-upgrade-cmd))
-
-;; assign them to the elp category also.
-(rrepo-update-cat-commands 'elp '(:readme-texi . rrepo-elp-readme->texi-cmd))
-(rrepo-update-cat-commands 'elp '(:lint . rrepo-elp-batch-lint-cmd))
-(rrepo-update-cat-commands 'elp
-                           '(:batch-compile . rrepo-elp-batch-pure-compile-cmd))
-(rrepo-update-cat-commands 'elp '(:deploy . rrepo-elp-deploy-cmd))
-(rrepo-update-cat-commands 'elp
-                           '(:recipe . rrepo-elp-package-build-create-recipe-cmd))
-
-
-(rrepo-update-cat-commands 'elp '(:vc-install . rrepo-elp-vc-install-cmd))
-(rrepo-update-cat-commands 'elp '(:vc-upgrade . rrepo-elp-vc-upgrade-cmd))
 
 (provide 'rrepo-elp)
 ;;; rrepo-elp.el ends here.
