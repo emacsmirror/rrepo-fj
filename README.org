@@ -2,17 +2,57 @@
 
 Rrepo integrations to working with Emacs Lisp Package Archives.
 
+Like Rrepo, Rrepo-elp is glue. It fills the gaps between things that we
+already use, and using Rrepo's metadata streamlines their use.
+
 This package adds functionality to Rrepo required when working with or
-creating Emacs Lisp Package Archives. Checkdoc, Linting and batch
+creating Emacs Lisp Package Archives. Linting and batch
 compiling in a pure minimized environment for dependency checking.
 Creating package archives and Recipes, Deploying an installed repository
 directly to a local archive, and even converting the Readme.org to
-<package-name>.texi.
+<package-name>.texi.  It even leverages =package-vc=
+to Install, upgrade or delete a repo as package directly from it's
+remote repository.
+
+Rrepo-elp adds a number of capabilities for managing, linting, and
+deploying Elisp packages to Rrepo. To do this it creates a custom Emacs
+configuration which has only the packages required by the Elisp package
+project being tested. Rrepo-elp can invoke =elisp-lint=, =package-lint= and
+byte compiling using this minimalist, 'pure' emacs configuration.
+
+Rrepo also adds capabilities that will aid in package submissions to
+an Emacs Lisp Package Archive, an ELPA.  Rrepo-elp replaces and
+enhances parts of the =package-build= package. Rrepo-elp makes it easy
+to create and manage your package's recipe. It is much easier to
+create, build and submit your recipe using Rrepo-elp.
+
+Rrepo leverages the package =elpa-deploy= to make it easy to build and
+deploy your package to a local package archive. This is just a simple
+wrapping of =elpa-deploy= so that it is available with a keybind using the
+data Rrepo has about your package.
+
+The last bit of convenience is Rrepo-elp can convert your Readme.org
+to <project-name>.texi. This provides a nice document which will be
+incorporated into the info system as the manual for your package.
+Writing the manual this way feels a bit like cheating, but I have seen
+a growing number of high profile packages which do exactly this.
+
 
 ** Introduction
 
-These are just functionalities that may or may not exist elsewhere. If
-they are elsewhere, they are often obscure and not easy to use. The only
+Rrepo-elp is about creating convenience when writing Elisp, or Elisp
+packages. It makes it easy to invoke various tools which will scrutinize
+your code, and make it easy to create a well tested and complete
+Elisp package.
+
+Rrepo-elp provides just a few functionalities that may or
+may not exist elsewhere. All of these functions are related to linting,
+compiling, creating and possibly submitting a package to an Emacs Lisp
+Package Archive.  That can be an official archive, a local archive,
+or even just a package installed directly to your Emacs' elpa.
+
+If these capabilities are elsewhere, they are often obscure, not easy to
+use, or simply could be better with a little bit of glue. The only
 existing tools that will byte compile an Elisp project in a pure emacs,
 with only requirements installed exist in CI tools outside of Emacs.
 
@@ -21,25 +61,45 @@ with only requirements installed exist in CI tools outside of Emacs.
 *** Clean code.
 
 It is desirable to have clean code. To enable this Rrepo-elp provides
-two mechanisims. One is a simple checkdoc and byte-compile of
-all the =.el= files in the repository. The other is a byte-compile of
-the entire repository in a pure minimum Emacs instance.
+A way to create a minimalist, 'pure' emacs configuration for the project that
+can then byte-compiled, and checked with =Elisp-lint=, and =package-lint=.
 
-**** Checkdoc & Byte compile
+These things can already be done on a buffer to buffer basis and even used
+with =flycheck= or =flymake=.  Providing a way to do these things against every =.el=
+file in the package in a 'pure' minimalist configuration is just a final step you may
+wish to do in order to insure your package is in good shape. The package archive
+submission process will require this of you in any case.
 
-Running =rrepo-elp-compile-checkdoc-this= puts a batch of warnings and Errors
-where you can see them. Hopefully not too many.
+**** The batch configuration
+All of these functions search your project for the required package header
+for required packages. It then creates an init.el which installs those packages
+and sets up a few basic variables.  A list of all the .el files in your package
+is given to the batch process to act upon.
 
-**** Batch byte-compile in a pure/minimal Emacs.
+***** Elisp-Lint
+
+Running =rrepo-elp-batch-lint-this= creates a 'pure' emacs config and runs
+=Elisp-lint= in batch against your entire package, returning it's output
+to a buffer where you can see and correct them. Elisp-lint includes a
+number of checkers including =checkdoc=, indention, unused variables and a
+huge variety of other things.
+
+***** Package-Lint
+
+Running =rrepo-elp-batch-package-lint-this= creates a 'pure' emacs config
+and runs =package-lint= in batch against your entire package, returning it's output to a buffer
+where you can see and correct them.  Elisp-lint includes a number
+of checkers including =checkdoc=, indention, unused variables and
+a huge variety of other things.
+
+***** Batch byte-compile in a pure/minimal Emacs.
 
 Rrepo-elp also provides a =batch-byte-compile= in a pure emacs instance.
-The function =rrepo-elp-batch-compile-this= searches your repository for
-required packages and then builds an Emacs configuration with just those
-packages. It then does a =batch-byte-compile= of your repository with that Emacs
+It then does a =batch-byte-compile= of your repository with that Emacs
 instance. This may help find additional and unexpected dependency
 errors.
 
-**** Additional steps
+*** Additional steps
 
 It is a good idea to run =checkdoc-current-buffer= and =whitespace-cleanup=
 as you work. Perhaps as a hook when you save. Check doc might be
@@ -50,8 +110,23 @@ annoying. When done often, it never finds much or anything.
 (add-hook 'after-save-hook #'checkdoc-current-buffer)
 #+end_src
 
+If you like, package-lint can be incorporated with flycheck or flymake.
+for flycheck install =flycheck-package= and add the following.
+
+#+begin_src emacs-lisp
+(eval-after-load 'flycheck
+  '(flycheck-package-setup))
+#+end_src
+
+For flymake simply add this hook.
+
+#+begin_src emacs-lisp
+(add-hook 'emacs-lisp-mode-hook #'package-lint-flymake-setup)/
+#+end_src
+
 =Checkdoc-current-buffer= is an easy way to keep your doc-strings in order.
 Byte-compile is where the warnings about their length come about.
+You can also run  =package-lint-buffer=.
 
 Problems with line length can be averted by using =auto-fill-mode= and
 also =M-q= which is usually a function that will reformat the current text
@@ -70,7 +145,7 @@ longer despite appearances.
 (global-whitespace-mode t)
 #+end-src
 
-*** Documentation
+*** Documentation - Readme.org --> Texi
 
 It is important to have a manual of some sort with your package. Often
 this is a hand written .texi file named after the package. Texi is not
@@ -95,6 +170,24 @@ of your actual repository regardless of it's installation directory. This all
 valuable information, easily known because of the context of what
 Rrepo does. Which is manage your repositories.
 
+https://github.com/tarsius/myelpa is a repository template for an Emacs
+Lisp Archive complete with CI rules. Give this a bunch of recipes and
+check it in.
+
+However it is not absolutely necessary to make it that complicated. An
+Elpa can just be a folder of built packages, which is what deploy makes
+it easy to do.
+
+*** Installing as a package
+
+Emacs 29.1 added new =VC= functionality to packages with =package-vc=. It is
+now possible to install packages from a remote repository directly into
+the package system. Rrepo uses these functions to make it easy to
+install any Elisp repository that you are tracking as a package.
+=Rrepo-vc-install-cmd=, =Rrepo-vc-update-cmd=, and =Rrepo-package-delete-cmd=,
+give easy access to manually installing, upgrading and deleteing your
+Elisp repositories as packages.
+
 *** Melpa Recipes
 
 Should you wish to apply to add your package to Melpa you will need
@@ -105,60 +198,82 @@ find so you can copy it.
 
 Rrepo-elp replaces Package-build's create-recipe and recipe-mode
 functionalities with better, easier, and friendlier versions. With Rrepo-elp
-recipes are easier create, and easier to track and edit. 
+recipes are easier create, and easier to track and edit.
 
 
-** Emacs Lisp Package
+* Emacs Lisp Packages
+
+Some of less fun parts of making an Elisp package is checking all the
+code for conformance, warnings and errors. Then, creating, testing and
+submitting a package recipe which requires all those checks to have
+passed cleanly already. It is best if a package has a =texi= file for it's
+manual page in info too.
 
 These functions address some small pain points when eliminating warnings
-and errors in Emacs Lisp code, Keeping the readme and the texi file in sync,
-and finally, creating a recipe for submission to nongnu elpa, elpa or Melpa.
+and errors in Emacs Lisp code, keeping the readme and the texi file in
+sync, and finally, creating a recipe for submission to nongnu elpa, elpa
+or Melpa.
 
 These functions came about specifically in relation to getting an Emacs
 Lisp package ship shape for Melpa.
-All of them are available under =P= in the =rrepo-installed-mode=.
+All of them are available under =p= in the =rrepo-installed-mode=.
 The best part is that it is no longer necessary to remember how to do
 each of these things.
 
-** Byte-compile and checkdoc everything
+** Byte-compile and lint everything
 
-The first first function is =rrepo-compile-checkdoc-this= This will recursively
-=bytecompile= and =checkdoc= every .el file in the repository. This
-is not special and it does it within the environment of your Emacs.
+Rrepo already has the function =rrepo-compile-checkdoc-this=. This will
+recursively =bytecompile= and =lint= every .el file in the repository.
+The additional packages used are =elisp-lint= and =package-lint=.
+This is not special and it does it within the environment of your Emacs.
 But it is very convenient for checking doc and compiler warnings. A
 batch compile test will be more thorough.
 
-*** Byte-compile everything, in a pure Emacs.
+*** Do everything, in a pure Emacs.
 
-Byte compiling your code in a pure Emacs that has only the packages
-required by your code is something that is not so easy to do without
-some sort of build framework. At the minimum, a Makefile and some
-creative use of shell and Emacs lisp is required. This feature of Rrepo
-makes it easy for any Emacs Lisp Project. It uses the function
-=batch-byte-compile= running in a barebones standalone Emacs session
-to byte compile all the Emacs Lisp in your project.
+Each of the batch commands in Rrepo-elp execute in a pure Emacs that has
+only the packages required by your code is something that is not so easy
+to do without some sort of build framework. At the minimum, a Makefile
+and some creative use of shell and Emacs lisp is required.
+
+There is a temporary directory that will appear in the =rrepo-home= directory
+while using these functions. It will have a minimal =init.el= file, and it will be
+deleted and recreated the next time you use one of these functions.
+By default the directory is called =emacs-batch-compile= and it is configurable
+in the variable =rrepo-test-directory=.
+
+*** The batch functions
+
+The functions that use this pure configuration batch mechanism are the
+following.
+
+=rrepo-elp-batch-byte-compile-cmd=
+=rrepo-elp-batch-lint-cmd=
+=rrepo-elp-batch-package-lint-cmd=
+
+These all end up checking slightly different things, and it is important
+that all of them run cleanly against your package.
 
 Just make sure you have the official package header with the
 =;; Package-Requires:= listed in the proper format, or it will surely fail.
 Rrepo will search all of your Emacs Lisp files for some clue about the
 packages needed.
 
-=Rrepo-batch-compile-this= creates a temporary Emacs environment with only
-the packages indicated in the package's =Package-Requires:= list of
-packages and their versions. It then uses that Emacs environment to
-=batch-compile= all of the Emacs Lisp files in the repository. If there is
-a forgotten dependency this will be immediately obvious. The batch job
-runs asynchronously with an output buffer so you can watch it go by if
-you wish. It will become apparent just how many package maintainers do
-not do this step.
+Using a good =auto-insert= template for el files can go a long way towards
+alleviating all the problems associated with having a non-conformant
+file header.
 
-There is a temporary directory that will appear in the =rrepo-home= directory
-while using this function. It will have a minimal =init.el= file, and it will be
-deleted and recreated the next time you byte-compile something.
-By default the directory is called =emacs-batch-compile= and it is configurable
-in the variable =rrepo-test-directory=.
+=Rrepo-batch-compile-this= just does a batch-compile of all the Elisp
+files in the project. If there is a forgotten dependency in the package
+this will be immediately obvious.
 
-*** Export the README.org to <package-name>.texi
+=Rrepo-batch-lint-this= runs =elisp-lint-files-batch= command using the emacs
+batch configuration, targeting the project's elisp files.
+
+=Rrepo-batch-package-lint-this= is like the other two but runs
+=package-batch-lint-and-exit=.
+
+** Export the README.org to <package-name>.texi
 
 This function is the solution to what was a small pain point for my
 workflow. The function =rrepo-readme->pkg-texi-this= is to convert the
@@ -166,31 +281,35 @@ workflow. The function =rrepo-readme->pkg-texi-this= is to convert the
 of the repository's URL. It's not a lot, but remembering and doing it
 manually after every doc update is tedious.
 
-*** Create a Package Build recipe.
+** Create a Package Build recipe.
 
-This functionality is based on Package build's create-recipe and
+This functionality is based on =package-build='s create-recipe and
 =package-build-recipe-mode=. It is a clone of the functionality but with
 many improvements. The recipe file is kept in your package with a
 =.recipe= extension. When content, and you wish to build. The
-=rrepo-elp-recipe-mode will write it =package-build-recipes-dir= sans
-extension and the buffer is moved there. It then builds as normal. If
-you happen to create the recipe again, your current recipe will simply
+=rrepo-elp-recipe-mode= save and also write the recipe to
+=package-build-recipes-dir= sans extension and the buffer is moved there.
+It then builds as normal. See also, the documentation for =package-build=.
+
+If you happen to create the recipe again, your current recipe will simply
 be opened. It is a super simple mode. This is a huge improvement to the
 the package-build version which just put it in *user-emacs-directory/elpa-recipes*.
-without bothering to tell you.
+without bothering to tell you. Going outside of your project to edit it
+and retest it was a pain. As well as going to get it in order to paste it
+into the elpa project for submission.
 
 The Melpa recipe creator in =package-build= is not friendly nor flexible
-enough to be used in a nice way. Rrepo knows everything needed to create
-a basic recipe. It knows the URL, so it knows where it is, the
-account and the name of the repo. Rrepo also knows what kind of
+enough to be used or reused in a nice way. Rrepo knows everything needed
+to create a basic recipe. It knows the URL, so it knows where it is and
+the account and the name of the repo. Rrepo also knows what kind of
 repository it is. If it is Git, Mercurial, or something else. These are
 all the things a basic elpa recipe needs. Melpa recipes only support Git
 and Mercurial in reality.
 
-The first function is =rrepo-create-recipe-for-this=. This function is
+The first function is =rrepo-create-recipe-cmd=. This function is
 modeled after =package-build-create-recipe= which is not particularly
 flexible or friendly in it's use or the parameters it provides.
-=rrepo-create-recipe-for-this= will use all the information it has to
+=rrepo-create-recipe-cmd= will use all the information it has to
 create a fully formed recipe without prompting. The recipe file will
 be named after the base name of the repository.
 
@@ -212,94 +331,163 @@ Rrepo-elp has a setting which tells the package-build system where to
 build and install your recipes from. =rrepo-elp-recipe-path= defaults
 to an expansion which puts it in in your =emacs-user-directory= =/elpa/recipes=.
 This is where  =package-build= puts recipes when they are created with
-package-build directly.
+=package-build= directly.
 
 The =package-build= system can reinstall your recipes any time you ask.
 if you recreate a recipe with Rrepo, It will just tell you that the recipe
 already exists and it will load it into =recipe-mode= where you can see it,
-edit it, and re-install it if you like.
-
-
-With all of that, =rrepo-elp-create-recipe= is much nicer to use than the
-version in Package-build. That is just at creation time. The actual
-recipe is actually written to the root of your project. If you already
-have a recipe calling =rrepo-elp-create-recipe= will simply load it and invoke
-=rrepo-elp-recipe-mode= so that you may edit it as needed.
+edit it, re-install and build it if you like.
 
 Creating a recipe and building a package from it should be fairly simple.
 Any exceptions to the simple recipe are all up to you to figure out.
 Rrepo-elp will at least get you started and make it easy to keep track
 and continue as you progress in creating your packages.
 
-*** Deploy a package locally.
+** Deploy a package locally.
 
 Deploying a package locally is easy to do. This is simply an interface to
 the =elpa-deploy= package. Rrepo-elp has a variable
 =rrepo-elp-path= which is where you would like your ELPA to be.
 Rrepo has the installation path to the repo, so that's about it.
 
-There is a hook =rrepo-elp-pre-deploy-hook= where where you can put
-things you'd like. They will run in the repository's installation
-directory.
+There is a hook =rrepo-elp-pre-deploy-hook= where where you can put things
+you'd like run before deployment. They will run in the repository's
+installation directory.
 
+** Installing a package without an archive.
 
-** Rrepo Package commands
+With Emacs 29.1 came the capability to install packages directly from
+a repository using =package-vc=.  Packages installed in this way go into
+your Emacs/elpa directory and are managed with =package=. To install
+a package from a remote repository use =package-vc-install=, to upgrade
+a package use =package-vc-upgrade=. The package system remembers and
+manages the package as usual. To remove it use =package-delete= as always.
+The upgrade can happen when a commit is made which changes
+the version number of the package.
+
+Rrepo-elp creates these command-key functions and adds them to the
+=rrepo-mode= and =rrepo-installed-mode= keymaps.
+
+The functions are assigned to =Elisp= projects for their repective Rrepo
+command keywords.
+
+* Rrepo Package commands
 
 The following commands are added to the =Rrepo-installed-mode= keymap
 for the =Elisp= category of repositories.
 
-Rrepo-elp only creates 3 new Rrepo command lookup functions.
+*** Rrepo command keys
 
-These first two use the =:readme-texi= keyword, the last adds a =:recipe= keyword..
+Rrepo comes with a number command keys which can be used, or redined as
+desired. It is also easy to add new ones. It makes sense to create new
+command keys for new functionalities. Rather than reuse =:lint= which is
+quite convenient, it made since to make a new command for the
+=:batch-lint= feature. Rrepo already has =:batch-compile= and a =:deploy=
+command key which has no function assignd for Elisp projects.
+Those command key's are used by Rrepo-elp.
 
-- =rrepo-elp-readme->texi-this=
-- =rrepo-elp-readme->texi-this-?=
-- =rrepo-elp-recipe-this=
+The other features provided by Rrepo-elp simply had no relation
+to the standard commands that Rrepo has already defined.
+
+Rrepo-elp creates the following Rrepo command lookup functions.
+Most are only of the =Rrepo-installed-mode= *-this-* flavor.
+
+- =:readme-texi=
+- =:recipe=
+- =:batch-lint=
+- =:package-lint=
+- =:vc-install=
+- =:vc-upgrade=
+- =:pkg-delete=
 
 The other functions use command keywords that already exist in Rrepo.
-=:deploy=, =:lint=, and =:batch-compile=. 
+=:deploy=, and =:batch-compile=.
 
 All of these functions are added to the =Elisp= category of commands in Rrepo
 using =rrepo-update-cat-commands=.
 
+Sample excerpt:
+
 #+begin_src elisp
 ;; Assign commands to the Elisp category commands list.
 (rrepo-update-cat-commands 'Elisp '(:readme-texi . rrepo-elp-readme->texi-cmd))
-(rrepo-update-cat-commands 'Elisp '(:lint . rrepo-elp-batch-lint-cmd))
+(rrepo-update-cat-commands 'Elisp '(:batch-lint . rrepo-elp-batch-lint-cmd))
 (rrepo-update-cat-commands 'Elisp
                            '(:batch-compile . rrepo-elp-batch-pure-compile-cmd))
 (rrepo-update-cat-commands 'Elisp '(:deploy . rrepo-elp-deploy-cmd))
 (rrepo-update-cat-commands 'Elisp
-                           '(:recipe . rrepo-elp-package-build-create-recipe-cmd))
+                           '(:recipe . rrepo-elp-create-recipe-cmd))
 #+end_src
 
-**** Additions to the Rrepo-installed-mode keymap
+*** Additions to the Rrepo-installed-mode keymap
 
-Rrepo-elp adds the following to the =rrepo-installed-mode= keymap. 
+Most of the functionality provided by Rrepo-elp works on an existing project.
+The =Rrepo-installed-mode= is the place to act upon installed repositories,
+and is the place where all the functionalities of Rrepo-elp are bound.
+Rrepo-elp adds the following to the =rrepo-installed-mode= keymap.
 
-- =P b=
+- =p c
   =rrepo-batch-compile-this=
    Byte compile an Emacs Lisp repository in batch using a pure Emacs
    configuration with only the required packages installed,.
 
-- =P c=
-  =rrepo-lint-this=
-   Compile and checkdoc the entire repository to check for warnings and
-  errors.
-
-- =P d=
+- =p d=
   =rrepo-deploy-this=
   Deploy an installed repository as an Emacs Lisp Package Archive locally.
 
-- =P r=
+- =p D=
+  =package-delete-this=
+  Delete this installed package.
+
+- =p i=
+  =vc-install-this=
+  Use =package-vc= to install this package.
+
+- =p l=
+  =rrepo-lint-this=
+  Run =elisp-lint= on the entire repository to check for warnings and
+  errors.
+
+- =p L=
+  =rrepo-bach-lint-this=
+  Run =elisp-lint= on the entire repository in a 'pure' configuration to
+  check for warnings and errors.
+
+- =p p=
+  =rrepo-batch-package-lint-this=
+  Run =package-lint= on the  the entire repository to check for warnings and
+  errors.
+
+- =p r=
   =rrepo-elp-recipe-this=
   Create a package recipe for this repository as used by Melpa.
 
-- =P t=
+- =p t=
   =rrepo-elp-readme-texi-this=
   Convert the README.org to <package-name>.texi
 
-**** Additions to the Rrepo keymap
+- =p u=
+  =vc-upgrade-this=
+  Use  =package-vc-upgrade= to upgrade this package installation.
+
+*** The Rrepo-mode keymap
+
+The only commands here which don't act upon an installed repository are
+the =package= and =package-vc= commands. They are the following.
+
+- =P D=
+  =package-delete-this=
+  Delete this installed package.
+
+- =P i=
+  =vc-install-this=
+  Use =package-vc= to install this package.
+
+- =P u=
+  =vc-upgrade-this=
+  Use  =package-vc-upgrade= to upgrade this package installation.
+
+*** Additions to the Rrepo keymap
 
 Rrepo's =rrepo-map= is only for *-?* functions. These functions know how to
 ask for what they need in order to call a command. The intention is that
@@ -307,8 +495,8 @@ you can add this keymap to a keybinding and get some of the Rrepo
 functionality outside of Rrepo.
 
 The command functions are the same, they just use a different function
-to build the command lookup function that will ultimately find the
-command assoctiated with the keyword.
+to build the configuration lookup that will ultimately find the
+configuration to act upon.
 
 #+begin_src elisp
 (rrepo-make-cmd-this-?-func 'rrepo-elp-readme->texi-this-? :readme-texi)
@@ -320,7 +508,8 @@ from the readme.org when I'm already in =Magit=. For that reason I added
 Rrepo from outside of Rrepo. It will ask more questions but I don't have
 to leave Magit and go to Rrepo to do it.
 
-- =P d=
+
+- =P t=
   =rrepo-readme->texi-this-?=
   Convert the readme.org in an Elisp project to a texi document.
 
@@ -331,7 +520,9 @@ Even if you don't wish to create Emacs Lisp Packages, they might be
 useful for checking and linting your Elisp projects.
 
 You can create your own local Elpa if you wish, that is easy to do here thanks
-to the Elpa-deploy package.
+to the Elpa-deploy package. You can even forego any archive at all
+and simply install your repo as package directly.  It's all easy how
+you use it is up to you.
 
 If you plan on submitting a package to Melpa these functions can help
 you with the technical aspects of dealing with Melpa. You will have to

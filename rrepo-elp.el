@@ -93,9 +93,21 @@ Emacs environment with only the packages required by the Emacs Lisp
 repository. This will only exis/dept to run a `batch-byte-compile' on the
 Emacs Lisp files in the repository.")
 
-(defvar rrepo-elp-batch-test-command-format
+(defvar rrepo-elp-batch-lint-args "--no-indent"
+  "This is the value applied to the 3rd position of the
+batch-elisp-lint-command-format below.")
+
+(defvar rrepo-elp-batch-package-lint-args ""
+  "This is the value applied to the 3rd position of the
+batch-elisp-lint-command-format below.")
+
+(defvar rrepo-elp-batch-compile-args ""
+  "This is the value applied to the 3rd position of the
+format-strings below.")
+
+(defvar rrepo-elp-batch-compile-command-format
   "emacs --init-directory=%s -q --no-site-file -batch\
- -l %s -f batch-byte-compile %s"
+ -l %s -f batch-byte-compile %s %s"
   "An Emacs command to run to batch compile on the el files in a project.
 It requires three arguments, the init-directory, a file to load and a
 list of expanded file names. The `rrepo-elp-test-directory' is created for a
@@ -103,15 +115,18 @@ place where this command can be targeted.")
 
 (defvar rrepo-elp-batch-elisp-lint-command-format
   "emacs --init-directory=%s -q --no-site-file -batch\
- -l %s -f elisp-lint-files-batch %s"
-  "An Emacs command to run elisp-lint-files in batch on the el files in a project.
-It requires three arguments, the init-directory, a file to load and a
-list of expanded file names. The `rrepo-elp-test-directory' is created for a
+ -l %s -f elisp-lint-files-batch %s %s"
+  "A n Emacs command to run elisp-lint-files in batch on the el files in a project.
+It requires four arguments, the init-directory, a file to load, arguments, and a
+list of expanded file names. Arguments should be a string of arguments for
+the elisp-lint-files-batch function, such as \"--no-indent\".
+The variable `rrepo-elp-lint-files-batch-args' is used in this position.
+The `rrepo-elp-test-directory' is created for a
 place where this command can be targeted.")
 
-(defvar rrepo-elp-batch-test-package-lint-command-format
+(defvar rrepo-elp-batch-package-lint-command-format
   "emacs --init-directory=%s -q --no-site-file -batch\
- -l %s -f package-batch-lint-and-exit %s"
+ -l %s -f package-batch-lint-and-exit %s %s"
   "An Emacs command to run to batch lint on the el files in a project.
 It requires three arguments, the init-directory, a file to load and a
 list of expanded file names. The `rrepo-elp-test-directory' is created for a
@@ -145,12 +160,16 @@ place where this command can be targeted.")
 
 (rrepo-make-cmd-this-func 'rrepo-elp-readme->texi-this :readme-texi)
 (rrepo-make-cmd-this-func 'rrepo-elp-recipe-this :recipe)
+(rrepo-make-cmd-this-func 'rrepo-elp-batch-lint-this :batch-lint)
+(rrepo-make-cmd-this-func 'rrepo-elp-package-lint-this :package-lint)
 
 (rrepo-make-config-cmd-this-func 'rrepo-elp-vc-install-this :vc-install)
 (rrepo-make-config-cmd-this-func 'rrepo-elp-vc-upgrade-this :vc-upgrade)
+(rrepo-make-config-cmd-this-func 'rrepo-elp-pkg-delete-this :pkg-delete)
 
 (rrepo-make-config-cmd-func 'rrepo-elp-vc-install :vc-install)
 (rrepo-make-config-cmd-func 'rrepo-elp-vc-upgrade :vc-upgrade)
+(rrepo-make-config-cmd-func 'rrepo-elp-pkg-delete :pkg-delete)
 
 ;; Functions for outside of Rrepo with prompting.
 ;; I keep wanting to do this when I'm not in rrepo.
@@ -161,20 +180,24 @@ place where this command can be targeted.")
   "Add the Elisp package keybinds into the Rrepo maps."
   ;; Add to the Rrepo installed mode map.
   (bind-keys :map rrepo-installed-mode-map
+    ("p c" . rrepo-batch-compile-this)
     ("p d" . rrepo-deploy-this)
+    ("p D" . rrepo-elp-pkg-delete-this)
     ("p i" . rrepo-elp-vc-install-this)
     ("p l" . rrepo-lint-this)
-    ("p c" . rrepo-batch-compile-this)
-    ("p R" . rrepo-elp-recipe-this)
+    ("p L" . rrepo-elp-batch-lint-this)
+    ("p p" . rrepo-elp-package-lint-this)
+    ("p r" . rrepo-elp-recipe-this)
     ("p t" . rrepo-elp-readme->texi-this)
     ("p u" . rrepo-elp-vc-upgrade-this))
 
   (bind-keys :map rrepo-mode-map
+    ("P d" . rrepo-elp-pkg-delete)
     ("P i" . rrepo-elp-vc-install)
     ("P u" . rrepo-elp-vc-upgrade))
 
   (bind-keys :map rrepo-map
-    ("P d" . rrepo-elp-readme->texi-this-?t)))
+    ("P d" . rrepo-elp-readme->texi-this-?)))
 
 ;;----------------------------------------------------------------------
 ;; Package actions for ELP type repos.
@@ -204,6 +227,7 @@ place where this command can be targeted.")
   (let ((map (make-sparse-keymap)))
     (define-key map (kbd "C-c C-c") 'rrepo-elp-package-build-current-recipe)
     (define-key map (kbd "C-c C-n") 'rrepo-elp-package-build-create-recipe)
+
     map)
   "Keymap for `rrepo-elp-package-recipe-mode'.")
 
@@ -488,19 +512,22 @@ The repository should be located at the path indicated by REPO-PATH."
   (mapcar #'expand-file-name
           (directory-files-recursively repo-path "\.el$")))
 
-(defun rrepo-get-package-requirements-for-repo (repo-path)
+(defun rrepo-elp-get-package-requirements-for-repo (repo-path)
   "Get the packages required by the Emacs Lisp files in repository.
-Searches REPO-PATH for all .el files in the repostiory for required packages
-and returns unique list."
-  (seq-filter (lambda (pkg)  (not (equal (car pkg) 'emacs)))
-              (delete-dups (car (mapcar #'rrepo-elp-get-package-requirements
-                                        (rrepo-elp-get-el-files-in-repo repo-path))))))
+Searches REPO-PATH for all .el files in the repostiory for required
+packages and returns unique list."
+  (seq-filter
+   (lambda (pkg)  (not (equal (car pkg) 'emacs)))
+   (delete-dups
+    (remove nil
+            (apply #'append
+                   (mapcar #'rrepo-elp-get-package-requirements
+                           (rrepo-elp-get-el-files-in-repo repo-path)))))))
 
 (defun rrepo-elp-list-package-names (package-list)
   "Turn the PACKAGE-LIST into a string of names."
-  (mapconcat (lambda (pkg)
-               (format "%s" (car pkg)))
-             package-list " "))
+  (mapcar (lambda (pkg) (car pkg))
+          package-list))
 
 (defun rrepo-elp-make-pkg-init (package-list)
   "Create package load code to go into an init.el file.
@@ -509,19 +536,41 @@ in a clean environment. PACKAGE-LIST should be a list of cons
 like the package list found in the Requirements: section of
 a package header."
   (concat
-   "(require 'package)
+   ";; -*- lexical-binding: t -*-
+   (require 'package)
    (setq package-archives
          '((\"gnu-elpa\" . \"https://elpa.gnu.org/packages/\")
            (\"gnu-elpa-devel\" . \"https://elpa.gnu.org/devel/\")
            (\"nongnu\" . \"https://elpa.nongnu.org/nongnu/\")
            (\"melpa\" . \"https://melpa.org/packages/\")))\n\n"
 
-   "(setq package-selected-packages '("
-   (append '(elisp-lint package-lint) (rrepo-elp-list-package-names package-list))
-   "))\n\n"
-   "(package-install-selected-packages t)\\n"
-   "(load \"elisp-lint\")"
-   "(load \"package-lint\")"))
+   "(package-initialize)\n"
+   "(setq package-selected-packages '"
+   (format "%s" (append '(elisp-lint package-lint)
+                        (rrepo-elp-list-package-names package-list)))
+   ")\n"
+   "(package-install-selected-packages t)\n\n"
+   "(require 'elisp-lint)\n"
+   "(require 'package-lint)\n\n"
+   "(setopt indent-tabs-mode nil)\n"
+   "(setopt sentence-end-double-space nil)\n"
+   "(setopt fill-column 80)\n"))
+
+(defun rrepo-elp-make-dir-local-for-elisp-lint ()
+  "Make a dir-local file for emacs-lint.
+There doesn't seem to be an easy way to make emacs-lint behave
+nicely so this will have to do. Setting these values in init.el
+had absolutely no effect.
+
+Set the fill column to something
+reasonable and tell it to shutup about tabs.
+
+This doesn't actually work at all."
+  "((emacs-lisp-mode . ((fill-column . 80)
+                       (indent-tabs-mode . nil)
+                       (elisp-lint-ignored-validators . (\"byte-compile\"))
+                       (elisp-lint-indent-specs . ((describe . 1)
+                                                   (it . 1))))))")
 
 (defun rrepo-elp-batch-compile-path ()
   "Runtime concatenation of `rrepo-home' and the `rrepo-elp-test-directory'."
@@ -532,7 +581,10 @@ a package header."
 Intended to be used for byte compiling an Emacs Lisp package
 in a clean environment. PACKAGE-LIST should be a list of cons
 like the package list found in the Requirements: section of
-a package header."
+a package header.
+
+The files created are init.el to install the needed packages
+and .dir-locals.el to make emacs-lint be reasonable."
 
   (let ((full-path (rrepo-elp-batch-compile-path)))
     (when  (f-directory? full-path)
@@ -544,13 +596,18 @@ a package header."
       (with-temp-file
           (file-name-concat full-path "init.el")
         (insert
-         (rrepo-elp-make-pkg-init package-list))))))
+         (rrepo-elp-make-pkg-init package-list))))
+
+    (with-temp-file
+        (file-name-concat full-path ".dir-locals.el")
+      (insert
+       (rrepo-elp-make-dir-local-for-elisp-lint)))))
 
 ;;;###autoload
-(defun rrepo-elp-batch-pure-compile-cmd (path _)
-  "Run a batch compile on the repository at PATH.
+(defun rrepo-elp-batch-package-lint-cmd (path _)
+  "Run a batch package lint on the repository at PATH.
 
-DEBUG is unused.
+DEBUG, the second argument, is unused.
 
 This should be a repository with Emacs Lisp code. An init file
 to load required packages is created based on any
@@ -559,25 +616,18 @@ to load required packages is created based on any
 Creates a temporary test directory with an init.el to load
 the packages required by the repository. It then invokes a batch
 Emacs command with that directory as the `--init-directory'.
-The `batch-byte-compile' function is given the list of Emacs
-Lisp files in the repository."
-  (interactive)
+The package-lint command is formatted according
+to the value of `rrepo-elp-batch-package-lint-command-format' the call
+is given the list of Emacs Lisp files in the repository.
 
-  (let* ((init-file-path
-          (file-name-concat
-           (rrepo-elp-batch-compile-path) "init.el")))
+Returns a shell command string after everything is set up. Rrepo will
+run the shell command as part of the cmd process."
 
-    (rrepo-elp-make-test-init-el
-     (rrepo-elp-get-package-requirements-for-repo path))
+  (rrepo-elp-batch-cmd path
+              rrepo-elp-package-lint-args
+              rrepo-elp-batch-package-lint-command-format))
 
-    (format rrepo-elp-batch-test-command-format
-            (rrepo-elp-batch-compile-path)
-            init-file-path
-            (mapconcat #'identity
-                       (rrepo-elp-get-el-files-in-repo path)))))
-
-;;----------------------------------------------------Elisp-lint
-
+;;;###autoload
 (defun rrepo-elp-batch-lint-cmd (path _)
   "Run a batch compile on the repository at PATH.
 
@@ -590,8 +640,57 @@ to load required packages is created based on any
 Creates a temporary test directory with an init.el to load
 the packages required by the repository. It then invokes a batch
 Emacs command with that directory as the `--init-directory'.
+The emacs-lint command is formatted according
+to the value of `rrepo-elp-batch-lint-command-format' call
+is given the list of Emacs Lisp files in the repository.
+
+Returns a shell command string after everything is set up. Rrepo will
+run the shell command as part of the cmd process."
+
+  (rrepo-elp-batch-cmd path
+              rrepo-elp-batch-lint-args
+              rrepo-elp-batch-lint-command-format))
+
+;;;###autoload
+(defun rrepo-elp-batch-compile-pure-cmd (path _)
+  "Run a batch compile on the repository at PATH.
+
+DEBUG is unused.
+
+This should be a repository with Emacs Lisp code. An init file
+to load required packages is created based on any
+`Package Requires:' lines in the headers of the .el files.
+
+Creates a temporary test directory with an init.el to load
+the packages required by the repository. It then invokes a batch
+Emacs command with that directory as the `--init-directory'.
+The emacs-lint command is formatted according
+to the value of `rrepo-elp-batch-compile-command-format' the call
+is given the list of Emacs Lisp files in the repository.
+
+Returns a shell command string after everything is set up. Rrepo will
+run the shell command as part of the cmd process."
+  (rrepo-elp-batch-cmd path
+              rrepo-elp-batch-compile-args
+              rrepo-elp-batch-compile-command-format))
+
+(defun rrepo-elp-batch-cmd (path batch-args format-string)
+  "Create a batch command with BATCH-ARGS and FORMAT.
+
+DEBUG, the second argument, is unused.
+
+This should be a repository with Emacs Lisp code. An init file
+to load required packages is created based on any
+`Package Requires:' lines in the headers of the .el files.
+
+Creates a temporary test directory with an init.el to load
+the packages required by the repository. It then invokes a batch
+Emacs command with that directory as the `--init-directory'.
 The `batch-byte-compile' function is given the list of Emacs
-Lisp files in the repository."
+Lisp files in the repository.
+
+Returns a shell command string after everything is set up. Rrepo will
+run the shell command as part of the cmd process."
   (interactive)
 
   (let* ((init-file-path
@@ -601,11 +700,13 @@ Lisp files in the repository."
     (rrepo-elp-make-test-init-el
      (rrepo-elp-get-package-requirements-for-repo path))
 
-    (format rrepo-elp-batch-elisp-lint-command-format
+    (format format-string
+     ;;rrepo-elp-batch-elisp-lint-command-format
             (rrepo-elp-batch-compile-path)
             init-file-path
+            batch-args
             (mapconcat #'identity
-                       (rrepo-elp-get-el-files-in-repo path)))))
+                       (rrepo-elp-get-el-files-in-repo path) " "))))
 
 ;;-------------------------------------------------------Deploy
 
@@ -620,15 +721,20 @@ Put it in the archive at `rrepo-local-elpa-path'."
 
 ;;------------------------------------------------------package-vc
 
-(defun rrepo-elp-vc-install (config)
+(defun rrepo-elp-vc-install-cmd (config)
   "Run `package-vc-install' using the information from CONFIG."
   (let-alist config
-    (package-vc-install .:url :last-release .:backend .:name)
+    (package-vc-install .:url :last-release .:backend .:name)))
 
-(defun rrepo-elp-vc-upgrade (config)
-  "Run `package-vc-install' using the information from CONFIG."
+(defun rrepo-elp-vc-upgrade-cmd (config)
+  "Run `package-vc-upgrade' using the information from CONFIG."
   (let-alist config
-    (package-vc-upgrade .:name)
+    (package-vc-upgrade (package-get-descriptor .:name)))
+
+(defun rrepo-elp-pkg-delete-cmd (config)
+  "Delete installed package with CONFIG using `package-delete'."
+  (let-alist config
+    (package-delete .:name))
 
 ;;----------------------------------------------------Assign functions.
 
@@ -638,19 +744,39 @@ Put it in the archive at `rrepo-local-elpa-path'."
 ;; function they are.
 
 ;; Assign commands to the Elisp category commands list.
-(rrepo-update-cat-commands 'Elisp '(:readme-texi . rrepo-elp-readme->texi-cmd))))
+  (rrepo-update-cat-commands 'Elisp '(:readme-texi . rrepo-elp-readme->texi-cmd)
+                             "rrepo-elp.el"))
+;;----------------------------------------------------Assign functions.
+
+;; The made commands we put in our keybinds will use their command key
+;; to look up those assigned here to find the function to call. They
+;; will pass the path or the configuration depending upon the type of
+;; function they are.
 
 ;; Assign commands to the Elisp category commands list.
-(rrepo-update-cat-commands 'Elisp '(:readme-texi . rrepo-elp-readme->texi-cmd))))
-(rrepo-update-cat-commands 'Elisp '(:lint . rrepo-elp-batch-lint-cmd))
+;; pass the filename so that rrepo can declare and find the function.
+  (rrepo-update-cat-commands 'Elisp '(:readme-texi . rrepo-elp-readme->texi-cmd)
+                             "rrepo-elp.el"))
+
+;; Assign commands to the Elisp category commands list.
+(rrepo-update-cat-commands 'Elisp '(:readme-texi . rrepo-elp-readme->texi-cmd)
+                           "rrepo-elp.el")
+(rrepo-update-cat-commands 'Elisp '(:batch-lint . rrepo-elp-batch-lint-cmd)
+                           "rrepo-elp.el")
 (rrepo-update-cat-commands 'Elisp
-                           '(:batch-compile . rrepo-elp-batch-pure-compile-cmd))
+                           '(:batch-compile . rrepo-elp-batch-pure-compile-cmd)
+                           "rrepo-elp.el")
 (rrepo-update-cat-commands 'Elisp '(:deploy . rrepo-elp-deploy-cmd))
 (rrepo-update-cat-commands 'Elisp
-                           '(:recipe . rrepo-elp-package-build-create-recipe-cmd))
+                           '(:recipe . rrepo-elp-create-recipe-cmd)
+                           "rrepo-elp.el")
 
-(rrepo-update-cat-commands 'Elisp '(:vc-install . rrepo-elp-vc-install-cmd))
-(rrepo-update-cat-commands 'Elisp '(:vc-upgrade . rrepo-elp-vc-upgrade-cmd))
-
+;; rrepo-mode commands
+(rrepo-update-cat-commands 'Elisp '(:vc-install . rrepo-elp-vc-install-cmd)
+                            "rrepo-elp.el")
+(rrepo-update-cat-commands 'Elisp '(:vc-upgrade . rrepo-elp-vc-upgrade-cmd)
+                           "rrepo-elp.el")
+(rrepo-update-cat-commands 'Elisp '(:pkg-delete . rrepo-elp-pkg-delete-cmd)
+                           "rrepo-elp.el")
 (provide 'rrepo-elp)
 ;;; rrepo-elp.el ends here.
