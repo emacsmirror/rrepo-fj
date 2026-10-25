@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1")(f "0.0")(elpa-deploy "0.0")(org "0.0")(elisp-lint "0.0")(package-lint "0.0")(package-build "4.0.0"))
 ;; Keywords: git tools vc
 ;; URL: https://codeberg.org/ZeniesQis/rrepo-elp.git
-;; Version: 0.10
+;; Version: 0.11
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Separator: -
 
