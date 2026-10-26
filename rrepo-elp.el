@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1")(f "0.0")(elpa-deploy "0.0")(org "0.0")(elisp-lint "0.0")(package-lint "0.0")(package-build "4.0.0"))
 ;; Keywords: git tools vc
 ;; URL: https://codeberg.org/ZeniesQis/rrepo-elp.git
-;; Version: 0.13
+;; Version: 0.14
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Separator: -
 
@@ -505,12 +505,6 @@ DEBUG is unused."
           (read (cadr (string-split package-line ":")))
         '()))))
 
-(defun rrepo-elp-get-el-files-in-repo (repo-path)
-  "Return a list of expanded Emacs Lisp file names in repository.
-The repository should be located at the path indicated by REPO-PATH."
-  (mapcar #'expand-file-name
-          (directory-files-recursively repo-path "\.el$")))
-
 (defun rrepo-elp-get-package-requirements-for-repo (repo-path)
   "Get the packages required by the Emacs Lisp files in repository.
 Searches REPO-PATH for all .el files in the repostiory for required
@@ -521,7 +515,7 @@ packages and returns unique list."
     (remove nil
             (apply #'append
                    (mapcar #'rrepo-elp-get-package-requirements
-                           (rrepo-elp-get-el-files-in-repo repo-path)))))))
+                           (rrepo-get-el-files-in-repo repo-path)))))))
 
 (defun rrepo-elp-list-package-names (package-list)
   "Turn the PACKAGE-LIST into a string of names."
@@ -707,7 +701,7 @@ run the shell command as part of the cmd process."
                     init-file-path
                     batch-args
                     (mapconcat #'identity
-                               (rrepo-elp-get-el-files-in-repo path) " ")))))
+                               (rrepo-get-el-files-in-repo path) " ")))))
 
 ;;-------------------------------------------------------Deploy
 
