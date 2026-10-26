@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1")(f "0.0")(elpa-deploy "0.0")(org "0.0")(elisp-lint "0.0")(package-lint "0.0")(package-build "4.0.0"))
 ;; Keywords: git tools vc
 ;; URL: https://codeberg.org/ZeniesQis/rrepo-elp.git
-;; Version: 0.11
+;; Version: 0.12
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Separator: -
 
@@ -176,28 +176,27 @@ place where this command can be targeted.")
 ;; I'm in magit and realize I forgot...
 (rrepo-make-cmd-this-?-func 'rrepo-elp-readme->texi-this-? :readme-texi)
 
-(defun rrepo-elp-map-keybinds ()
-  "Add the Elisp package keybinds into the Rrepo maps."
-  ;; Add to the Rrepo installed mode map.
-  (bind-keys :map rrepo-installed-mode-map
-    ("p c" . rrepo-batch-compile-this)
-    ("p d" . rrepo-deploy-this)
-    ("p D" . rrepo-elp-pkg-delete-this)
-    ("p i" . rrepo-elp-vc-install-this)
-    ("p l" . rrepo-lint-this)
-    ("p L" . rrepo-elp-batch-lint-this)
-    ("p p" . rrepo-elp-package-lint-this)
-    ("p r" . rrepo-elp-recipe-this)
-    ("p t" . rrepo-elp-readme->texi-this)
-    ("p u" . rrepo-elp-vc-upgrade-this))
+"Add the Elisp package keybinds into the Rrepo maps."
+;; Add to the Rrepo installed mode map.
+(bind-keys :map rrepo-installed-mode-map
+  ("p c" . rrepo-batch-compile-this)
+  ("p d" . rrepo-deploy-this)
+  ("p D" . rrepo-elp-pkg-delete-this)
+  ("p i" . rrepo-elp-vc-install-this)
+  ("p l" . rrepo-lint-this)
+  ("p L" . rrepo-elp-batch-lint-this)
+  ("p p" . rrepo-elp-package-lint-this)
+  ("p r" . rrepo-elp-recipe-this)
+  ("p t" . rrepo-elp-readme->texi-this)
+  ("p u" . rrepo-elp-vc-upgrade-this))
 
-  (bind-keys :map rrepo-mode-map
-    ("P d" . rrepo-elp-pkg-delete)
-    ("P i" . rrepo-elp-vc-install)
-    ("P u" . rrepo-elp-vc-upgrade))
+(bind-keys :map rrepo-mode-map
+  ("P d" . rrepo-elp-pkg-delete)
+  ("P i" . rrepo-elp-vc-install)
+  ("P u" . rrepo-elp-vc-upgrade))
 
-  (bind-keys :map rrepo-map
-    ("P d" . rrepo-elp-readme->texi-this-?)))
+(bind-keys :map rrepo-map
+  ("P d" . rrepo-elp-readme->texi-this-?))
 
 ;;----------------------------------------------------------------------
 ;; Package actions for ELP type repos.
@@ -641,7 +640,7 @@ Creates a temporary test directory with an init.el to load
 the packages required by the repository. It then invokes a batch
 Emacs command with that directory as the `--init-directory'.
 The emacs-lint command is formatted according
-to the value of `rrepo-elp-batch-lint-command-format' call
+to the value of `rrepo-elp-batch-elisp-lint-command-format' call
 is given the list of Emacs Lisp files in the repository.
 
 Returns a shell command string after everything is set up. Rrepo will
@@ -649,7 +648,7 @@ run the shell command as part of the cmd process."
 
   (rrepo-elp-batch-cmd path
               rrepo-elp-batch-lint-args
-              rrepo-elp-batch-lint-command-format))
+              rrepo-elp-batch-elisp-lint-command-format))
 
 ;;;###autoload
 (defun rrepo-elp-batch-compile-pure-cmd (path _)
