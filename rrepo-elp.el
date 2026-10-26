@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1")(f "0.0")(elpa-deploy "0.0")(org "0.0")(elisp-lint "0.0")(package-lint "0.0")(package-build "4.0.0"))
 ;; Keywords: git tools vc
 ;; URL: https://codeberg.org/ZeniesQis/rrepo-elp.git
-;; Version: 0.12
+;; Version: 0.13
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Separator: -
 
@@ -699,13 +699,15 @@ run the shell command as part of the cmd process."
     (rrepo-elp-make-test-init-el
      (rrepo-elp-get-package-requirements-for-repo path))
 
-    (format format-string
-     ;;rrepo-elp-batch-elisp-lint-command-format
-            (rrepo-elp-batch-compile-path)
-            init-file-path
-            batch-args
-            (mapconcat #'identity
-                       (rrepo-elp-get-el-files-in-repo path) " "))))
+    ;; Tell Rrepo we want it to use compile for the process.
+    (format ":compile %s"
+            (format format-string
+                    ;;rrepo-elp-batch-elisp-lint-command-format
+                    (rrepo-elp-batch-compile-path)
+                    init-file-path
+                    batch-args
+                    (mapconcat #'identity
+                               (rrepo-elp-get-el-files-in-repo path) " ")))))
 
 ;;-------------------------------------------------------Deploy
 
@@ -719,6 +721,8 @@ Put it in the archive at `rrepo-local-elpa-path'."
   nil)
 
 ;;------------------------------------------------------package-vc
+;; Install and upgrade packages directly from their repo.
+;; package-delete works like all packages, from the name.
 
 (defun rrepo-elp-vc-install-cmd (config)
   "Run `package-vc-install' using the information from CONFIG."
