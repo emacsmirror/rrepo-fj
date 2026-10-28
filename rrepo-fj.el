@@ -1,4 +1,4 @@
-;;; rrepo-fj.el --- Rrepo functions to access Forejo.  -*- lexical-binding: t  -*-
+;;; rrepo-fj.el --- Rrepo functions to access Forejo  -*- lexical-binding: t  -*-
 
 ;; Author: Erica Lina Qi (Zenie) <EricaLinaQi@posteo.com>
 ;; Copyright (C) 2025 Erica Lina Qi <EricaLinaQi@posteo.com>
@@ -72,69 +72,6 @@
 
 ;;; Code:
 
-(defvar rrepo-fj-path "~/play/local-elpa"
-  "The path to your local Emacs Lisp Package Archive.")
-
-(defvar rrepo-fj-pre-deploy-hook nil
-  "Hooks to run before executing a deployment.")
-
-(defvar rrepo-fj-recipe-path (expand-file-name "elpa/recipes"
-                                                user-emacs-directory)
-  "The path to where elpa recipes will be built and installed from.
-elpa/recipes is the usual place, so that packages are installed
-into your elpa directory. Expanded from `emacs-user-directory'")
-
-(defvar rrepo-fj-test-directory "emacs-batch-compile"
-  "The test directory for running clean byte compiles on repositories.
-This directory will be placed under the `rrepo-home' directory.
-
-It will be created and destroyed as needed in order to create a clean
-Emacs environment with only the packages required by the Emacs Lisp
-repository. This will only exis/dept to run a `batch-byte-compile' on the
-Emacs Lisp files in the repository.")
-
-(defvar rrepo-fj-batch-lint-args "--no-indent"
-  "This is the value applied to the 3rd position of the
-batch-elisp-lint-command-format below.")
-
-(defvar rrepo-fj-batch-package-lint-args ""
-  "This is the value applied to the 3rd position of the
-batch-elisp-lint-command-format below.")
-
-(defvar rrepo-fj-batch-compile-args ""
-  "This is the value applied to the 3rd position of the
-format-strings below.")
-
-(defvar rrepo-fj-batch-compile-command-format
-  "emacs --init-directory=%s -q --no-site-file -batch\
- -l %s -f batch-byte-compile %s %s"
-  "An Emacs command to run to batch compile on the el files in a project.
-It requires three arguments, the init-directory, a file to load and a
-list of expanded file names. The `rrepo-fj-test-directory' is created for a
-place where this command can be targeted.")
-
-(defvar rrepo-fj-batch-elisp-lint-command-format
-  "emacs --init-directory=%s -q --no-site-file -batch\
- -l %s -f elisp-lint-files-batch %s %s"
-  "A n Emacs command to run elisp-lint-files in batch on the el files in a project.
-It requires four arguments, the init-directory, a file to load, arguments, and a
-list of expanded file names. Arguments should be a string of arguments for
-the elisp-lint-files-batch function, such as \"--no-indent\".
-The variable `rrepo-fj-lint-files-batch-args' is used in this position.
-The `rrepo-fj-test-directory' is created for a
-place where this command can be targeted.")
-
-(defvar rrepo-fj-batch-package-lint-command-format
-  "emacs --init-directory=%s -q --no-site-file -batch\
- -l %s -f package-batch-lint-and-exit %s %s"
-  "An Emacs command to run to batch lint on the el files in a project.
-It requires three arguments, the init-directory, a file to load and a
-list of expanded file names. The `rrepo-fj-test-directory' is created for a
-place where this command can be targeted.")
-
-(defvar rrepo-fj-package-requirements-regex "^;;[ ]*Package-Requires:.*$"
-  "The regex used to find package requirements in Emacs Lisp files.")
-
 (require 'rrepo)
 (require 'fj)
 
@@ -155,28 +92,19 @@ place where this command can be targeted.")
 ;; Rrepo has :lint, :compile, batch-compile and deploy commands already.
 
 
-fj-repo-list-issues.
-fj-repo-list-pulls
-fj-create-issue
-fj-repo-readme
-repo-create
-
-;; just go to fj. No need for a cmd.
-fj-list-repos
-
 ;; for rrepo-installed-mode
 (rrepo-make-config-cmd-this-func 'rrepo-fj-create-this :create)
 (rrepo-make-config-cmd-this-func 'rrepo-fj-list-issues-this :list-issues)
-(rrepo-make-config-cmd-this-func 'rrepo-fj-list-create-issue-this :create-issue)
+(rrepo-make-config-cmd-this-func 'rrepo-fj-create-issue-this :create-issue)
 (rrepo-make-config-cmd-this-func 'rrepo-fj-list-pulls-this :list-pulls)
 (rrepo-make-config-cmd-this-func 'rrepo-fj-readme-this :readme)
 
 ;; for rrepo-mode
 (rrepo-make-config-cmd-func 'rrepo-fj-create :create)
-(rrepo-make-config-cmd-func 'rrepo-fj-list-issues-this :list-issues)
-(rrepo-make-config-cmd-func 'rrepo-fj-list-create-issue-this :create-issue)
-(rrepo-make-config-cmd-func 'rrepo-fj-list-pulls-this :list-pulls)
-(rrepo-make-config-cmd-func 'rrepo-fj-readme-this :readme)
+(rrepo-make-config-cmd-func 'rrepo-fj-list-issues :list-issues)
+(rrepo-make-config-cmd-func 'rrepo-fj-create-issue :create-issue)
+(rrepo-make-config-cmd-func 'rrepo-fj-list-pulls :list-pulls)
+(rrepo-make-config-cmd-func 'rrepo-fj-readme :readme)
 
 ;; Functions for outside of Rrepo with prompting.
 ;; I keep wanting to do this when I'm not in rrepo.
@@ -214,7 +142,7 @@ fj-list-repos
   "Get the owner of the REPO"
   (alist-get 'owner repo))
 
-(defun rrepo-create (&optional name description)
+(defun rrepo-fj-create (&optional name description)
   "Create a new repo using NAME and DESCRIPTION.
 Save its URL to the kill ring."
   (interactive)
@@ -230,34 +158,34 @@ Save its URL to the kill ring."
                            (message "Repo %s created! %s" name url)
                            (kill-new url))))))
 
-(defun rrepo-create-cmd (config)
+(defun rrepo-fj-create-cmd (config)
   "A Rrepo command to create a new remote repo for CONFIG."
   (let-alist config
     (rrepo-create .:name .:description)))
 
-(defun rrepo-list-issues-cmd (config)
+(defun rrepo-fj-list-issues-cmd (config)
   "A Rrepo command to list-issues for repo in CONFIG."
   (fj-list-issues (rrepo-fj-get-repo-of-config config)))
 
 (defun rrepo-fj-create-issue-cmd (config)
   "A Rrepo command to create an issue for repo in CONFIG."
-  (let* ((rrepo (rrepo-fj-get-repo-of-config config))
+  (let* ((repo (rrepo-fj-get-repo-of-config config))
          (owner (alist-get 'owner repo)))
-    (fj-list-pulls repo owner))
-  (fj-issue-compose)
-  (setq fj-compose-repo repo
-        fj-compose-repo-owner owner)
-  (fedi-post--update-status-fields))
+    (fj-list-pulls repo owner)
+    (fj-issue-compose)
+    (setq fj-compose-repo repo
+          fj-compose-repo-owner owner)
+    (fedi-post--update-status-fields)))
 
-(defun rrepo-list-pulls-cmd (config)
+(defun rrepo-fj-list-pulls-cmd (config)
   "A Rrepo command to list pull requests for repo in CONFIG."
- (let* ((rrepo (rrepo-fj-get-repo-of-config config))
+ (let* ((repo (rrepo-fj-get-repo-of-config config))
          (owner (alist-get 'owner repo)))
    (fj-list-pulls repo owner)))
 
-(defun rrepo-readme-cmd (config)
+(defun rrepo-fj-readme-cmd (config)
   "A Rrepo command to load the remote readme for repo in CONFIG."
-  (let* ((rrepo (rrepo-fj-get-repo-of-config config))
+  (let* ((repo (rrepo-fj-get-repo-of-config config))
          (owner (alist-get 'owner repo)))
     (fj--repo-readme repo owner)))
 
