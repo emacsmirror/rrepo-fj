@@ -129,20 +129,21 @@
   ("F p" . rrepo-fj-list-pulls)
   ("F r" . rrepo-fj-readme))
 
-;;----------------------------------------------------------Readme->Texi
+;;----------------------------------------------------------Utilities
 
 (defun rrepo-fj-get-repo-of-config (config)
   (let ((name (alist-get :name config) ))
-    (seq-filter (lambda (repo)
-                  (string-match name
-                                (alist-get 'name repo)))
-                (fj-get-repos))))
+    (seq-filter
+     (lambda (repo)
+       (string-match name
+                     (alist-get 'name repo)))
+     (fj-get-repos))))
 
 (defun rrepo-fj-get-owner-of-repo (repo)
-  "Get the owner of the REPO"
+  "Get the owner of the REPO."
   (alist-get 'owner repo))
 
-(defun rrepo-fj-create (&optional name description)
+(defun rrepo-fj-repo-create (&optional name description)
   "Create a new repo using NAME and DESCRIPTION.
 Save its URL to the kill ring."
   (interactive)
@@ -158,10 +159,12 @@ Save its URL to the kill ring."
                            (message "Repo %s created! %s" name url)
                            (kill-new url))))))
 
+;;----------------------------------------------------------Commands
+
 (defun rrepo-fj-create-cmd (config)
   "A Rrepo command to create a new remote repo for CONFIG."
   (let-alist config
-    (rrepo-create .:name .:description)))
+    (rrepo-fj-repo-create .:name .:description)))
 
 (defun rrepo-fj-list-issues-cmd (config)
   "A Rrepo command to list-issues for repo in CONFIG."
@@ -189,7 +192,6 @@ Save its URL to the kill ring."
          (owner (alist-get 'owner repo)))
     (fj--repo-readme repo owner)))
 
-
 ;;----------------------------------------------------Assign functions.
 
 ;; The made commands we put in our keybinds will use their command key
@@ -197,16 +199,10 @@ Save its URL to the kill ring."
 ;; will pass the path or the configuration depending upon the type of
 ;; function they are.
 
-;;----------------------------------------------------Assign functions.
-
-;; The made commands we put in our keybinds will use their command key
-;; to look up those assigned here to find the function to call. They
-;; will pass the path or the configuration depending upon the type of
-;; function they are.
-
-;; Assign commands to the Elisp category commands list.
+;; Assign commands to the rrepo system commands list. They will available
+;; in all contexts if not over ridden at a lower level.
 ;; pass the filename so that rrepo can declare and find the function.
-;; Assign commands to the Rrepo system commands list.
+
 (rrepo-update-commands '(:create . rrepo-fj-create-cmd)
                            "rrepo-fj.el")
 (rrepo-update-commands '(:batch-lint . rrepo-fj-list-issues-cmd)
