@@ -114,7 +114,7 @@
 "Add the Elisp package keybinds into the Rrepo maps."
 ;; Add to the Rrepo installed mode map.
 (bind-keys :map rrepo-installed-mode-map
-  ("F F" . fj-list-repos)
+  ("F f" . fj-list-repos)
   ("F c" . rrepo-fj-create-this)
   ("F i" . rrepo-fj-list-issues-this)
   ("F I" . rrepo-fj-create-issue-this)
@@ -122,7 +122,7 @@
   ("F r" . rrepo-fj-readme-this))
 
 (bind-keys :map rrepo-mode-map
-  ("F F" . fj-list-repos)
+  ("F f" . fj-list-repos)
   ("F c" . rrepo-fj-create)
   ("F i" . rrepo-fj-list-issues)
   ("F I" . rrepo-fj-create-issue)

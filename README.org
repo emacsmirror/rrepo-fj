@@ -60,9 +60,13 @@ Rrepo-elp adds the following to the =rrepo-installed-mode= keymap.
 
 - =F c=
   =rrepo-fj-create-this=
-  Create a new repository for the current repo. This is for the situation in which you
-  have created a new project, it has been entered into Rrepo but does not yet exist
-  remotely.
+  Create a new repository for the current repo. This is for the
+  situation in which you have created a new project, it has been entered
+  into Rrepo but does not yet exist remotely.
+
+- =F f=
+  =fj-list-repos=
+  Open the FJ repo list.
 
 - =F i=
   =rrepo-fj-list-issues-this=
@@ -88,9 +92,13 @@ whatever else Forejo might need to identify a repo.
 
 - =F c=
   =rrepo-fj-create-this=
-  Create a new repository for the current repo. This is for the situation in which you
-  have created a new project, it has been entered into Rrepo but does not yet exist
-  remotely.
+  Create a new repository for the current repo. This is for the
+  situation in which you have created a new project, it has been entered
+  into Rrepo but does not yet exist remotely.
+
+- =F f=
+  =fj-list-repos=
+  Open the FJ repo list.
 
 - =F i=
   =rrepo-fj-list-issues-this=
