@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1")(f "0.0")(fj "0.0"))
 ;; Keywords: git tools vc
 ;; URL: https://codeberg.org/ZeniesQis/rrepo-fj.git
-;; Version: 0.15
+;; Version: 0.17
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Separator: -
 
@@ -25,50 +25,35 @@
 
 ;;; Commentary:
 
-;; Provides a way to prepare and deploy your repo to an Emacs Lisp
-;; Package Archive. Lint and byte-compile your entire project
-;; in a pure Emacs environment. Make a .texi doc file, a Melpa recipe, or deploy
-;; directly to a local elpa that you keep publicly or privately.
+;; This is an integration with the FJ package for Forejo. This allows
+;; Rrepo to invoke FJ in various ways in order to browse the repositories,
+;; their issues and pulls, and to create an issue, or a whole new repository
+;; if desired. FJ is right there for everything you want to do with Forejo.
 ;;
-;; Introduction:
+;; A small, but very nice addition is to load the readme for a remote
+;; repository directly into a buffer. I've always liked this Forejo
+;; feature and now it's just a keystroke away in Rrepo. It just a little
+;; bit nicer than browsing to the repository if all you want to do is
+;; read the Readme.
 ;;
-;; There are a few functions specifically related to `elp' type repositories.
-;; These are common actions if you are creating Emacs packages for an ELPA.
-;; Some of the functions are not limited to `elp' repositories, but are most
-;; likely to be used there.  All three functions are available under 'P' in
-;; the rrepo-installed-mode. The best part is that it is no longer necessary
-;; to remember how to do each of these things, or doing the little steps
-;; necessary to do them.
-
-;; The `rrepo-fj-batch-compile' function searches all the el files in the repository
-;; to accumulate a Packages-required list. It then uses that list to create
-;; and invoke an Emacs instance with just those packages installed where it
-;; can then compile your entire package. This is an extreme way of checking
-;; that you have not missed a required package or that your programming
-;; environment is not fulfilling some need in your package.
-
-;; This function was a small pain point for my workflow. The
-;; function `rrepo-fj-readme->pkg-texi-cmd' is to convert the README.org of a
-;; project into a .texi file and rename it to the basename of the
-;; repository's URL. It's not a lot, but remembering and doing it
-;; manually after every doc update is tedious. This is an easy way
-;; to provide an Emacs info manual for your package which seems to
-;; be increasing in popularity.
+;; Most of these functions have added new Rrepo command keywords, and
+;; have been assigned to the system level commands in Rrepo. This also
+;; means that these commands can be easily over-ridden however you might
+;; like. These are all `configuration' flavored command functions. They
+;; only work with Rrepo's configuration data.
 ;;
-;; If you want to apply to Melpa the function you will need is
-;; `rrepo-fj-create-recipe-cmd'. This function is modeled after
-;; `package-build-create-recipe' which is not particularly flexible or
-;; friendly in it's use or the parameters it has.
-;; `rrepo-fj-create-recipe-cmd' will use all the information it has to
-;; create a fully formed recipe which in addition to doing the usual
-;; recipe-mode buffer will write a .recipe file to the repository named
-;; after the basename of the repository. This file can be easily copied
-;; to your Melpa fork for your pull-request.
-
-;; If you would like to deploy your package in your own ELPA, then all you
-;; need is the `rrepo-fj-deploy' function. This is provided by the elpa-deploy
-;; package. There is a variable, `rrepo-fj-path' which should
-;; be set to where your archive is. Rrepo takes care of the rest.
+;; In addition, `fj-list-repos' and `fj-create' have been added to the
+;; keymap along with all the rest. Jumping to FJ or creating a
+;; new remote repository from a name and description is easy to do.
+;;
+;; In the other direction this package gives a way to jump to
+;; `Rrepo-list', or `Rrepo-installed-list'. It also gives a way for FJ
+;; to add a repository to Rrepo using the `rrepo-fj-add' function. This makes
+;; adding a repository to Rrepo super easy. There is also an over the
+;; top function `rrepo-fj-create-add-clone' to Create, add to Rrepo and then
+;; have Rrepo clone, a remote repository. This is exactly what I want to
+;; do when starting a new project.
+;;
 
 ;;; Code:
 
@@ -114,17 +99,18 @@
 "Add the Elisp package keybinds into the Rrepo maps."
 ;; Add to the Rrepo installed mode map.
 (bind-keys :map rrepo-installed-mode-map
-  ("R f" . fj-list-repos)
   ("R c" . rrepo-fj-create-this)
-  ("R C" . rrepo-fj-create)
+  ("R C" . fj-create)
+  ("R f" . fj-list-repos)
   ("R i" . rrepo-fj-list-issues-this)
   ("R I" . rrepo-fj-create-issue-this)
   ("R p" . rrepo-fj-list-pulls-this)
   ("R r" . rrepo-fj-readme-this))
 
 (bind-keys :map rrepo-mode-map
+  ("R c" . rrepo-fj-create)
+  ("R C" . fj-create)
   ("R f" . fj-list-repos)
-  ("R C" . rrepo-fj-create)
   ("R i" . rrepo-fj-list-issues)
   ("R I" . rrepo-fj-create-issue)
   ("R p" . rrepo-fj-list-pulls)
@@ -135,9 +121,12 @@
 ;; Add - add the current FJ repo to Rrepo.
 ;; Create-add-clone - Create new repo, add it to Rrepo, clone it.
 ;;
+;; Probably need the generic-tl map too.  ---FIXME---
 (bind-keys :map fj-generic-map
-           ("r" . rrepo-fj-add)
-           ("c" . rrepo-fj-create-add-clone))
+  ("r a" . rrepo-fj-add-cmd)
+  ("r c" . rrepo-fj-create-add-clone)
+  ("r i" . rrepo-installed-list)
+  ("r r" . rrepo-list))
 
 ;;----------------------------------------------------------Utilities
 
@@ -268,9 +257,9 @@ well."
           (repo (fj-get-repo repo-name owner))
           (libname (rrepo-fj-get-library))
           (name (rrepo-fj-check-name
-                 (alist-get :name repo) libname))
+                 (alist-get :name repo)))
           (config (rrepo-fj-make-config name repo)))
-     (rrepo-add-to-library library config))))
+     (rrepo-add-to-library libname config))))
 
 
 ;; Rrepo commands.

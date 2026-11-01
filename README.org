@@ -35,7 +35,7 @@ That is pretty much it.
 The following commands are added to =Rrepo-mode and =Rrepo-installed-mode= keymaps
 at the system level.  Rrepo-fj is a very thin interface to just a few Forejo functionalities.
 
-*** Rrepo command keys
+*** New Rrepo command keys
 
 Rrepo comes with a number command keys which can be used, or redined as
 desired. It is also easy to add new ones. Forejo needs all new command keys.
@@ -58,29 +58,36 @@ The =Rrepo-installed-mode= is the place to act upon installed repositories,
 and is the place where all the functionalities of Rrepo-elp are bound.
 Rrepo-elp adds the following to the =rrepo-installed-mode= keymap.
 
-- =F c=
+I put these commands under R for Remote Repo because F was already
+taken by filtering.
+
+- =R c=
   =rrepo-fj-create-this=
   Create a new repository for the current repo. This is for the
   situation in which you have created a new project, it has been entered
   into Rrepo but does not yet exist remotely.
 
-- =F f=
+- =R C=
+  =rrepo-fj-create=
+  Create a new remote repository, prompting for =Name= and =Description=.
+
+- =R f=
   =fj-list-repos=
   Open the FJ repo list.
 
-- =F i=
+- =R i=
   =rrepo-fj-list-issues-this=
   Show the issues for this repo.
 
-- =F I=
+- =R I=
   =rrepo-fj-create-issue-this=
   Create an issue for this repo.
 
-- =F p=
+- =R p=
   =rrepo-fj-list-pulls=
   List the pull requests for this repo.
 
-- =F r=
+- =R r=
   =rrepo-fj-readme-this=
   Retrieve the readme from the repo into a buffer.
 
@@ -90,31 +97,69 @@ These are the same commands as in the installed-mode.  Forejo works
 on the remote repository, Rrepo just provides the name, owner and
 whatever else Forejo might need to identify a repo.
 
-- =F c=
+- =R c=
   =rrepo-fj-create-this=
   Create a new repository for the current repo. This is for the
   situation in which you have created a new project, it has been entered
   into Rrepo but does not yet exist remotely.
 
-- =F f=
+- =R C=
+  =rrepo-fj-create=
+  Create a new remote repository, prompting for =Name= and =Description=.
+
+- =R f=
   =fj-list-repos=
   Open the FJ repo list.
 
-- =F i=
+- =R i=
   =rrepo-fj-list-issues-this=
   Show the issues for this repo.
 
-- =F I=
+- =R I=
   =rrepo-fj-create-issue-this=
   Create an issue for this repo.
 
-- =F p=
+- =R p=
   =rrepo-fj-list-pulls=
   List the pull requests for this repo.
 
-- =F r=
+- =R r=
   =rrepo-fj-readme-this=
   Retrieve the readme from the repo into a buffer.
+
+** Rrepo commands for FJ
+
+There are two useful commands that Rrepo provides to FJ. An =rrepo-fj-add=
+to add a repo in FJ to Rrepo. It is the easist way to add a repository
+to Rrepo.
+
+The other is a multistep command to Create a new remote repository, Add
+that repository to Rrepo and then ask Rrepo to Clone it. It is called
+=rrepo-fj-create-add-clone=.
+
+*** The fj-generic keymap
+
+I'm not sure what to bind these to, or which map or maps is best.
+It seems like they should go in both of FJ's keymaps.
+
+---FIXME----
+
+-=r a=
+  =rrepo-fj-add=
+  Add the current repository to Rrepo.
+
+- =r c=
+  =rrepo-fj-create-add-clone=
+  Create a new remote repository, prompting for =Name= and =Description=,
+  Add it to Rrepo, then ask Rrepo to clone it.
+
+-=r i=
+=rrepo-installed-list=
+Jump to the Rrepo installed repository list.
+
+-=r r=
+=rrepo-list=
+Jump to the Rrepo repository list.
 
 ** Epilogue
 
