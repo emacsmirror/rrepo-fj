@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1")(f "0.0")(fj "0.0"))
 ;; Keywords: git tools vc
 ;; URL: https://codeberg.org/ZeniesQis/rrepo-fj.git
-;; Version: 0.14
+;; Version: 0.15
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Separator: -
 
@@ -114,24 +114,37 @@
 "Add the Elisp package keybinds into the Rrepo maps."
 ;; Add to the Rrepo installed mode map.
 (bind-keys :map rrepo-installed-mode-map
-  ("F f" . fj-list-repos)
-  ("F c" . rrepo-fj-create-this)
-  ("F i" . rrepo-fj-list-issues-this)
-  ("F I" . rrepo-fj-create-issue-this)
-  ("F p" . rrepo-fj-list-pulls-this)
-  ("F r" . rrepo-fj-readme-this))
+  ("R f" . fj-list-repos)
+  ("R c" . rrepo-fj-create-this)
+  ("R C" . rrepo-fj-create)
+  ("R i" . rrepo-fj-list-issues-this)
+  ("R I" . rrepo-fj-create-issue-this)
+  ("R p" . rrepo-fj-list-pulls-this)
+  ("R r" . rrepo-fj-readme-this))
 
 (bind-keys :map rrepo-mode-map
-  ("F f" . fj-list-repos)
-  ("F c" . rrepo-fj-create)
-  ("F i" . rrepo-fj-list-issues)
-  ("F I" . rrepo-fj-create-issue)
-  ("F p" . rrepo-fj-list-pulls)
-  ("F r" . rrepo-fj-readme))
+  ("R f" . fj-list-repos)
+  ("R C" . rrepo-fj-create)
+  ("R i" . rrepo-fj-list-issues)
+  ("R I" . rrepo-fj-create-issue)
+  ("R p" . rrepo-fj-list-pulls)
+  ("R r" . rrepo-fj-readme))
+
+;; I have no idea what to make these.  Ask Mousebot.
+;;
+;; Add - add the current FJ repo to Rrepo.
+;; Create-add-clone - Create new repo, add it to Rrepo, clone it.
+;;
+(bind-keys :map fj-generic-map
+           ("r" . rrepo-fj-add)
+           ("c" . rrepo-fj-create-add-clone))
 
 ;;----------------------------------------------------------Utilities
 
 (defun rrepo-fj-get-repo-of-config (config)
+  "Get the repo with the same name as CONFIG.
+Retrievs the repos from Forejo and filters them according to the name in
+the rrepo CONFIG given."
   (let ((name (alist-get :name config) ))
     (seq-filter
      (lambda (repo)
@@ -139,13 +152,11 @@
                      (alist-get 'name repo)))
      (fj-get-repos))))
 
-(defun rrepo-fj-get-owner-of-repo (repo)
-  "Get the owner of the REPO."
-  (alist-get 'owner repo))
-
 (defun rrepo-fj-repo-create (&optional name description)
   "Create a new repo using NAME and DESCRIPTION.
-Save its URL to the kill ring."
+Save its URL to the kill ring.
+This is the same as fj-repo-create with optional
+name and description."
   (interactive)
   (let* ((name (or name (read-string "Repo name: ")))
          (desc (or description (read-string "Repo description: ")))
@@ -157,12 +168,120 @@ Save its URL to the kill ring."
                          (let* ((json (fj-resp-json resp))
                                 (url (alist-get 'html_url json)))
                            (message "Repo %s created! %s" name url)
-                           (kill-new url))))))
+                           (kill-new url))))
+    name))
+
+
+(defun rrepo-fj-get-library ()
+  "Interactively add a new configuration.
+This does not prompt for clone-args as it is an unusual need.
+Use the `rrepo-update-clone-args' function as needed."
+  (interactive)
+  (let* (( library-name (rrepo-select-library-or-create-new))
+         (_ (rrepo-set-current-library library-name)))))
+
+
+(defun rrepo-fj-check-name (name)
+  "Given a NAME, find a naming resolution.
+Check if for an existing record, if found offer to
+replace, rename or abort. Name must be unique for all
+libraries within rrepo."
+  (if (< 0 (rrepo-search-libraries name))
+      (let ((action
+              (completing-read
+               (format "A repo with %s already exists" name)
+               '(replace rename abort) nil t)))
+
+        (cond
+         ((string= action "replace") name)
+         ((string= action "rename")
+          (rrepo-fj-check-name (string-trim
+                        (read-no-blanks-input "New Name: " name))))
+         ((string= action "abort") nil)))
+    name))
+
+
+(defun rrepo-fj-make-config (name repo)
+  "Given a NAME and a forejo REPO record create a Rrepo configuration."
+  (let-alist repo
+    (list (cons :name name)
+          (cons :url .clone_url)
+          (cons :description
+            (format "%.60s" .description ))
+          (rrepo-select-category-or-create-new)
+          (rrepo-read-selection->cons :type
+            "Select the Type: "
+            rrepo-type-values)
+          (cons :clone-backend 'Git))))
 
 ;;----------------------------------------------------------Commands
 
+;; FJ modes commands
+
+(defun rrepo-fj-create-add-clone ()
+  "A command to create, add to Rrepo, and clone a repository.
+
+Uses Forejo to create the repository, adds it to Rrepo,
+then clones it.
+
+For use from within FG modes."
+  (interactive)
+  (let* ((name (rrepo-fj-repo-create))
+         (owner (fj--repo-owner))
+         (repo (fj-get-repo name owner))
+         (libname (rrepo-fj-get-library))
+         (name (rrepo-fj-check-name
+                (alist-get :name repo)))
+         (config (rrepo-fj-make-config name repo)))
+    ;; (fj-repo-add-cmd )
+    (rrepo-add-to-library libname config)
+    (rrepo-install name)))
+
+(defun rrepo-fj-add-cmd ()
+  "Add a FJ repo to Rrepo.
+This function gets the current forejo repo record and
+adds it to an Rrepo library of your choosing.
+
+For use in a fj list mode.
+
+This function prompts to Choose or create an Rrepo library. Then checks
+that library for entries of the chosen repository name. If the name is
+found, the choice is given to replace, rename or abort. The
+Configuration is created and added to the Rrepo library if all goes
+well."
+  (interactive)
+
+  ;; check for url in rrepo data.
+  ;;  ---- need to do this ----
+  ;; Get the repo record for the current repo.
+
+  ;; I'm not sure this is the best way. I just need
+  ;; the name, clone_url and description for whatever
+  ;; repo is being displayed, or is current.
+
+  ;; Select/create library
+  ;; Add config with few prompts.
+  ;; Pulling data from the repo record.
+  (fj-with-repo-entry
+   (let* ((repo-name (fj--repo-name))
+          (owner (fj--repo-owner))
+          (repo (fj-get-repo repo-name owner))
+          (libname (rrepo-fj-get-library))
+          (name (rrepo-fj-check-name
+                 (alist-get :name repo) libname))
+          (config (rrepo-fj-make-config name repo)))
+     (rrepo-add-to-library library config))))
+
+
+;; Rrepo commands.
+;; These are all rrepo-mode commands. They act upon a config
+;; file and need to be registered through the Rrepo command system.
+
 (defun rrepo-fj-create-cmd (config)
-  "A Rrepo command to create a new remote repo for CONFIG."
+  "A Rrepo command to create a new remote repo for CONFIG.
+This is for configurations in Rrepo that do not yet have
+an existing remote. Information from the Rrepo configuration
+is used to create a remote repository with Forejo."
   (let-alist config
     (rrepo-fj-repo-create .:name .:description)))
 
@@ -203,14 +322,16 @@ Save its URL to the kill ring."
 ;; in all contexts if not over ridden at a lower level.
 ;; pass the filename so that rrepo can declare and find the function.
 
-(rrepo-update-commands '(:create . rrepo-fj-create-cmd)
+(rrepo-update-sys-commands '(:create . rrepo-fj-create-cmd)
                            "rrepo-fj.el")
-(rrepo-update-commands '(:batch-lint . rrepo-fj-list-issues-cmd)
+(rrepo-update-sys-commands '(:batch-lint . rrepo-fj-list-issues-cmd)
                            "rrepo-fj.el")
-(rrepo-update-commands '(:batch-compile . rrepo-fj-create-issue-cmd)
+(rrepo-update-sys-commands '(:batch-compile . rrepo-fj-create-issue-cmd)
                            "rrepo-fj.el")
-(rrepo-update-commands '(:deploy . rrepo-fj-list-pulls-cmd))
-(rrepo-update-commands '(:recipe . rrepo-fj-readme-cmd)
+(rrepo-update-sys-commands '(:deploy . rrepo-fj-list-pulls-cmd)
                            "rrepo-fj.el")
+(rrepo-update-sys-commands '(:recipe . rrepo-fj-readme-cmd)
+                           "rrepo-fj.el")
+
 (provide 'rrepo-fj)
 ;;; rrepo-fj.el ends here.
