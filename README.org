@@ -142,8 +142,6 @@ that repository to Rrepo and then ask Rrepo to Clone it. It is called
 I'm not sure what to bind these to, or which map or maps is best.
 It seems like they should go in both of FJ's keymaps.
 
----FIXME----
-
 -=r a=
   =rrepo-fj-add=
   Add the current repository to Rrepo.

@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1")(f "0.0")(fj "0.0"))
 ;; Keywords: git tools vc
 ;; URL: https://codeberg.org/ZeniesQis/rrepo-fj.git
-;; Version: 0.19
+;; Version: 0.20
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Separator: -
 
@@ -124,16 +124,16 @@
 ;; Create-add-clone - Create new repo, add it to Rrepo, clone it.
 
 (bind-keys :map fj-generic-map
-  ("R a" . rrepo-fj-add-cmd)
-  ("R c" . rrepo-fj-create-add-clone)
-  ("R i" . rrepo-installed-list)
-  ("R r" . rrepo-list))
+  ("r a" . rrepo-fj-add-cmd)
+  ("r c" . rrepo-fj-create-add-clone)
+  ("r i" . rrepo-installed-list)
+  ("r r" . rrepo-list))
 
 (bind-keys :map fj-generic-tl-map
-  ("R a" . rrepo-fj-add-cmd)
-  ("R c" . rrepo-fj-create-add-clone)
-  ("R i" . rrepo-installed-list)
-  ("R r" . rrepo-list))
+  ("r a" . rrepo-fj-add-cmd)
+  ("r c" . rrepo-fj-create-add-clone)
+  ("r i" . rrepo-installed-list)
+  ("r r" . rrepo-list))
 
 ;;----------------------------------------------------------Utilities
 
