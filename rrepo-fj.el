@@ -42,9 +42,10 @@
 ;; like. These are all `configuration' flavored command functions. They
 ;; only work with Rrepo's configuration data.
 ;;
-;; In addition, `fj-list-repos' and `fj-repo-create' have been added to the
-;; keymap along with all the rest. Jumping to FJ or creating a
-;; new remote repository from a name and description is easy to do.
+;; In addition, `fj-list-repos', `fj-repo-create' and
+;; `rrepo-fj-create-add-clone' have been added to the keymap along with all the
+;; rest. Jumping to FJ or creating a new remote repository from a name
+;; and description is easy to do.
 ;;
 ;; In the other direction this package gives a way to jump to
 ;; `Rrepo-list', or `Rrepo-installed-list'. It also gives a way for FJ
@@ -70,12 +71,9 @@
 ;; Once a function and keyword can be looked up through on of these,
 ;; anyone can associate a function with that keyword for a repo,
 ;; category or library.
-;;
-;; Functions for rrepo-installed-mode, or calling from code with
-;; an install-id.
 
-;; Rrepo has :lint, :compile, batch-compile and deploy commands already.
-
+;; These all have config argument, it doesn't matter if they are
+;; installed or not.
 
 ;; for rrepo-installed-mode
 (rrepo-make-config-cmd-this-func 'rrepo-fj-create-this :create)
@@ -91,12 +89,7 @@
 (rrepo-make-config-cmd-func 'rrepo-fj-list-pulls :list-pulls)
 (rrepo-make-config-cmd-func 'rrepo-fj-readme :readme)
 
-;; Functions for outside of Rrepo with prompting.
-;; I keep wanting to do this when I'm not in rrepo.
-;; I'm in magit and realize I forgot...
-(rrepo-make-cmd-this-?-func 'rrepo-fj-readme->texi-this-? :readme-texi)
-
-"Add the Elisp package keybinds into the Rrepo maps."
+"Add the keybinds into the Rrepo maps."
 ;; Add to the Rrepo installed mode map.
 (bind-keys :map rrepo-installed-mode-map
   ("R A" . rrepo-fj-create-add-clone)

@@ -61,6 +61,11 @@ Rrepo-elp adds the following to the =rrepo-installed-mode= keymap.
 I put these commands under R for Remote Repo because F was already
 taken by filtering.
 
+- =R A=
+  =rrepo-fj-create-add-clone=
+  Create a new remote repository, prompting for =Name= and =Description=,
+  Add it to Rrepo, then ask Rrepo to clone it.
+
 - =R c=
   =rrepo-fj-create-this=
   Create a new repository for the current repo. This is for the
@@ -96,6 +101,11 @@ taken by filtering.
 These are the same commands as in the installed-mode.  Forejo works
 on the remote repository, Rrepo just provides the name, owner and
 whatever else Forejo might need to identify a repo.
+
+- =R A=
+  =rrepo-fj-create-add-clone=
+  Create a new remote repository, prompting for =Name= and =Description=,
+  Add it to Rrepo, then ask Rrepo to clone it.
 
 - =R c=
   =rrepo-fj-create-this=
@@ -142,14 +152,15 @@ that repository to Rrepo and then ask Rrepo to Clone it. It is called
 I'm not sure what to bind these to, or which map or maps is best.
 It seems like they should go in both of FJ's keymaps.
 
--=r a=
-  =rrepo-fj-add=
-  Add the current repository to Rrepo.
-
-- =r c=
+- =r A=
   =rrepo-fj-create-add-clone=
   Create a new remote repository, prompting for =Name= and =Description=,
   Add it to Rrepo, then ask Rrepo to clone it.
+
+
+-=r a=
+  =rrepo-fj-add=
+  Add the current repository to Rrepo.
 
 -=r i=
 =rrepo-installed-list=
