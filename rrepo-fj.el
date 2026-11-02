@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1")(f "0.0")(fj "0.0"))
 ;; Keywords: git tools vc
 ;; URL: https://codeberg.org/ZeniesQis/rrepo-fj.git
-;; Version: 0.20
+;; Version: 0.21
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Separator: -
 
@@ -42,7 +42,7 @@
 ;; like. These are all `configuration' flavored command functions. They
 ;; only work with Rrepo's configuration data.
 ;;
-;; In addition, `fj-list-repos' and `fj-create' have been added to the
+;; In addition, `fj-list-repos' and `fj-repo-create' have been added to the
 ;; keymap along with all the rest. Jumping to FJ or creating a
 ;; new remote repository from a name and description is easy to do.
 ;;
@@ -100,7 +100,7 @@
 ;; Add to the Rrepo installed mode map.
 (bind-keys :map rrepo-installed-mode-map
   ("R c" . rrepo-fj-create-this)
-  ("R C" . fj-create)
+  ("R C" . fj-repo-create)
   ("R f" . fj-list-repos)
   ("R i" . rrepo-fj-list-issues-this)
   ("R I" . rrepo-fj-create-issue-this)
@@ -109,7 +109,7 @@
 
 (bind-keys :map rrepo-mode-map
   ("R c" . rrepo-fj-create)
-  ("R C" . fj-create)
+  ("R C" . fj-repo-create)
   ("R f" . fj-list-repos)
   ("R i" . rrepo-fj-list-issues)
   ("R I" . rrepo-fj-create-issue)
