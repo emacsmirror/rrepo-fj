@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1")(f "0.0")(fj "0.0"))
 ;; Keywords: git tools vc
 ;; URL: https://codeberg.org/ZeniesQis/rrepo-fj.git
-;; Version: 0.21
+;; Version: 0.22
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Separator: -
 
@@ -320,13 +320,13 @@ is used to create a remote repository with Forejo."
 
 (rrepo-update-sys-commands '(:create . rrepo-fj-create-cmd)
                            "rrepo-fj.el")
-(rrepo-update-sys-commands '(:batch-lint . rrepo-fj-list-issues-cmd)
+(rrepo-update-sys-commands '(:list-issues . rrepo-fj-list-issues-cmd)
                            "rrepo-fj.el")
-(rrepo-update-sys-commands '(:batch-compile . rrepo-fj-create-issue-cmd)
+(rrepo-update-sys-commands '(:create-issue . rrepo-fj-create-issue-cmd)
                            "rrepo-fj.el")
-(rrepo-update-sys-commands '(:deploy . rrepo-fj-list-pulls-cmd)
+(rrepo-update-sys-commands '(:list-pulls . rrepo-fj-list-pulls-cmd)
                            "rrepo-fj.el")
-(rrepo-update-sys-commands '(:recipe . rrepo-fj-readme-cmd)
+(rrepo-update-sys-commands '(:readme . rrepo-fj-readme-cmd)
                            "rrepo-fj.el")
 
 (provide 'rrepo-fj)
