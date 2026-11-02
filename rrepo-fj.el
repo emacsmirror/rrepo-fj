@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1")(f "0.0")(fj "0.0"))
 ;; Keywords: git tools vc
 ;; URL: https://codeberg.org/ZeniesQis/rrepo-fj.git
-;; Version: 0.22
+;; Version: 0.23
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Separator: -
 
@@ -99,6 +99,7 @@
 "Add the Elisp package keybinds into the Rrepo maps."
 ;; Add to the Rrepo installed mode map.
 (bind-keys :map rrepo-installed-mode-map
+  ("R A" . rrepo-fj-create-add-clone)
   ("R c" . rrepo-fj-create-this)
   ("R C" . fj-repo-create)
   ("R f" . fj-list-repos)
@@ -108,6 +109,7 @@
   ("R r" . rrepo-fj-readme-this))
 
 (bind-keys :map rrepo-mode-map
+  ("R A" . rrepo-fj-create-add-clone)
   ("R c" . rrepo-fj-create)
   ("R C" . fj-repo-create)
   ("R f" . fj-list-repos)
@@ -125,13 +127,13 @@
 
 (bind-keys :map fj-generic-map
   ("r a" . rrepo-fj-add-cmd)
-  ("r c" . rrepo-fj-create-add-clone)
+  ("r A" . rrepo-fj-create-add-clone)
   ("r i" . rrepo-installed-list)
   ("r r" . rrepo-list))
 
 (bind-keys :map fj-generic-tl-map
   ("r a" . rrepo-fj-add-cmd)
-  ("r c" . rrepo-fj-create-add-clone)
+  ("r A" . rrepo-fj-create-add-clone)
   ("r i" . rrepo-installed-list)
   ("r r" . rrepo-list))
 
@@ -139,14 +141,18 @@
 
 (defun rrepo-fj-get-repo-of-config (config)
   "Get the repo with the same name as CONFIG.
-Retrievs the repos from Forejo and filters them according to the name in
+Retrieves the repos from Forejo and filters them according to the name in
 the rrepo CONFIG given."
-  (let ((name (alist-get :name config) ))
-    (seq-filter
-     (lambda (repo)
-       (string-match name
-                     (alist-get 'name repo)))
-     (fj-get-repos))))
+  (let ((name (format "%s"
+                      (alist-get :name config)) ))
+
+    ;; should be a list of one.
+    (car
+     (seq-filter
+          (lambda (repo)
+            (string-match name
+                          (alist-get 'name repo)))
+          (fj-get-repos)))))
 
 (defun rrepo-fj-repo-create (&optional name description)
   "Create a new repo using NAME and DESCRIPTION.
@@ -210,6 +216,54 @@ libraries within rrepo."
             rrepo-type-values)
           (cons :clone-backend 'Git))))
 
+(defun rrepo-fj-owner+repo-from-url (url)
+  "Return the owner (or organization) and repository names from URL.
+The return value is a list of two elements.  URL is assumed to be the
+URL of a Forgejo repository.
+
+This is a modified version of the same function in FJ.
+
+This function has a smaller scope of usage and just needs the owner
+and repo name no matter what.
+
+Therefor this version works for both https and git@ urls."
+
+  (let* ((path (car (url-path-and-query (url-generic-parse-url url))))
+         (components (string-split (string-trim-left
+                                    (string-trim-right path ".git") "/")
+                                   "/")))
+
+    (take 2
+          (if (string-prefix-p "git@" (car components))
+              ;; we have a git@host.com in the result, skip it:
+              (append
+                     (cdr (string-split (car components) ":"))
+                     (cdr components))
+            components))))
+
+(defun rrepo-fj-owner+repo-from-config (config)
+  "Return the owner and repo name from the Rrepo CONFIG.
+
+Deconstructs the URL to find both values and return them in a list."
+
+  (rrepo-fj-owner-repo-from-url (alist-get :url config)))
+
+;; several of the command functions follow the same pattern.
+;; They all need an owner and repo name which can be pulled from
+;; the configuration's url.
+;; This macro makes it easy to define those functions.
+
+(defmacro rrepo-fj-def-owner-repo-fun (name doc &rest body)
+  "Define function with the NAME symbol with BODY.
+The function will take CONFIGURATION as an argument Setting OWNER and
+REPO of the CONFIGURATION for use inside the body."
+  `(defun ,(intern name) (config)
+     ,doc
+     (let* ((owner+repo (rrepo-fj-owner+repo-from-url
+                         (alist-get :url config)))
+            (repo (cadr owner+repo))
+            (owner (car owner+repo)))
+       ,@body)))
 ;;----------------------------------------------------------Commands
 
 ;; FJ modes commands
@@ -262,11 +316,10 @@ well."
    (let* ((repo-name (fj--repo-name))
           (owner (fj--repo-owner))
           (repo (fj-get-repo repo-name owner))
-          (libname (rrepo-fj-get-library))
           (name (rrepo-fj-check-name
                  (alist-get :name repo)))
           (config (rrepo-fj-make-config name repo)))
-     (rrepo-add-to-library libname config))))
+     (rrepo-add-to-library (rrepo-fj-get-library) config))))
 
 
 ;; Rrepo commands.
@@ -281,31 +334,41 @@ is used to create a remote repository with Forejo."
   (let-alist config
     (rrepo-fj-repo-create .:name .:description)))
 
-(defun rrepo-fj-list-issues-cmd (config)
+(rrepo-fj-def-owner-repo-fun
+ "rrepo-fj-list-issues-cmd"
   "A Rrepo command to list-issues for repo in CONFIG."
-  (fj-list-issues (rrepo-fj-get-repo-of-config config)))
+ (fj-list-issues-do repo owner nil "issues"))
 
-(defun rrepo-fj-create-issue-cmd (config)
-  "A Rrepo command to create an issue for repo in CONFIG."
-  (let* ((repo (rrepo-fj-get-repo-of-config config))
-         (owner (alist-get 'owner repo)))
+(rrepo-fj-def-owner-repo-fun
+ "rrepo-fj-create-issue-cmd"
+ "A Rrepo command to create an issue for repo in CONFIG."
     (fj-list-pulls repo owner)
     (fj-issue-compose)
     (setq fj-compose-repo repo
           fj-compose-repo-owner owner)
-    (fedi-post--update-status-fields)))
+    (fedi-post--update-status-fields))
 
-(defun rrepo-fj-list-pulls-cmd (config)
-  "A Rrepo command to list pull requests for repo in CONFIG."
- (let* ((repo (rrepo-fj-get-repo-of-config config))
-         (owner (alist-get 'owner repo)))
-   (fj-list-pulls repo owner)))
+;; (defun rrepo-fj-create-issue-cmd (config)
+;;   "A Rrepo command to create an issue for repo in CONFIG."
+;;   (let* ((owner+repo (rrepo-fj-owner+repo-from-url
+;;                       (alist-get :url config)))
+;;          (repo (cadr owner+repo))
+;;          (owner (car owner+repo)))
+    ;; (fj-list-pulls repo owner)
+    ;; (fj-issue-compose)
+    ;; (setq fj-compose-repo repo
+    ;;       fj-compose-repo-owner owner)
+    ;; (fedi-post--update-status-fields)))
 
-(defun rrepo-fj-readme-cmd (config)
-  "A Rrepo command to load the remote readme for repo in CONFIG."
-  (let* ((repo (rrepo-fj-get-repo-of-config config))
-         (owner (alist-get 'owner repo)))
-    (fj--repo-readme repo owner)))
+(rrepo-fj-def-owner-repo-fun
+ "rrepo-fj-list-pulls-cmd"
+ "A Rrepo command to list pull requests for the repo in CONFIG."
+ (fj-list-pulls repo owner))
+
+(rrepo-fj-def-owner-repo-fun
+ "rrepo-fj-readme-cmd"
+ "Load the readme for the repository identified in the CONFIG."
+  (fj--repo-readme repo owner))
 
 ;;----------------------------------------------------Assign functions.
 
