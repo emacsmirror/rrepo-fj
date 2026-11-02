@@ -1,7 +1,7 @@
-;;; rrepo-fj.el --- Rrepo functions to access Forejo  -*- lexical-binding: t  -*-
+;;; rrepo-fj.el --- Rrepo functions to integrate with Forejo  -*- lexical-binding: t  -*-
 
 ;; Author: Erica Lina Qi (Zenie) <EricaLinaQi@posteo.com>
-;; Copyright (C) 2025 Erica Lina Qi <EricaLinaQi@posteo.com>
+;; Copyright (C) 2026 Erica Lina Qi <EricaLinaQi@posteo.com>
 ;;
 ;; Package-Requires: ((emacs "29.1")(f "0.0")(fj "0.0"))
 ;; Keywords: git tools vc
@@ -117,16 +117,23 @@
   ("R r" . rrepo-fj-readme))
 
 ;; I have no idea what to make these.  Ask Mousebot.
+;; I think these are the right maps.
 ;;
+;; Move between Rrepo and FJ.
 ;; Add - add the current FJ repo to Rrepo.
 ;; Create-add-clone - Create new repo, add it to Rrepo, clone it.
-;;
-;; Probably need the generic-tl map too.  ---FIXME---
+
 (bind-keys :map fj-generic-map
-  ("r a" . rrepo-fj-add-cmd)
-  ("r c" . rrepo-fj-create-add-clone)
-  ("r i" . rrepo-installed-list)
-  ("r r" . rrepo-list))
+  ("R a" . rrepo-fj-add-cmd)
+  ("R c" . rrepo-fj-create-add-clone)
+  ("R i" . rrepo-installed-list)
+  ("R r" . rrepo-list))
+
+(bind-keys :map fj-generic-tl-map
+  ("R a" . rrepo-fj-add-cmd)
+  ("R c" . rrepo-fj-create-add-clone)
+  ("R i" . rrepo-installed-list)
+  ("R r" . rrepo-list))
 
 ;;----------------------------------------------------------Utilities
 
