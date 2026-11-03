@@ -174,7 +174,7 @@ Use the `rrepo-update-clone-args' function as needed."
   (interactive)
   (let* (( library-name (rrepo-select-library-or-create-new))
          (_ (rrepo-set-current-library library-name)))
-    library-name))
+    (intern library-name)))
 
 
 (defun rrepo-fj-check-name (name)
@@ -311,8 +311,7 @@ well."
    (let* ((repo-name (fj--repo-name))
           (owner (fj--repo-owner))
           (repo (fj-get-repo repo-name owner))
-          (name (rrepo-fj-check-name
-                 (alist-get :name repo)))
+          (name (rrepo-fj-check-name repo-name))
           (config (rrepo-fj-make-config name repo)))
      (rrepo-add-to-library (rrepo-fj-get-library) config))))
 
