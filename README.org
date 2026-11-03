@@ -62,9 +62,9 @@ I put these commands under R for Remote Repo because F was already
 taken by filtering.
 
 - =R A=
-  =rrepo-fj-create-add-clone=
+  =rrepo-fj-create-add-install=
   Create a new remote repository, prompting for =Name= and =Description=,
-  Add it to Rrepo, then ask Rrepo to clone it.
+  Add it to Rrepo, then ask Rrepo to install/clone it.
 
 - =R c=
   =rrepo-fj-create-this=
@@ -103,9 +103,9 @@ on the remote repository, Rrepo just provides the name, owner and
 whatever else Forejo might need to identify a repo.
 
 - =R A=
-  =rrepo-fj-create-add-clone=
+  =rrepo-fj-create-add-install=
   Create a new remote repository, prompting for =Name= and =Description=,
-  Add it to Rrepo, then ask Rrepo to clone it.
+  Add it to Rrepo, then ask Rrepo to install/clone it.
 
 - =R c=
   =rrepo-fj-create-this=
@@ -145,7 +145,7 @@ to Rrepo.
 
 The other is a multistep command to Create a new remote repository, Add
 that repository to Rrepo and then ask Rrepo to Clone it. It is called
-=rrepo-fj-create-add-clone=.
+=rrepo-fj-create-add-install=.
 
 *** The fj-generic keymap
 
@@ -153,9 +153,9 @@ I'm not sure what to bind these to, or which map or maps is best.
 It seems like they should go in both of FJ's keymaps.
 
 - =r A=
-  =rrepo-fj-create-add-clone=
+  =rrepo-fj-create-add-install=
   Create a new remote repository, prompting for =Name= and =Description=,
-  Add it to Rrepo, then ask Rrepo to clone it.
+  Add it to Rrepo, then ask Rrepo to install/clone it.
 
 
 -=r a=

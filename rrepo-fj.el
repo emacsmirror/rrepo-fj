@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1")(f "0.0")(fj "0.0"))
 ;; Keywords: git tools vc
 ;; URL: https://codeberg.org/ZeniesQis/rrepo-fj.git
-;; Version: 0.23
+;; Version: 0.24
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Separator: -
 
@@ -43,7 +43,7 @@
 ;; only work with Rrepo's configuration data.
 ;;
 ;; In addition, `fj-list-repos', `fj-repo-create' and
-;; `rrepo-fj-create-add-clone' have been added to the keymap along with all the
+;; `rrepo-fj-create-add-install' have been added to the keymap along with all the
 ;; rest. Jumping to FJ or creating a new remote repository from a name
 ;; and description is easy to do.
 ;;
@@ -51,7 +51,7 @@
 ;; `Rrepo-list', or `Rrepo-installed-list'. It also gives a way for FJ
 ;; to add a repository to Rrepo using the `rrepo-fj-add' function. This makes
 ;; adding a repository to Rrepo super easy. There is also an over the
-;; top function `rrepo-fj-create-add-clone' to Create, add to Rrepo and then
+;; top function `rrepo-fj-create-add-install' to Create, add to Rrepo and then
 ;; have Rrepo clone, a remote repository. This is exactly what I want to
 ;; do when starting a new project.
 ;;
@@ -92,7 +92,7 @@
 "Add the keybinds into the Rrepo maps."
 ;; Add to the Rrepo installed mode map.
 (bind-keys :map rrepo-installed-mode-map
-  ("R A" . rrepo-fj-create-add-clone)
+  ("R A" . rrepo-fj-create-add-install)
   ("R c" . rrepo-fj-create-this)
   ("R C" . fj-repo-create)
   ("R f" . fj-list-repos)
@@ -102,7 +102,7 @@
   ("R r" . rrepo-fj-readme-this))
 
 (bind-keys :map rrepo-mode-map
-  ("R A" . rrepo-fj-create-add-clone)
+  ("R A" . rrepo-fj-create-add-install)
   ("R c" . rrepo-fj-create)
   ("R C" . fj-repo-create)
   ("R f" . fj-list-repos)
@@ -114,21 +114,21 @@
 ;; I have no idea what to make these.  Ask Mousebot.
 ;; I think these are the right maps.
 ;;
-;; Move between Rrepo and FJ.
-;; Add - add the current FJ repo to Rrepo.
-;; Create-add-clone - Create new repo, add it to Rrepo, clone it.
+;; Move between Rrepo and FJ. Add - add the current FJ repo to Rrepo.
+;; Create-add-install - Create a new repo, add it to Rrepo,
+;; install/clone it.
 
 (bind-keys :map fj-generic-map
-  ("r a" . rrepo-fj-add-cmd)
-  ("r A" . rrepo-fj-create-add-clone)
-  ("r i" . rrepo-installed-list)
-  ("r r" . rrepo-list))
+  ("M-r a" . rrepo-fj-add-cmd)
+  ("M-r A" . rrepo-fj-create-add-install)
+  ("M-r i" . rrepo-installed-list)
+  ("M-r r" . rrepo-list))
 
 (bind-keys :map fj-generic-tl-map
-  ("r a" . rrepo-fj-add-cmd)
-  ("r A" . rrepo-fj-create-add-clone)
-  ("r i" . rrepo-installed-list)
-  ("r r" . rrepo-list))
+  ("M-r a" . rrepo-fj-add-cmd)
+  ("M-r A" . rrepo-fj-create-add-install)
+  ("M-r i" . rrepo-installed-list)
+  ("M-r r" . rrepo-list))
 
 ;;----------------------------------------------------------Utilities
 
@@ -173,7 +173,8 @@ This does not prompt for clone-args as it is an unusual need.
 Use the `rrepo-update-clone-args' function as needed."
   (interactive)
   (let* (( library-name (rrepo-select-library-or-create-new))
-         (_ (rrepo-set-current-library library-name)))))
+         (_ (rrepo-set-current-library library-name)))
+    library-name))
 
 
 (defun rrepo-fj-check-name (name)
@@ -261,24 +262,25 @@ REPO of the CONFIGURATION for use inside the body."
 
 ;; FJ modes commands
 
-(defun rrepo-fj-create-add-clone ()
-  "A command to create, add to Rrepo, and clone a repository.
+(defun rrepo-fj-create-add-install ()
+  "A command to create, add to Rrepo, and install/clone a repository.
 
 Uses Forejo to create the repository, adds it to Rrepo,
-then clones it.
-
-For use from within FG modes."
+then installs it."
   (interactive)
   (let* ((name (rrepo-fj-repo-create))
          (owner (fj--repo-owner))
          (repo (fj-get-repo name owner))
          (libname (rrepo-fj-get-library))
-         (name (rrepo-fj-check-name
-                (alist-get :name repo)))
+         (name (rrepo-fj-check-name name))
          (config (rrepo-fj-make-config name repo)))
     ;; (fj-repo-add-cmd )
     (rrepo-add-to-library libname config)
-    (rrepo-install name)))
+    (rrepo-install name)
+    (message "Repo %s, created, Added and installed.\n" name)
+    (message "initialize your new project:")
+    (message "git -switch -c main\ntouch readme.org\ngit add readme.org")
+    (message "git commit -m \"First commit\"\ngit push -u origin main")))
 
 (defun rrepo-fj-add-cmd ()
   "Add a FJ repo to Rrepo.
