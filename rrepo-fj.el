@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1")(f "0.0")(fj "0.0"))
 ;; Keywords: git tools vc
 ;; URL: https://codeberg.org/ZeniesQis/rrepo-fj.git
-;; Version: 0.25
+;; Version: 0.26
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Separator: -
 
@@ -242,13 +242,13 @@ Deconstructs the URL to find both values and return them in a list."
 
   (rrepo-fj-owner-repo-from-url (alist-get :url config)))
 
-;; several of the command functions follow the same pattern.
+;; Several of the command functions follow the same pattern.
 ;; They all need an owner and repo name which can be pulled from
 ;; the configuration's url.
 ;; This macro makes it easy to define those functions.
 
 (defmacro rrepo-fj-def-owner-repo-fun (name doc &rest body)
-  "Define function with the NAME symbol with BODY.
+  "Define function with the NAME symbol and DOC with BODY.
 The function will take CONFIGURATION as an argument Setting OWNER and
 REPO of the CONFIGURATION for use inside the body."
   `(defun ,(intern name) (config)
@@ -265,22 +265,23 @@ REPO of the CONFIGURATION for use inside the body."
 (defun rrepo-fj-create-add-install ()
   "A command to create, add to Rrepo, and install/clone a repository.
 
-Uses Forejo to create the repository, adds it to Rrepo,
-then installs it."
+Uses Forejo to create the repository, adds it to Rrepo, then installs
+it.
+
+Optionally Rrepo provides a Readme file, sets the main branch, then adds
+and commits the readme, finishing with a push -u origin main to set
+upstream."
   (interactive)
   (let* ((name (rrepo-fj-repo-create))
          (owner (fj--repo-owner))
          (repo (fj-get-repo name owner))
          (libname (rrepo-fj-get-library))
          (name (rrepo-fj-check-name name))
-         (config (rrepo-fj-make-config name repo)))
-    ;; (fj-repo-add-cmd )
-    (rrepo-add-to-library libname config)
-    (rrepo-install name)
-    (message "Repo %s, created, Added and installed.\n" name)
-    (message "initialize your new project:")
-    (message "git -switch -c main\ntouch readme.org\ngit add readme.org")
-    (message "git commit -m \"First commit\"\ngit push -u origin main")))
+         (config (rrepo-fj-make-config name repo))
+         ;; (fj-repo-add-cmd )
+         (_ (rrepo-add-to-library libname config))
+         (path (rrepo-install name)))
+    (rrepo-git-init-readme path name)))
 
 (defun rrepo-fj-add-cmd ()
   "Add a FJ repo to Rrepo.
@@ -296,17 +297,10 @@ Configuration is created and added to the Rrepo library if all goes
 well."
   (interactive)
 
-  ;; check for url in rrepo data.
-  ;;  ---- need to do this ----
-  ;; Get the repo record for the current repo.
-
-  ;; I'm not sure this is the best way. I just need
-  ;; the name, clone_url and description for whatever
-  ;; repo is being displayed, or is current.
-
-  ;; Select/create library
-  ;; Add config with few prompts.
-  ;; Pulling data from the repo record.
+  ;; get repo info from FJ.
+  ;; Insure a Unique name in Rrepo
+  ;; Make the configuration from FJ data.
+  ;; Add config to a Rrepo library with few prompts.
   (fj-with-repo-entry
    (let* ((repo-name (fj--repo-name))
           (owner (fj--repo-owner))
@@ -322,11 +316,35 @@ well."
 
 (defun rrepo-fj-create-cmd (config)
   "A Rrepo command to create a new remote repo for CONFIG.
-This is for configurations in Rrepo that do not yet have
-an existing remote. Information from the Rrepo configuration
-is used to create a remote repository with Forejo."
+This is for configurations in Rrepo that do not yet have an existing
+remote. Name and description from the Rrepo configuration is used to
+create a remote repository with Forejo. This is also useful to move
+a local repository to a personal remote repository.
+
+After the creation of the remote prompts to update the Rrepo
+configuration's url to the new url returned by FJ.
+
+If the repository has a local installation there will be a prompt to
+change the remote url to the new one."
   (let-alist config
-    (rrepo-fj-repo-create .:name .:description)))
+    (rrepo-fj-repo-create .:name .:description))
+  ;; retrieve url from the kill ring and update the rrepo configuration.
+  (rrepo-fj-update-url name config (current-kill 0 t)))
+
+(defun rrepo-fj-update-url (name config url)
+  "Update the URL in CONFIG."
+  (when (yes-or-no-p
+         (format "Update configuration of %s to the URL: %s ?" name url)))
+
+  (rrepo-update-config config :url url)
+
+  (let* ((name (rrepo-get-id name))
+         (install-id (rrepo-get-install-location name install-id))
+         (path (rrepo-installation-path install-id)))
+    (when install-id
+      (rrepo-git-switch-remote path url))))
+
+;; Using macro to create commands for Rrepo.
 
 (rrepo-fj-def-owner-repo-fun
  "rrepo-fj-list-issues-cmd"
