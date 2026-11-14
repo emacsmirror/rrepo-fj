@@ -172,9 +172,9 @@ name and description."
 This does not prompt for clone-args as it is an unusual need.
 Use the `rrepo-update-clone-args' function as needed."
   (interactive)
-  (let* (( library-name (rrepo-select-library-or-create-new))
+  (let* ((library-name (rrepo-select-library-or-create-new))
          (_ (rrepo-set-current-library library-name)))
-    (intern library-name)))
+    library-name))
 
 
 (defun rrepo-fj-check-name (name)
@@ -280,7 +280,7 @@ upstream."
          (config (rrepo-fj-make-config name repo))
          ;; (fj-repo-add-cmd )
          (_ (rrepo-add-to-library libname config))
-         (path (rrepo-install name)))
+         (path (rrepo-install name nil t)))
     (rrepo-git-init-readme path name)))
 
 (defun rrepo-fj-add-cmd ()
@@ -327,22 +327,23 @@ configuration's url to the new url returned by FJ.
 If the repository has a local installation there will be a prompt to
 change the remote url to the new one."
   (let-alist config
-    (rrepo-fj-repo-create .:name .:description))
-  ;; retrieve url from the kill ring and update the rrepo configuration.
-  (rrepo-fj-update-url name config (current-kill 0 t)))
+    (rrepo-fj-repo-create .:name .:description)
+    ;; retrieve url from the kill ring and update the rrepo configuration.
+    (rrepo-fj-update-url .:name config (current-kill 0 t))))
 
 (defun rrepo-fj-update-url (name config url)
   "Update the URL in CONFIG."
   (when (yes-or-no-p
          (format "Update configuration of %s to the URL: %s ?" name url)))
 
-  (rrepo-update-config config :url url)
+  (rrepo-update-config name :url url)
 
-  (let* ((name (rrepo-get-id name))
-         (install-id (rrepo-get-install-location name install-id))
-         (path (rrepo-installation-path install-id)))
-    (when install-id
-      (rrepo-git-switch-remote path url))))
+  (when (rrepo-is-installed name)
+    (let* ((name (rrepo-get-id name))
+           (install-id (rrepo-get-install-location name))
+           (path (rrepo-installation-path install-id)))
+      (when install-id
+        (rrepo-git-switch-remote path url)))))
 
 ;; Using macro to create commands for Rrepo.
 
