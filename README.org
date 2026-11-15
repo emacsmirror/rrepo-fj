@@ -21,27 +21,75 @@ easily see all the repositories you are managing.
 
 ** Introduction
 
-Rrepo-fj is about creating convenience when working with your forejo
-repositories.  A quick look at issues or pull requests when you happen
-to be in Rrepo.  Adding a new issue, loading the readme in a buffer,
-or actually creating a new repository for that new project you've been working
-on.  Or just jumping straight into Forejo from Rrepo.
+Rrepo-fj is about creating convenience when working with your Forejo
+repositories. A quick look at issues or pull requests when you happen to
+be in Rrepo. Adding a new issue, loading the readme in a buffer, or
+actually creating a new repository for that new project you've been
+working on. Or just jumping straight into Forejo from Rrepo.
 
-That is pretty much it.
+*** Creating Remotes
+
+One of the nice things that the combination of FJ and Rrepo does is
+create new projects or new remotes for existing projects. Together they
+can do everything needed to start a new project in one keybind.
+
+**** A project from nothing
+
+The function =create-add-install= does just that. FJ creates the remote on
+Forejo, gives the url, name and description to Rrepo which adds it to
+the library of your choosing, then installs that repo locally and
+initializes it with a branch, and readme setting the upstream. See Rrepo
+for more information on the initialization options.
+
+**** A new remote for an old project.
+
+With the generated functions =rrepo-fj-create= and =rrepo-fj-create-this=
+Rrepo-fj will create the remote using the name and description from an
+existing project, then offer to change the url of the project to the new
+one. If the repository is locally installed it will also offer to change the
+remote, and set the branch and set upstream so that the project is up to
+date at the new remote.
+
+**** Create a new remote.
+
+Rrepo-fj provides direct access to FJ's create function. So if all you
+want is to create a remote repo with a name and description that is easy
+too.
 
 
-* Rrepo-fj commands
+** Rrepo-fj commands
 
-The following commands are added to =Rrepo-mode and =Rrepo-installed-mode= keymaps
-at the system level.  Rrepo-fj is a very thin interface to just a few Forejo functionalities.
+The following commands are added to =Rrepo-mode= and =Rrepo-installed-mode=
+keymaps at the Rrepo system level. Rrepo-fj is a very thin interface to just a
+few Forejo functionalities.
 
-*** New Rrepo command keys
+*** Rrepo command keys
+
+**** What are Rrepo command keywords ?
+
+Rrepo command keys are the lookup for the function of a command. It is
+common to have multiple flavors of keybind functions generated for a
+given command keyword. An example are the generated functions
+=rrepo-fj-create= and =rrepo-fj-create-this= both use the =:create= keyword
+and therefore the same underlying command function.
+
+The difference is the context in which they are used, and the mode
+keymaps they are bound to. All the keyword functions in Rrepo-fj are the
+configuration flavor of Rrepo command functions. They all take an Rrepo
+configuration as an argument. The generated keybind functions are
+created with the appropriate configuration flavored generators.
 
 Rrepo comes with a number command keys which can be used, or redined as
-desired. It is also easy to add new ones. Forejo needs all new command keys.
+desired. It is also easy to add new ones. Forejo needs all new Rrepo command
+keywords.
+
+**** New Rrepo command keys
+
+These are all shortcuts directly to functionalities within FJ. It's no surprise
+that Rrepo didn't have any keywords defined for these functionalities.
 
 Rrepo-fj creates the following Rrepo command lookup functions. All of
-the commands defined by Rrepo-fj are the type that works with a
+the commands defined by Rrepo-fj are the type that work with a
 rrepo-configuration. All are available in =Rrepo-mode= and
 =Rrepo-installed-mode=.
 
@@ -108,7 +156,7 @@ whatever else Forejo might need to identify a repo.
   Add it to Rrepo, then ask Rrepo to install/clone it.
 
 - =R c=
-  =rrepo-fj-create-this=
+  =rrepo-fj-create=
   Create a new repository for the current repo. This is for the
   situation in which you have created a new project, it has been entered
   into Rrepo but does not yet exist remotely.
@@ -122,11 +170,11 @@ whatever else Forejo might need to identify a repo.
   Open the FJ repo list.
 
 - =R i=
-  =rrepo-fj-list-issues-this=
+  =rrepo-fj-list-issues=
   Show the issues for this repo.
 
 - =R I=
-  =rrepo-fj-create-issue-this=
+  =rrepo-fj-create-issue=
   Create an issue for this repo.
 
 - =R p=
@@ -134,7 +182,7 @@ whatever else Forejo might need to identify a repo.
   List the pull requests for this repo.
 
 - =R r=
-  =rrepo-fj-readme-this=
+  =rrepo-fj-readme=
   Retrieve the readme from the repo into a buffer.
 
 ** Rrepo commands for FJ
@@ -145,7 +193,8 @@ to Rrepo.
 
 The other is a multistep command to Create a new remote repository, Add
 that repository to Rrepo and then ask Rrepo to Clone it. It is called
-=rrepo-fj-create-add-install=.
+=rrepo-fj-create-add-install=.  This function works in both Rrepo and from
+FJ.
 
 *** The fj-generic keymap
 
@@ -156,7 +205,6 @@ It seems like they should go in both of FJ's keymaps.
   =rrepo-fj-create-add-install=
   Create a new remote repository, prompting for =Name= and =Description=,
   Add it to Rrepo, then ask Rrepo to install/clone it.
-
 
 -=r a=
   =rrepo-fj-add=
@@ -172,6 +220,8 @@ Jump to the Rrepo repository list.
 
 ** Epilogue
 
- This is just a small integration between Rrepo and FJ. They work on
- the same things, but from a different point of view and different capabilities.
- It just made sense to allow them to work more seamlessly together.
+This is just a small integration between Rrepo and FJ. They work on
+the same things, but in different contexts and different capabilities.
+The combination of Rrepo and FJ is very complimentary and eliminates
+a lot of tedious work when creating or adopting new projects.
+Jumping directly from Rrepo into FJ for a given repo is super.

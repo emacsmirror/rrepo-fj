@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1")(f "0.0")(fj "0.0"))
 ;; Keywords: git tools vc
 ;; URL: https://codeberg.org/ZeniesQis/rrepo-fj.git
-;; Version: 0.27
+;; Version: 0.28
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Separator: -
 

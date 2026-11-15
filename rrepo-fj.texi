@@ -1,0 +1,358 @@
+\input texinfo    @c -*- texinfo -*-
+@c %**start of header
+@setfilename README.info
+@settitle 
+@documentencoding UTF-8
+@documentlanguage en
+@c %**end of header
+
+@dircategory Misc
+@direntry
+* (README).             .
+@end direntry
+
+@finalout
+@titlepage
+@title 
+@author Erica Lina Qi (Zenie) <EricaLinaQi@@posteo.com>
+@end titlepage
+
+@contents
+
+@ifnottex
+@node Top
+@top 
+@end ifnottex
+
+@menu
+* Rrepo-fj::
+
+@detailmenu
+--- The Detailed Node Listing ---
+
+Rrepo-fj
+
+* Introduction::
+* Rrepo-fj commands::
+* Rrepo commands for FJ::
+* Epilogue::
+
+Introduction
+
+* Creating Remotes::
+
+Rrepo-fj commands
+
+* Rrepo command keys::
+* Additions to the Rrepo-installed-mode keymap::
+* The Rrepo-mode keymap::
+
+Rrepo commands for FJ
+
+* The fj-generic keymap::
+
+@end detailmenu
+@end menu
+
+@node Rrepo-fj
+@chapter Rrepo-fj
+
+Rrepo integrations for working with forejo through the @samp{fj.el} package.
+
+Rrepo is here to make the things you need to do more accessible
+and easy to use. An interface to Forejo makes perfect sense
+to some extent@comma{}  but it makes no sense for Rrepo to do any of the
+heavy lifting nor to enable anything beyond the most basic and
+obvious utility.  Forejo can handle everything just fine by itself.
+
+It is not Rrepo's job to interact with a remote repository other than to
+clone it or browse it. It does sometimes wish to create one from a local
+project@comma{} but even for that Rrepo stops short. By using @samp{FJ} Rrepo can ask
+that a non-existent repository be created for a known project.
+
+It also turns out to be quite nice to see pull requests and issues. Or
+browse the readme directly in a buffer. Creating an issue also makes
+sense.  There is also a keybind to just go to Forejo where you can
+easily see all the repositories you are managing.
+
+@menu
+* Introduction::
+* Rrepo-fj commands::
+* Rrepo commands for FJ::
+* Epilogue::
+@end menu
+
+@node Introduction
+@section Introduction
+
+Rrepo-fj is about creating convenience when working with your Forejo
+repositories. A quick look at issues or pull requests when you happen to
+be in Rrepo. Adding a new issue@comma{} loading the readme in a buffer@comma{} or
+actually creating a new repository for that new project you've been
+working on. Or just jumping straight into Forejo from Rrepo.
+
+@menu
+* Creating Remotes::
+@end menu
+
+@node Creating Remotes
+@subsection Creating Remotes
+
+One of the nice things that the combination of FJ and Rrepo does is
+create new projects or new remotes for existing projects. Together they
+can do everything needed to start a new project in one keybind.
+
+@enumerate
+@item
+@anchor{A project from nothing}A project from nothing
+
+
+The function @samp{create-add-install} does just that. FJ creates the remote on
+Forejo@comma{} gives the url@comma{} name and description to Rrepo which adds it to
+the library of your choosing@comma{} then installs that repo locally and
+initializes it with a branch@comma{} and readme setting the upstream. See Rrepo
+for more information on the initialization options.
+
+@item
+@anchor{A new remote for an old project}A new remote for an old project.
+
+
+With the generated functions @samp{rrepo-fj-create} and @samp{rrepo-fj-create-this}
+Rrepo-fj will create the remote using the name and description from an
+existing project@comma{} then offer to change the url of the project to the new
+one. If the repository is locally installed it will also offer to change the
+remote@comma{} and set the branch and set upstream so that the project is up to
+date at the new remote.
+
+@item
+@anchor{Create a new remote}Create a new remote.
+
+
+Rrepo-fj provides direct access to FJ's create function. So if all you
+want is to create a remote repo with a name and description that is easy
+too.
+@end enumerate
+
+@node Rrepo-fj commands
+@section Rrepo-fj commands
+
+The following commands are added to @samp{Rrepo-mode} and @samp{Rrepo-installed-mode}
+keymaps at the Rrepo system level. Rrepo-fj is a very thin interface to just a
+few Forejo functionalities.
+
+@menu
+* Rrepo command keys::
+* Additions to the Rrepo-installed-mode keymap::
+* The Rrepo-mode keymap::
+@end menu
+
+@node Rrepo command keys
+@subsection Rrepo command keys
+
+@enumerate
+@item
+@anchor{What are Rrepo command keywords ?}What are Rrepo command keywords ?
+
+
+Rrepo command keys are the lookup for the function of a command. It is
+common to have multiple flavors of keybind functions generated for a
+given command keyword. An example are the generated functions
+@samp{rrepo-fj-create} and @samp{rrepo-fj-create-this} both use the @samp{:create} keyword
+and therefore the same underlying command function.
+
+The difference is the context in which they are used@comma{} and the mode
+keymaps they are bound to. All the keyword functions in Rrepo-fj are the
+configuration flavor of Rrepo command functions. They all take an Rrepo
+configuration as an argument. The generated keybind functions are
+created with the appropriate configuration flavored generators.
+
+Rrepo comes with a number command keys which can be used@comma{} or redined as
+desired. It is also easy to add new ones. Forejo needs all new Rrepo command
+keywords.
+
+@item
+@anchor{New Rrepo command keys}New Rrepo command keys
+
+
+These are all shortcuts directly to functionalities within FJ@. It's no surprise
+that Rrepo didn't have any keywords defined for these functionalities.
+
+Rrepo-fj creates the following Rrepo command lookup functions. All of
+the commands defined by Rrepo-fj are the type that work with a
+rrepo-configuration. All are available in @samp{Rrepo-mode} and
+@samp{Rrepo-installed-mode}.
+
+@itemize
+@item
+@samp{:create}
+@item
+@samp{:list-issues}
+@item
+@samp{:create-issue}
+@item
+@samp{:list-pulls}
+@item
+@samp{:readme}
+@end itemize
+@end enumerate
+
+@node Additions to the Rrepo-installed-mode keymap
+@subsection Additions to the Rrepo-installed-mode keymap
+
+Most of the functionality provided by Rrepo-elp works on an existing project.
+The @samp{Rrepo-installed-mode} is the place to act upon installed repositories@comma{}
+and is the place where all the functionalities of Rrepo-elp are bound.
+Rrepo-elp adds the following to the @samp{rrepo-installed-mode} keymap.
+
+I put these commands under R for Remote Repo because F was already
+taken by filtering.
+
+@itemize
+@item
+@samp{R A}
+@samp{rrepo-fj-create-add-install}
+Create a new remote repository@comma{} prompting for @samp{Name} and @samp{Description}@comma{}
+Add it to Rrepo@comma{} then ask Rrepo to install/clone it.
+
+@item
+@samp{R c}
+@samp{rrepo-fj-create-this}
+Create a new repository for the current repo. This is for the
+situation in which you have created a new project@comma{} it has been entered
+into Rrepo but does not yet exist remotely.
+
+@item
+@samp{R C}
+@samp{rrepo-fj-create}
+Create a new remote repository@comma{} prompting for @samp{Name} and @samp{Description}.
+
+@item
+@samp{R f}
+@samp{fj-list-repos}
+Open the FJ repo list.
+
+@item
+@samp{R i}
+@samp{rrepo-fj-list-issues-this}
+Show the issues for this repo.
+
+@item
+@samp{R I}
+@samp{rrepo-fj-create-issue-this}
+Create an issue for this repo.
+
+@item
+@samp{R p}
+@samp{rrepo-fj-list-pulls}
+List the pull requests for this repo.
+
+@item
+@samp{R r}
+@samp{rrepo-fj-readme-this}
+Retrieve the readme from the repo into a buffer.
+@end itemize
+
+@node The Rrepo-mode keymap
+@subsection The Rrepo-mode keymap
+
+These are the same commands as in the installed-mode.  Forejo works
+on the remote repository@comma{} Rrepo just provides the name@comma{} owner and
+whatever else Forejo might need to identify a repo.
+
+@itemize
+@item
+@samp{R A}
+@samp{rrepo-fj-create-add-install}
+Create a new remote repository@comma{} prompting for @samp{Name} and @samp{Description}@comma{}
+Add it to Rrepo@comma{} then ask Rrepo to install/clone it.
+
+@item
+@samp{R c}
+@samp{rrepo-fj-create}
+Create a new repository for the current repo. This is for the
+situation in which you have created a new project@comma{} it has been entered
+into Rrepo but does not yet exist remotely.
+
+@item
+@samp{R C}
+@samp{rrepo-fj-create}
+Create a new remote repository@comma{} prompting for @samp{Name} and @samp{Description}.
+
+@item
+@samp{R f}
+@samp{fj-list-repos}
+Open the FJ repo list.
+
+@item
+@samp{R i}
+@samp{rrepo-fj-list-issues}
+Show the issues for this repo.
+
+@item
+@samp{R I}
+@samp{rrepo-fj-create-issue}
+Create an issue for this repo.
+
+@item
+@samp{R p}
+@samp{rrepo-fj-list-pulls}
+List the pull requests for this repo.
+
+@item
+@samp{R r}
+@samp{rrepo-fj-readme}
+Retrieve the readme from the repo into a buffer.
+@end itemize
+
+@node Rrepo commands for FJ
+@section Rrepo commands for FJ
+
+There are two useful commands that Rrepo provides to FJ@. An @samp{rrepo-fj-add}
+to add a repo in FJ to Rrepo. It is the easist way to add a repository
+to Rrepo.
+
+The other is a multistep command to Create a new remote repository@comma{} Add
+that repository to Rrepo and then ask Rrepo to Clone it. It is called
+@samp{rrepo-fj-create-add-install}.  This function works in both Rrepo and from
+FJ@.
+
+@menu
+* The fj-generic keymap::
+@end menu
+
+@node The fj-generic keymap
+@subsection The fj-generic keymap
+
+I'm not sure what to bind these to@comma{} or which map or maps is best.
+It seems like they should go in both of FJ's keymaps.
+
+@itemize
+@item
+@samp{r A}
+@samp{rrepo-fj-create-add-install}
+Create a new remote repository@comma{} prompting for @samp{Name} and @samp{Description}@comma{}
+Add it to Rrepo@comma{} then ask Rrepo to install/clone it.
+@end itemize
+
+-@samp{r a}
+  @samp{rrepo-fj-add}
+  Add the current repository to Rrepo.
+
+-@samp{r i}
+@samp{rrepo-installed-list}
+Jump to the Rrepo installed repository list.
+
+-@samp{r r}
+@samp{rrepo-list}
+Jump to the Rrepo repository list.
+
+@node Epilogue
+@section Epilogue
+
+This is just a small integration between Rrepo and FJ@. They work on
+the same things@comma{} but in different contexts and different capabilities.
+The combination of Rrepo and FJ is very complimentary and eliminates
+a lot of tedious work when creating or adopting new projects.
+Jumping directly from Rrepo into FJ for a given repo is super.
+
+@bye
