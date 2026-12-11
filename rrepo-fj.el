@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1")(f "0.0")(fj "0.0"))
 ;; Keywords: git tools vc
 ;; URL: https://codeberg.org/ZeniesQis/rrepo-fj.git
-;; Version: 0.28
+;; Version: 0.30
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Separator: -
 
@@ -151,7 +151,9 @@ the rrepo CONFIG given."
   "Create a new repo using NAME and DESCRIPTION.
 Save its URL to the kill ring.
 This is the same as fj-repo-create with optional
-name and description."
+name and description.
+
+Returns a cons with name and description."
   (interactive)
   (let* ((name (or name (read-string "Repo name: ")))
          (desc (or description (read-string "Repo description: ")))
@@ -164,7 +166,7 @@ name and description."
                                 (url (alist-get 'html_url json)))
                            (message "Repo %s created! %s" name url)
                            (kill-new url))))
-    name))
+    (cons name desc)))
 
 
 (defun rrepo-fj-get-library ()
@@ -272,7 +274,9 @@ Optionally Rrepo provides a Readme file, sets the main branch, then adds
 and commits the readme, finishing with a push -u origin main to set
 upstream."
   (interactive)
-  (let* ((name (rrepo-fj-repo-create))
+  (let* ((name-desc (rrepo-fj-repo-create))
+         (name (intern (car name-desc)))
+         (desc (cdr name-desc))
          (owner (fj--repo-owner))
          (repo (fj-get-repo name owner))
          (libname (rrepo-fj-get-library))
@@ -281,7 +285,7 @@ upstream."
          ;; (fj-repo-add-cmd )
          (_ (rrepo-add-to-library libname config))
          (path (rrepo-install name nil t)))
-    (rrepo-git-init-readme path name)))
+    (rrepo-git-init-readme path name desc)))
 
 (defun rrepo-fj-add-cmd ()
   "Add a FJ repo to Rrepo.
