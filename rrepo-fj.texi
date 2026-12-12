@@ -14,7 +14,7 @@
 @finalout
 @titlepage
 @title 
-@author Erica Lina Qi
+@author Erica Lina Qi (Zenie) <EricaLinaQi@@posteo.com>
 @end titlepage
 
 @contents
@@ -32,6 +32,7 @@
 
 Rrepo-fj
 
+* Installation.: Installation. 
 * Introduction::
 * Rrepo-fj commands::
 * Rrepo commands for FJ::
@@ -76,11 +77,21 @@ sense.  There is also a keybind to just go to Forejo where you can
 easily see all the repositories you are managing.
 
 @menu
+* Installation.: Installation. 
 * Introduction::
 * Rrepo-fj commands::
 * Rrepo commands for FJ::
 * Epilogue::
 @end menu
+
+@node Installation
+@section Installation.
+
+Rrepo-fj is available on my @samp{Zelpa} package archive.
+Follow the directions here at @uref{https://zeniesqis.codeberg.page/zelpa/, ZeniesQis.codeberg.page/zelpa}
+to add it to your @samp{package-archives-alist}.
+
+Then install as normal using @samp{package-install}@comma{} @samp{list-packages} or @samp{use-package}.
 
 @node Introduction
 @section Introduction

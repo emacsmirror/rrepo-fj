@@ -3,10 +3,10 @@
 ;; Author: Erica Lina Qi (Zenie) <EricaLinaQi@posteo.com>
 ;; Copyright (C) 2026 Erica Lina Qi <EricaLinaQi@posteo.com>
 ;;
-;; Package-Requires: ((emacs "29.1")(f "0.0")(fj "0.0"))
+;; Package-Requires: ((emacs "29.1")(f "0.0")(fj "0.0")(rrepo "1.24"))
 ;; Keywords: git tools vc
 ;; URL: https://codeberg.org/ZeniesQis/rrepo-fj.git
-;; Version: 0.30
+;; Version: 0.31
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Separator: -
 

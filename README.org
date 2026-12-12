@@ -18,6 +18,13 @@ browse the readme directly in a buffer. Creating an issue also makes
 sense.  There is also a keybind to just go to Forejo where you can
 easily see all the repositories you are managing.
 
+** Installation.
+
+Rrepo-fj is available on my =Zelpa= package archive.
+Follow the directions here at [[https://zeniesqis.codeberg.page/zelpa/][ZeniesQis.codeberg.page/zelpa]]
+to add it to your =package-archives-alist=.
+
+Then install as normal using =package-install=, =list-packages= or =use-package=.
 
 ** Introduction
 
