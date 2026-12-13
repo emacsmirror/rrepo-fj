@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1")(f "0.0")(fj "0.0")(rrepo "1.24"))
 ;; Keywords: git tools vc
 ;; URL: https://codeberg.org/ZeniesQis/rrepo-fj.git
-;; Version: 0.31
+;; Version: 0.32
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Separator: -
 
@@ -275,17 +275,19 @@ and commits the readme, finishing with a push -u origin main to set
 upstream."
   (interactive)
   (let* ((name-desc (rrepo-fj-repo-create))
-         (name (intern (car name-desc)))
+         (name (car name-desc))
+         (name-symbol (intern name))
+         ;; (name (intern (car name-desc)))
          (desc (cdr name-desc))
          (owner (fj--repo-owner))
          (repo (fj-get-repo name owner))
          (libname (rrepo-fj-get-library))
          (name (rrepo-fj-check-name name))
-         (config (rrepo-fj-make-config name repo))
+         (config (rrepo-fj-make-config name-symbol repo))
          ;; (fj-repo-add-cmd )
          (_ (rrepo-add-to-library libname config))
-         (path (rrepo-install name nil t)))
-    (rrepo-git-init-readme path name desc)))
+         (path (rrepo-install name-symbol nil t)))
+    (rrepo-git-init-readme path name-symbol desc)))
 
 (defun rrepo-fj-add-cmd ()
   "Add a FJ repo to Rrepo.
